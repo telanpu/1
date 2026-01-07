@@ -1,0 +1,497 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"gpio.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.MX_GPIO_Init,"ax",%progbits
+  20              		.align	1
+  21              		.global	MX_GPIO_Init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	MX_GPIO_Init:
+  27              	.LFB130:
+  28              		.file 1 "Src/gpio.c"
+   1:Src/gpio.c    **** /**
+   2:Src/gpio.c    ****   ******************************************************************************
+   3:Src/gpio.c    ****   * File Name          : gpio.c
+   4:Src/gpio.c    ****   * Description        : This file provides code for the configuration
+   5:Src/gpio.c    ****   *                      of all used GPIO pins.
+   6:Src/gpio.c    ****   ******************************************************************************
+   7:Src/gpio.c    ****   * @attention
+   8:Src/gpio.c    ****   *
+   9:Src/gpio.c    ****   * <h2><center>&copy; Copyright (c) 2025 STMicroelectronics.
+  10:Src/gpio.c    ****   * All rights reserved.</center></h2>
+  11:Src/gpio.c    ****   *
+  12:Src/gpio.c    ****   * This software component is licensed by ST under Ultimate Liberty license
+  13:Src/gpio.c    ****   * SLA0044, the "License"; You may not use this file except in compliance with
+  14:Src/gpio.c    ****   * the License. You may obtain a copy of the License at:
+  15:Src/gpio.c    ****   *                             www.st.com/SLA0044
+  16:Src/gpio.c    ****   *
+  17:Src/gpio.c    ****   ******************************************************************************
+  18:Src/gpio.c    ****   */
+  19:Src/gpio.c    **** 
+  20:Src/gpio.c    **** /* Includes ------------------------------------------------------------------*/
+  21:Src/gpio.c    **** #include "gpio.h"
+  22:Src/gpio.c    **** /* USER CODE BEGIN 0 */
+  23:Src/gpio.c    **** 
+  24:Src/gpio.c    **** /* USER CODE END 0 */
+  25:Src/gpio.c    **** 
+  26:Src/gpio.c    **** /*----------------------------------------------------------------------------*/
+  27:Src/gpio.c    **** /* Configure GPIO                                                             */
+  28:Src/gpio.c    **** /*----------------------------------------------------------------------------*/
+  29:Src/gpio.c    **** /* USER CODE BEGIN 1 */
+  30:Src/gpio.c    **** 
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 2
+
+
+  31:Src/gpio.c    **** /* USER CODE END 1 */
+  32:Src/gpio.c    **** 
+  33:Src/gpio.c    **** /** Configure pins as 
+  34:Src/gpio.c    ****         * Analog 
+  35:Src/gpio.c    ****         * Input 
+  36:Src/gpio.c    ****         * Output
+  37:Src/gpio.c    ****         * EVENT_OUT
+  38:Src/gpio.c    ****         * EXTI
+  39:Src/gpio.c    **** */
+  40:Src/gpio.c    **** void MX_GPIO_Init(void)
+  41:Src/gpio.c    **** {
+  29              		.loc 1 41 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 48
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 2DE9F04F 		push	{r4, r5, r6, r7, r8, r9, r10, fp, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 36
+  36              		.cfi_offset 4, -36
+  37              		.cfi_offset 5, -32
+  38              		.cfi_offset 6, -28
+  39              		.cfi_offset 7, -24
+  40              		.cfi_offset 8, -20
+  41              		.cfi_offset 9, -16
+  42              		.cfi_offset 10, -12
+  43              		.cfi_offset 11, -8
+  44              		.cfi_offset 14, -4
+  45 0004 8DB0     		sub	sp, sp, #52
+  46              	.LCFI1:
+  47              		.cfi_def_cfa_offset 88
+  42:Src/gpio.c    **** 
+  43:Src/gpio.c    ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+  48              		.loc 1 43 3 view .LVU1
+  49              		.loc 1 43 20 is_stmt 0 view .LVU2
+  50 0006 0024     		movs	r4, #0
+  51 0008 0794     		str	r4, [sp, #28]
+  52 000a 0894     		str	r4, [sp, #32]
+  53 000c 0994     		str	r4, [sp, #36]
+  54 000e 0A94     		str	r4, [sp, #40]
+  55 0010 0B94     		str	r4, [sp, #44]
+  44:Src/gpio.c    **** 
+  45:Src/gpio.c    ****   /* GPIO Ports Clock Enable */
+  46:Src/gpio.c    ****   __HAL_RCC_GPIOE_CLK_ENABLE();
+  56              		.loc 1 46 3 is_stmt 1 view .LVU3
+  57              	.LBB2:
+  58              		.loc 1 46 3 view .LVU4
+  59 0012 0194     		str	r4, [sp, #4]
+  60              		.loc 1 46 3 view .LVU5
+  61 0014 534B     		ldr	r3, .L3
+  62 0016 1A6B     		ldr	r2, [r3, #48]
+  63 0018 42F01002 		orr	r2, r2, #16
+  64 001c 1A63     		str	r2, [r3, #48]
+  65              		.loc 1 46 3 view .LVU6
+  66 001e 1A6B     		ldr	r2, [r3, #48]
+  67 0020 02F01002 		and	r2, r2, #16
+  68 0024 0192     		str	r2, [sp, #4]
+  69              		.loc 1 46 3 view .LVU7
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 3
+
+
+  70 0026 019A     		ldr	r2, [sp, #4]
+  71              	.LBE2:
+  72              		.loc 1 46 3 view .LVU8
+  47:Src/gpio.c    ****   __HAL_RCC_GPIOC_CLK_ENABLE();
+  73              		.loc 1 47 3 view .LVU9
+  74              	.LBB3:
+  75              		.loc 1 47 3 view .LVU10
+  76 0028 0294     		str	r4, [sp, #8]
+  77              		.loc 1 47 3 view .LVU11
+  78 002a 1A6B     		ldr	r2, [r3, #48]
+  79 002c 42F00402 		orr	r2, r2, #4
+  80 0030 1A63     		str	r2, [r3, #48]
+  81              		.loc 1 47 3 view .LVU12
+  82 0032 1A6B     		ldr	r2, [r3, #48]
+  83 0034 02F00402 		and	r2, r2, #4
+  84 0038 0292     		str	r2, [sp, #8]
+  85              		.loc 1 47 3 view .LVU13
+  86 003a 029A     		ldr	r2, [sp, #8]
+  87              	.LBE3:
+  88              		.loc 1 47 3 view .LVU14
+  48:Src/gpio.c    ****   __HAL_RCC_GPIOH_CLK_ENABLE();
+  89              		.loc 1 48 3 view .LVU15
+  90              	.LBB4:
+  91              		.loc 1 48 3 view .LVU16
+  92 003c 0394     		str	r4, [sp, #12]
+  93              		.loc 1 48 3 view .LVU17
+  94 003e 1A6B     		ldr	r2, [r3, #48]
+  95 0040 42F08002 		orr	r2, r2, #128
+  96 0044 1A63     		str	r2, [r3, #48]
+  97              		.loc 1 48 3 view .LVU18
+  98 0046 1A6B     		ldr	r2, [r3, #48]
+  99 0048 02F08002 		and	r2, r2, #128
+ 100 004c 0392     		str	r2, [sp, #12]
+ 101              		.loc 1 48 3 view .LVU19
+ 102 004e 039A     		ldr	r2, [sp, #12]
+ 103              	.LBE4:
+ 104              		.loc 1 48 3 view .LVU20
+  49:Src/gpio.c    ****   __HAL_RCC_GPIOA_CLK_ENABLE();
+ 105              		.loc 1 49 3 view .LVU21
+ 106              	.LBB5:
+ 107              		.loc 1 49 3 view .LVU22
+ 108 0050 0494     		str	r4, [sp, #16]
+ 109              		.loc 1 49 3 view .LVU23
+ 110 0052 1A6B     		ldr	r2, [r3, #48]
+ 111 0054 42F00102 		orr	r2, r2, #1
+ 112 0058 1A63     		str	r2, [r3, #48]
+ 113              		.loc 1 49 3 view .LVU24
+ 114 005a 1A6B     		ldr	r2, [r3, #48]
+ 115 005c 02F00102 		and	r2, r2, #1
+ 116 0060 0492     		str	r2, [sp, #16]
+ 117              		.loc 1 49 3 view .LVU25
+ 118 0062 049A     		ldr	r2, [sp, #16]
+ 119              	.LBE5:
+ 120              		.loc 1 49 3 view .LVU26
+  50:Src/gpio.c    ****   __HAL_RCC_GPIOB_CLK_ENABLE();
+ 121              		.loc 1 50 3 view .LVU27
+ 122              	.LBB6:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 4
+
+
+ 123              		.loc 1 50 3 view .LVU28
+ 124 0064 0594     		str	r4, [sp, #20]
+ 125              		.loc 1 50 3 view .LVU29
+ 126 0066 1A6B     		ldr	r2, [r3, #48]
+ 127 0068 42F00202 		orr	r2, r2, #2
+ 128 006c 1A63     		str	r2, [r3, #48]
+ 129              		.loc 1 50 3 view .LVU30
+ 130 006e 1A6B     		ldr	r2, [r3, #48]
+ 131 0070 02F00202 		and	r2, r2, #2
+ 132 0074 0592     		str	r2, [sp, #20]
+ 133              		.loc 1 50 3 view .LVU31
+ 134 0076 059A     		ldr	r2, [sp, #20]
+ 135              	.LBE6:
+ 136              		.loc 1 50 3 view .LVU32
+  51:Src/gpio.c    ****   __HAL_RCC_GPIOD_CLK_ENABLE();
+ 137              		.loc 1 51 3 view .LVU33
+ 138              	.LBB7:
+ 139              		.loc 1 51 3 view .LVU34
+ 140 0078 0694     		str	r4, [sp, #24]
+ 141              		.loc 1 51 3 view .LVU35
+ 142 007a 1A6B     		ldr	r2, [r3, #48]
+ 143 007c 42F00802 		orr	r2, r2, #8
+ 144 0080 1A63     		str	r2, [r3, #48]
+ 145              		.loc 1 51 3 view .LVU36
+ 146 0082 1B6B     		ldr	r3, [r3, #48]
+ 147 0084 03F00803 		and	r3, r3, #8
+ 148 0088 0693     		str	r3, [sp, #24]
+ 149              		.loc 1 51 3 view .LVU37
+ 150 008a 069B     		ldr	r3, [sp, #24]
+ 151              	.LBE7:
+ 152              		.loc 1 51 3 view .LVU38
+  52:Src/gpio.c    **** 
+  53:Src/gpio.c    ****   /*Configure GPIO pin Output Level */
+  54:Src/gpio.c    ****   HAL_GPIO_WritePin(GPIOE, RS422_2_REN_Pin|LED_RED_Pin|LED_YELLOW_Pin|LED_GREEN_Pin 
+ 153              		.loc 1 54 3 view .LVU39
+ 154 008c 364F     		ldr	r7, .L3+4
+ 155 008e 2246     		mov	r2, r4
+ 156 0090 BF21     		movs	r1, #191
+ 157 0092 3846     		mov	r0, r7
+ 158 0094 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 159              	.LVL0:
+  55:Src/gpio.c    ****                           |RS422_4_TEN_Pin|CAN_SLEEP_Pin|RS422_2_TEN_Pin, GPIO_PIN_RESET);
+  56:Src/gpio.c    **** 
+  57:Src/gpio.c    ****   /*Configure GPIO pin Output Level */
+  58:Src/gpio.c    ****   HAL_GPIO_WritePin(GPIOA, RS422_3_TEN_Pin|RS422_3_REN_Pin, GPIO_PIN_RESET);
+ 160              		.loc 1 58 3 view .LVU40
+ 161 0098 DFF8D4A0 		ldr	r10, .L3+12
+ 162 009c 2246     		mov	r2, r4
+ 163 009e 6021     		movs	r1, #96
+ 164 00a0 5046     		mov	r0, r10
+ 165 00a2 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 166              	.LVL1:
+  59:Src/gpio.c    **** 
+  60:Src/gpio.c    ****   /*Configure GPIO pin Output Level */
+  61:Src/gpio.c    ****   HAL_GPIO_WritePin(GPIOB, RS422_4_REN_Pin|DO_5_Pin|DO_4_Pin|DO_3_Pin 
+ 167              		.loc 1 61 3 view .LVU41
+ 168 00a6 DFF8CC90 		ldr	r9, .L3+16
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 5
+
+
+ 169 00aa 2246     		mov	r2, r4
+ 170 00ac FA21     		movs	r1, #250
+ 171 00ae 4846     		mov	r0, r9
+ 172 00b0 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 173              	.LVL2:
+  62:Src/gpio.c    ****                           |DO_2_Pin|DO_1_Pin, GPIO_PIN_RESET);
+  63:Src/gpio.c    **** 
+  64:Src/gpio.c    ****   /*Configure GPIO pin Output Level */
+  65:Src/gpio.c    ****   HAL_GPIO_WritePin(GPIOD, EEPROM_SDA_Pin|EEPROM_SCL_Pin|RS422_1_TEN_Pin|RS422_1_REN_Pin 
+ 174              		.loc 1 65 3 view .LVU42
+ 175 00b4 DFF8C080 		ldr	r8, .L3+20
+ 176 00b8 2246     		mov	r2, r4
+ 177 00ba 41F61301 		movw	r1, #6163
+ 178 00be 4046     		mov	r0, r8
+ 179 00c0 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 180              	.LVL3:
+  66:Src/gpio.c    ****                           |DO_6_Pin, GPIO_PIN_RESET);
+  67:Src/gpio.c    **** 
+  68:Src/gpio.c    ****   /*Configure GPIO pin Output Level */
+  69:Src/gpio.c    ****   HAL_GPIO_WritePin(WIFI_POWER_GPIO_Port, WIFI_POWER_Pin, GPIO_PIN_RESET);
+ 181              		.loc 1 69 3 view .LVU43
+ 182 00c4 294E     		ldr	r6, .L3+8
+ 183 00c6 2246     		mov	r2, r4
+ 184 00c8 4FF40071 		mov	r1, #512
+ 185 00cc 3046     		mov	r0, r6
+ 186 00ce FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 187              	.LVL4:
+  70:Src/gpio.c    **** 
+  71:Src/gpio.c    ****   /*Configure GPIO pins : PEPin PEPin PEPin PEPin 
+  72:Src/gpio.c    ****                            PEPin PEPin PEPin */
+  73:Src/gpio.c    ****   GPIO_InitStruct.Pin = RS422_2_REN_Pin|LED_RED_Pin|LED_YELLOW_Pin|LED_GREEN_Pin 
+ 188              		.loc 1 73 3 view .LVU44
+ 189              		.loc 1 73 23 is_stmt 0 view .LVU45
+ 190 00d2 BF23     		movs	r3, #191
+ 191 00d4 0793     		str	r3, [sp, #28]
+  74:Src/gpio.c    ****                           |RS422_4_TEN_Pin|CAN_SLEEP_Pin|RS422_2_TEN_Pin;
+  75:Src/gpio.c    ****   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+ 192              		.loc 1 75 3 is_stmt 1 view .LVU46
+ 193              		.loc 1 75 24 is_stmt 0 view .LVU47
+ 194 00d6 0125     		movs	r5, #1
+ 195 00d8 0895     		str	r5, [sp, #32]
+  76:Src/gpio.c    ****   GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 196              		.loc 1 76 3 is_stmt 1 view .LVU48
+ 197              		.loc 1 76 24 is_stmt 0 view .LVU49
+ 198 00da 0994     		str	r4, [sp, #36]
+  77:Src/gpio.c    ****   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 199              		.loc 1 77 3 is_stmt 1 view .LVU50
+ 200              		.loc 1 77 25 is_stmt 0 view .LVU51
+ 201 00dc 0A94     		str	r4, [sp, #40]
+  78:Src/gpio.c    ****   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
+ 202              		.loc 1 78 3 is_stmt 1 view .LVU52
+ 203 00de 07A9     		add	r1, sp, #28
+ 204 00e0 3846     		mov	r0, r7
+ 205 00e2 FFF7FEFF 		bl	HAL_GPIO_Init
+ 206              	.LVL5:
+  79:Src/gpio.c    **** 
+  80:Src/gpio.c    ****   /*Configure GPIO pin : PtPin */
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 6
+
+
+  81:Src/gpio.c    ****   GPIO_InitStruct.Pin = DI_1_Pin;
+ 207              		.loc 1 81 3 view .LVU53
+ 208              		.loc 1 81 23 is_stmt 0 view .LVU54
+ 209 00e6 4023     		movs	r3, #64
+ 210 00e8 0793     		str	r3, [sp, #28]
+  82:Src/gpio.c    ****   GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+ 211              		.loc 1 82 3 is_stmt 1 view .LVU55
+ 212              		.loc 1 82 24 is_stmt 0 view .LVU56
+ 213 00ea DFF890B0 		ldr	fp, .L3+24
+ 214 00ee CDF820B0 		str	fp, [sp, #32]
+  83:Src/gpio.c    ****   GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 215              		.loc 1 83 3 is_stmt 1 view .LVU57
+ 216              		.loc 1 83 24 is_stmt 0 view .LVU58
+ 217 00f2 0994     		str	r4, [sp, #36]
+  84:Src/gpio.c    ****   HAL_GPIO_Init(DI_1_GPIO_Port, &GPIO_InitStruct);
+ 218              		.loc 1 84 3 is_stmt 1 view .LVU59
+ 219 00f4 07A9     		add	r1, sp, #28
+ 220 00f6 3846     		mov	r0, r7
+ 221 00f8 FFF7FEFF 		bl	HAL_GPIO_Init
+ 222              	.LVL6:
+  85:Src/gpio.c    **** 
+  86:Src/gpio.c    ****   /*Configure GPIO pins : PCPin PCPin PCPin PCPin 
+  87:Src/gpio.c    ****                            PCPin PCPin */
+  88:Src/gpio.c    ****   GPIO_InitStruct.Pin = DI_2_Pin|DI_3_Pin|DI_4_Pin|DI_5_Pin 
+ 223              		.loc 1 88 3 view .LVU60
+ 224              		.loc 1 88 23 is_stmt 0 view .LVU61
+ 225 00fc 46F20D13 		movw	r3, #24845
+ 226 0100 0793     		str	r3, [sp, #28]
+  89:Src/gpio.c    ****                           |DI_6_Pin|WIFI_DOWNOAD_MODE_Pin;
+  90:Src/gpio.c    ****   GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
+ 227              		.loc 1 90 3 is_stmt 1 view .LVU62
+ 228              		.loc 1 90 24 is_stmt 0 view .LVU63
+ 229 0102 CDF820B0 		str	fp, [sp, #32]
+  91:Src/gpio.c    ****   GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 230              		.loc 1 91 3 is_stmt 1 view .LVU64
+ 231              		.loc 1 91 24 is_stmt 0 view .LVU65
+ 232 0106 0994     		str	r4, [sp, #36]
+  92:Src/gpio.c    ****   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+ 233              		.loc 1 92 3 is_stmt 1 view .LVU66
+ 234 0108 07A9     		add	r1, sp, #28
+ 235 010a 3046     		mov	r0, r6
+ 236 010c FFF7FEFF 		bl	HAL_GPIO_Init
+ 237              	.LVL7:
+  93:Src/gpio.c    **** 
+  94:Src/gpio.c    ****   /*Configure GPIO pins : PAPin PAPin */
+  95:Src/gpio.c    ****   GPIO_InitStruct.Pin = RS422_3_TEN_Pin|RS422_3_REN_Pin;
+ 238              		.loc 1 95 3 view .LVU67
+ 239              		.loc 1 95 23 is_stmt 0 view .LVU68
+ 240 0110 6023     		movs	r3, #96
+ 241 0112 0793     		str	r3, [sp, #28]
+  96:Src/gpio.c    ****   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+ 242              		.loc 1 96 3 is_stmt 1 view .LVU69
+ 243              		.loc 1 96 24 is_stmt 0 view .LVU70
+ 244 0114 0895     		str	r5, [sp, #32]
+  97:Src/gpio.c    ****   GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 245              		.loc 1 97 3 is_stmt 1 view .LVU71
+ 246              		.loc 1 97 24 is_stmt 0 view .LVU72
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 7
+
+
+ 247 0116 0994     		str	r4, [sp, #36]
+  98:Src/gpio.c    ****   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 248              		.loc 1 98 3 is_stmt 1 view .LVU73
+ 249              		.loc 1 98 25 is_stmt 0 view .LVU74
+ 250 0118 0A94     		str	r4, [sp, #40]
+  99:Src/gpio.c    ****   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 251              		.loc 1 99 3 is_stmt 1 view .LVU75
+ 252 011a 07A9     		add	r1, sp, #28
+ 253 011c 5046     		mov	r0, r10
+ 254 011e FFF7FEFF 		bl	HAL_GPIO_Init
+ 255              	.LVL8:
+ 100:Src/gpio.c    **** 
+ 101:Src/gpio.c    ****   /*Configure GPIO pins : PBPin PBPin PBPin PBPin 
+ 102:Src/gpio.c    ****                            PBPin PBPin */
+ 103:Src/gpio.c    ****   GPIO_InitStruct.Pin = RS422_4_REN_Pin|DO_5_Pin|DO_4_Pin|DO_3_Pin 
+ 256              		.loc 1 103 3 view .LVU76
+ 257              		.loc 1 103 23 is_stmt 0 view .LVU77
+ 258 0122 FA23     		movs	r3, #250
+ 259 0124 0793     		str	r3, [sp, #28]
+ 104:Src/gpio.c    ****                           |DO_2_Pin|DO_1_Pin;
+ 105:Src/gpio.c    ****   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+ 260              		.loc 1 105 3 is_stmt 1 view .LVU78
+ 261              		.loc 1 105 24 is_stmt 0 view .LVU79
+ 262 0126 0895     		str	r5, [sp, #32]
+ 106:Src/gpio.c    ****   GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 263              		.loc 1 106 3 is_stmt 1 view .LVU80
+ 264              		.loc 1 106 24 is_stmt 0 view .LVU81
+ 265 0128 0994     		str	r4, [sp, #36]
+ 107:Src/gpio.c    ****   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 266              		.loc 1 107 3 is_stmt 1 view .LVU82
+ 267              		.loc 1 107 25 is_stmt 0 view .LVU83
+ 268 012a 0A94     		str	r4, [sp, #40]
+ 108:Src/gpio.c    ****   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 269              		.loc 1 108 3 is_stmt 1 view .LVU84
+ 270 012c 07A9     		add	r1, sp, #28
+ 271 012e 4846     		mov	r0, r9
+ 272 0130 FFF7FEFF 		bl	HAL_GPIO_Init
+ 273              	.LVL9:
+ 109:Src/gpio.c    **** 
+ 110:Src/gpio.c    ****   /*Configure GPIO pins : PDPin PDPin PDPin PDPin 
+ 111:Src/gpio.c    ****                            PDPin */
+ 112:Src/gpio.c    ****   GPIO_InitStruct.Pin = EEPROM_SDA_Pin|EEPROM_SCL_Pin|RS422_1_TEN_Pin|RS422_1_REN_Pin 
+ 274              		.loc 1 112 3 view .LVU85
+ 275              		.loc 1 112 23 is_stmt 0 view .LVU86
+ 276 0134 41F61303 		movw	r3, #6163
+ 277 0138 0793     		str	r3, [sp, #28]
+ 113:Src/gpio.c    ****                           |DO_6_Pin;
+ 114:Src/gpio.c    ****   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+ 278              		.loc 1 114 3 is_stmt 1 view .LVU87
+ 279              		.loc 1 114 24 is_stmt 0 view .LVU88
+ 280 013a 0895     		str	r5, [sp, #32]
+ 115:Src/gpio.c    ****   GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 281              		.loc 1 115 3 is_stmt 1 view .LVU89
+ 282              		.loc 1 115 24 is_stmt 0 view .LVU90
+ 283 013c 0994     		str	r4, [sp, #36]
+ 116:Src/gpio.c    ****   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 284              		.loc 1 116 3 is_stmt 1 view .LVU91
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 8
+
+
+ 285              		.loc 1 116 25 is_stmt 0 view .LVU92
+ 286 013e 0A94     		str	r4, [sp, #40]
+ 117:Src/gpio.c    ****   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 287              		.loc 1 117 3 is_stmt 1 view .LVU93
+ 288 0140 07A9     		add	r1, sp, #28
+ 289 0142 4046     		mov	r0, r8
+ 290 0144 FFF7FEFF 		bl	HAL_GPIO_Init
+ 291              	.LVL10:
+ 118:Src/gpio.c    **** 
+ 119:Src/gpio.c    ****   /*Configure GPIO pin : PtPin */
+ 120:Src/gpio.c    ****   GPIO_InitStruct.Pin = WIFI_POWER_Pin;
+ 292              		.loc 1 120 3 view .LVU94
+ 293              		.loc 1 120 23 is_stmt 0 view .LVU95
+ 294 0148 4FF40073 		mov	r3, #512
+ 295 014c 0793     		str	r3, [sp, #28]
+ 121:Src/gpio.c    ****   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+ 296              		.loc 1 121 3 is_stmt 1 view .LVU96
+ 297              		.loc 1 121 24 is_stmt 0 view .LVU97
+ 298 014e 0895     		str	r5, [sp, #32]
+ 122:Src/gpio.c    ****   GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 299              		.loc 1 122 3 is_stmt 1 view .LVU98
+ 300              		.loc 1 122 24 is_stmt 0 view .LVU99
+ 301 0150 0994     		str	r4, [sp, #36]
+ 123:Src/gpio.c    ****   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 302              		.loc 1 123 3 is_stmt 1 view .LVU100
+ 303              		.loc 1 123 25 is_stmt 0 view .LVU101
+ 304 0152 0A94     		str	r4, [sp, #40]
+ 124:Src/gpio.c    ****   HAL_GPIO_Init(WIFI_POWER_GPIO_Port, &GPIO_InitStruct);
+ 305              		.loc 1 124 3 is_stmt 1 view .LVU102
+ 306 0154 07A9     		add	r1, sp, #28
+ 307 0156 3046     		mov	r0, r6
+ 308 0158 FFF7FEFF 		bl	HAL_GPIO_Init
+ 309              	.LVL11:
+ 125:Src/gpio.c    **** 
+ 126:Src/gpio.c    **** }
+ 310              		.loc 1 126 1 is_stmt 0 view .LVU103
+ 311 015c 0DB0     		add	sp, sp, #52
+ 312              	.LCFI2:
+ 313              		.cfi_def_cfa_offset 36
+ 314              		@ sp needed
+ 315 015e BDE8F08F 		pop	{r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 316              	.L4:
+ 317 0162 00BF     		.align	2
+ 318              	.L3:
+ 319 0164 00380240 		.word	1073887232
+ 320 0168 00100240 		.word	1073876992
+ 321 016c 00080240 		.word	1073874944
+ 322 0170 00000240 		.word	1073872896
+ 323 0174 00040240 		.word	1073873920
+ 324 0178 000C0240 		.word	1073875968
+ 325 017c 00001110 		.word	269549568
+ 326              		.cfi_endproc
+ 327              	.LFE130:
+ 329              		.text
+ 330              	.Letext0:
+ 331              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 332              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 9
+
+
+ 333              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 334              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccsY8hvh.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 gpio.c
+C:\Users\User\AppData\Local\Temp\ccsY8hvh.s:20     .text.MX_GPIO_Init:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccsY8hvh.s:26     .text.MX_GPIO_Init:00000000 MX_GPIO_Init
+C:\Users\User\AppData\Local\Temp\ccsY8hvh.s:319    .text.MX_GPIO_Init:00000164 $d
+
+UNDEFINED SYMBOLS
+HAL_GPIO_WritePin
+HAL_GPIO_Init

@@ -1,0 +1,135 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccL3NLeh.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"rf_connect_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.rodata.rf_connect_task.str1.4,"aMS",%progbits,1
+  20              		.align	2
+  21              	.LC0:
+  22 0000 25733A20 		.ascii	"%s: RF connect\015\012\000"
+  22      52462063 
+  22      6F6E6E65 
+  22      63740D0A 
+  22      00
+  23              		.section	.text.rf_connect_task,"ax",%progbits
+  24              		.align	1
+  25              		.global	rf_connect_task
+  26              		.syntax unified
+  27              		.thumb
+  28              		.thumb_func
+  30              	rf_connect_task:
+  31              	.LVL0:
+  32              	.LFB138:
+  33              		.file 1 "Src/Task/rf_connect_task.c"
+   1:Src/Task/rf_connect_task.c **** #include "FreeRTOS.h"
+   2:Src/Task/rf_connect_task.c **** #include "task.h"
+   3:Src/Task/rf_connect_task.c **** #include "cmsis_os.h"
+   4:Src/Task/rf_connect_task.c **** #include "rf_connect_task.h"
+   5:Src/Task/rf_connect_task.c **** #include "ddi_uart.h"
+   6:Src/Task/rf_connect_task.c **** #include "hal_log.h"
+   7:Src/Task/rf_connect_task.c **** #include <stdio.h>
+   8:Src/Task/rf_connect_task.c **** #include <string.h>
+   9:Src/Task/rf_connect_task.c **** #include <stdlib.h>
+  10:Src/Task/rf_connect_task.c **** #include "ringbuf.h"
+  11:Src/Task/rf_connect_task.c **** #include "project_conf.h"
+  12:Src/Task/rf_connect_task.c **** #include "ddi_esp8266.h"
+  13:Src/Task/rf_connect_task.c **** 
+  14:Src/Task/rf_connect_task.c **** 
+  15:Src/Task/rf_connect_task.c **** void rf_connect_task(void const * argument)
+  16:Src/Task/rf_connect_task.c **** {
+  34              		.loc 1 16 1 view -0
+  35              		.cfi_startproc
+  36              		@ Volatile: function does not return.
+  37              		@ args = 0, pretend = 0, frame = 0
+  38              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccL3NLeh.s 			page 2
+
+
+  39              		.loc 1 16 1 is_stmt 0 view .LVU1
+  40 0000 08B5     		push	{r3, lr}
+  41              	.LCFI0:
+  42              		.cfi_def_cfa_offset 8
+  43              		.cfi_offset 3, -8
+  44              		.cfi_offset 14, -4
+  17:Src/Task/rf_connect_task.c **** 	ddi_esp8266_init();
+  45              		.loc 1 17 2 is_stmt 1 view .LVU2
+  46 0002 FFF7FEFF 		bl	ddi_esp8266_init
+  47              	.LVL1:
+  48              	.L2:
+  18:Src/Task/rf_connect_task.c **** 	
+  19:Src/Task/rf_connect_task.c **** 	while(1)
+  49              		.loc 1 19 2 view .LVU3
+  20:Src/Task/rf_connect_task.c **** 	{
+  21:Src/Task/rf_connect_task.c **** 		osDelay(2000);
+  50              		.loc 1 21 3 view .LVU4
+  51 0006 4FF4FA60 		mov	r0, #2000
+  52 000a FFF7FEFF 		bl	osDelay
+  53              	.LVL2:
+  22:Src/Task/rf_connect_task.c **** 		LOG(INFO,"%s: RF connect\r\n", __func__);
+  54              		.loc 1 22 3 view .LVU5
+  55              		.loc 1 22 3 view .LVU6
+  56 000e 044B     		ldr	r3, .L5
+  57 0010 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  58 0012 022B     		cmp	r3, #2
+  59 0014 F7D9     		bls	.L2
+  60              		.loc 1 22 3 discriminator 1 view .LVU7
+  61 0016 0349     		ldr	r1, .L5+4
+  62 0018 0348     		ldr	r0, .L5+8
+  63 001a FFF7FEFF 		bl	printf
+  64              	.LVL3:
+  65 001e F2E7     		b	.L2
+  66              	.L6:
+  67              		.align	2
+  68              	.L5:
+  69 0020 00000000 		.word	log_level
+  70 0024 00000000 		.word	.LANCHOR0
+  71 0028 00000000 		.word	.LC0
+  72              		.cfi_endproc
+  73              	.LFE138:
+  75              		.section	.rodata.__func__.0,"a"
+  76              		.align	2
+  77              		.set	.LANCHOR0,. + 0
+  80              	__func__.0:
+  81 0000 72665F63 		.ascii	"rf_connect_task\000"
+  81      6F6E6E65 
+  81      63745F74 
+  81      61736B00 
+  82              		.text
+  83              	.Letext0:
+  84              		.file 2 "Inc/Ddi_inc/ddi_esp8266.h"
+  85              		.file 3 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+  86              		.file 4 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+  87              		.file 5 "Inc/Hal_inc/hal_log.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccL3NLeh.s 			page 3
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 rf_connect_task.c
+C:\Users\User\AppData\Local\Temp\ccL3NLeh.s:20     .rodata.rf_connect_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccL3NLeh.s:24     .text.rf_connect_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccL3NLeh.s:30     .text.rf_connect_task:00000000 rf_connect_task
+C:\Users\User\AppData\Local\Temp\ccL3NLeh.s:69     .text.rf_connect_task:00000020 $d
+C:\Users\User\AppData\Local\Temp\ccL3NLeh.s:76     .rodata.__func__.0:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccL3NLeh.s:80     .rodata.__func__.0:00000000 __func__.0
+
+UNDEFINED SYMBOLS
+ddi_esp8266_init
+osDelay
+printf
+log_level

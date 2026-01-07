@@ -1,0 +1,192 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccxqYAeI.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"iwdg.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.MX_IWDG_Init,"ax",%progbits
+  20              		.align	1
+  21              		.global	MX_IWDG_Init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	MX_IWDG_Init:
+  27              	.LFB130:
+  28              		.file 1 "Src/iwdg.c"
+   1:Src/iwdg.c    **** /**
+   2:Src/iwdg.c    ****   ******************************************************************************
+   3:Src/iwdg.c    ****   * File Name          : IWDG.c
+   4:Src/iwdg.c    ****   * Description        : This file provides code for the configuration
+   5:Src/iwdg.c    ****   *                      of the IWDG instances.
+   6:Src/iwdg.c    ****   ******************************************************************************
+   7:Src/iwdg.c    ****   * @attention
+   8:Src/iwdg.c    ****   *
+   9:Src/iwdg.c    ****   * <h2><center>&copy; Copyright (c) 2025 STMicroelectronics.
+  10:Src/iwdg.c    ****   * All rights reserved.</center></h2>
+  11:Src/iwdg.c    ****   *
+  12:Src/iwdg.c    ****   * This software component is licensed by ST under Ultimate Liberty license
+  13:Src/iwdg.c    ****   * SLA0044, the "License"; You may not use this file except in compliance with
+  14:Src/iwdg.c    ****   * the License. You may obtain a copy of the License at:
+  15:Src/iwdg.c    ****   *                             www.st.com/SLA0044
+  16:Src/iwdg.c    ****   *
+  17:Src/iwdg.c    ****   ******************************************************************************
+  18:Src/iwdg.c    ****   */
+  19:Src/iwdg.c    **** 
+  20:Src/iwdg.c    **** /* Includes ------------------------------------------------------------------*/
+  21:Src/iwdg.c    **** #include "iwdg.h"
+  22:Src/iwdg.c    **** 
+  23:Src/iwdg.c    **** /* USER CODE BEGIN 0 */
+  24:Src/iwdg.c    **** 
+  25:Src/iwdg.c    **** /* USER CODE END 0 */
+  26:Src/iwdg.c    **** 
+  27:Src/iwdg.c    **** IWDG_HandleTypeDef hiwdg;
+  28:Src/iwdg.c    **** 
+  29:Src/iwdg.c    **** /* IWDG init function */
+  30:Src/iwdg.c    **** void MX_IWDG_Init(void)
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccxqYAeI.s 			page 2
+
+
+  31:Src/iwdg.c    **** {
+  29              		.loc 1 31 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+  32:Src/iwdg.c    **** 
+  33:Src/iwdg.c    ****   hiwdg.Instance = IWDG;
+  38              		.loc 1 33 3 view .LVU1
+  39              		.loc 1 33 18 is_stmt 0 view .LVU2
+  40 0002 0748     		ldr	r0, .L5
+  41 0004 074B     		ldr	r3, .L5+4
+  42 0006 0360     		str	r3, [r0]
+  34:Src/iwdg.c    ****   hiwdg.Init.Prescaler = IWDG_PRESCALER_128;
+  43              		.loc 1 34 3 is_stmt 1 view .LVU3
+  44              		.loc 1 34 24 is_stmt 0 view .LVU4
+  45 0008 0523     		movs	r3, #5
+  46 000a 4360     		str	r3, [r0, #4]
+  35:Src/iwdg.c    ****   hiwdg.Init.Reload = 4095;
+  47              		.loc 1 35 3 is_stmt 1 view .LVU5
+  48              		.loc 1 35 21 is_stmt 0 view .LVU6
+  49 000c 40F6FF73 		movw	r3, #4095
+  50 0010 8360     		str	r3, [r0, #8]
+  36:Src/iwdg.c    ****   if (HAL_IWDG_Init(&hiwdg) != HAL_OK)
+  51              		.loc 1 36 3 is_stmt 1 view .LVU7
+  52              		.loc 1 36 7 is_stmt 0 view .LVU8
+  53 0012 FFF7FEFF 		bl	HAL_IWDG_Init
+  54              	.LVL0:
+  55              		.loc 1 36 6 view .LVU9
+  56 0016 00B9     		cbnz	r0, .L4
+  57              	.L1:
+  37:Src/iwdg.c    ****   {
+  38:Src/iwdg.c    ****     Error_Handler();
+  39:Src/iwdg.c    ****   }
+  40:Src/iwdg.c    **** 
+  41:Src/iwdg.c    **** }
+  58              		.loc 1 41 1 view .LVU10
+  59 0018 08BD     		pop	{r3, pc}
+  60              	.L4:
+  38:Src/iwdg.c    ****   }
+  61              		.loc 1 38 5 is_stmt 1 view .LVU11
+  62 001a FFF7FEFF 		bl	Error_Handler
+  63              	.LVL1:
+  64              		.loc 1 41 1 is_stmt 0 view .LVU12
+  65 001e FBE7     		b	.L1
+  66              	.L6:
+  67              		.align	2
+  68              	.L5:
+  69 0020 00000000 		.word	.LANCHOR0
+  70 0024 00300040 		.word	1073754112
+  71              		.cfi_endproc
+  72              	.LFE130:
+  74              		.section	.text.soft_wdg_feed_dog,"ax",%progbits
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccxqYAeI.s 			page 3
+
+
+  75              		.align	1
+  76              		.global	soft_wdg_feed_dog
+  77              		.syntax unified
+  78              		.thumb
+  79              		.thumb_func
+  81              	soft_wdg_feed_dog:
+  82              	.LFB131:
+  42:Src/iwdg.c    **** 
+  43:Src/iwdg.c    **** /* USER CODE BEGIN 1 */
+  44:Src/iwdg.c    **** void soft_wdg_feed_dog(void)
+  45:Src/iwdg.c    **** {
+  83              		.loc 1 45 1 is_stmt 1 view -0
+  84              		.cfi_startproc
+  85              		@ args = 0, pretend = 0, frame = 0
+  86              		@ frame_needed = 0, uses_anonymous_args = 0
+  87 0000 08B5     		push	{r3, lr}
+  88              	.LCFI1:
+  89              		.cfi_def_cfa_offset 8
+  90              		.cfi_offset 3, -8
+  91              		.cfi_offset 14, -4
+  46:Src/iwdg.c    **** 	HAL_IWDG_Refresh(&hiwdg);
+  92              		.loc 1 46 2 view .LVU14
+  93 0002 0248     		ldr	r0, .L9
+  94 0004 FFF7FEFF 		bl	HAL_IWDG_Refresh
+  95              	.LVL2:
+  47:Src/iwdg.c    **** }
+  96              		.loc 1 47 1 is_stmt 0 view .LVU15
+  97 0008 08BD     		pop	{r3, pc}
+  98              	.L10:
+  99 000a 00BF     		.align	2
+ 100              	.L9:
+ 101 000c 00000000 		.word	.LANCHOR0
+ 102              		.cfi_endproc
+ 103              	.LFE131:
+ 105              		.global	hiwdg
+ 106              		.section	.bss.hiwdg,"aw",%nobits
+ 107              		.align	2
+ 108              		.set	.LANCHOR0,. + 0
+ 111              	hiwdg:
+ 112 0000 00000000 		.space	12
+ 112      00000000 
+ 112      00000000 
+ 113              		.text
+ 114              	.Letext0:
+ 115              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 116              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 117              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 118              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_iwdg.h"
+ 119              		.file 6 "Inc/main.h"
+ 120              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 121              		.file 8 "Inc/iwdg.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccxqYAeI.s 			page 4
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 iwdg.c
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:20     .text.MX_IWDG_Init:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:26     .text.MX_IWDG_Init:00000000 MX_IWDG_Init
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:69     .text.MX_IWDG_Init:00000020 $d
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:75     .text.soft_wdg_feed_dog:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:81     .text.soft_wdg_feed_dog:00000000 soft_wdg_feed_dog
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:101    .text.soft_wdg_feed_dog:0000000c $d
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:111    .bss.hiwdg:00000000 hiwdg
+C:\Users\User\AppData\Local\Temp\ccxqYAeI.s:107    .bss.hiwdg:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_IWDG_Init
+Error_Handler
+HAL_IWDG_Refresh

@@ -1,0 +1,667 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"startdefault_task.c"
+  16              		.section	.rodata.str1.4,"aMS",%progbits,1
+  17              		.align	2
+  18              	.LC0:
+  19 0000 77617463 		.ascii	"watchdogTask\000"
+  19      68646F67 
+  19      5461736B 
+  19      00
+  20 000d 000000   		.align	2
+  21              	.LC2:
+  22 0010 6C656454 		.ascii	"ledTask\000"
+  22      61736B00 
+  23              		.align	2
+  24              	.LC4:
+  25 0018 64656275 		.ascii	"debugTask\000"
+  25      67546173 
+  25      6B00
+  26 0022 0000     		.align	2
+  27              	.LC6:
+  28 0024 52733432 		.ascii	"Rs422ArecvTask\000"
+  28      32417265 
+  28      63765461 
+  28      736B00
+  29 0033 00       		.align	2
+  30              	.LC8:
+  31 0034 52733432 		.ascii	"Rs422BrecvTask\000"
+  31      32427265 
+  31      63765461 
+  31      736B00
+  32 0043 00       		.align	2
+  33              	.LC10:
+  34 0044 52733432 		.ascii	"Rs422CrecvTask\000"
+  34      32437265 
+  34      63765461 
+  34      736B00
+  35 0053 00       		.align	2
+  36              	.LC12:
+  37 0054 52733432 		.ascii	"Rs422DrecvTask\000"
+  37      32447265 
+  37      63765461 
+  37      736B00
+  38 0063 00       		.align	2
+  39              	.LC14:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 2
+
+
+  40 0064 43616E72 		.ascii	"CanrecvTask\000"
+  40      65637654 
+  40      61736B00 
+  41              		.align	2
+  42              	.LC16:
+  43 0070 72667265 		.ascii	"rfrecvTask\000"
+  43      63765461 
+  43      736B00
+  44 007b 00       		.align	2
+  45              	.LC18:
+  46 007c 7266636F 		.ascii	"rfconnTask\000"
+  46      6E6E5461 
+  46      736B00
+  47              		.text
+  48              	.Ltext0:
+  49              		.cfi_sections	.debug_frame
+  50              		.section	.rodata.StartDefaultTask.str1.4,"aMS",%progbits,1
+  51              		.align	2
+  52              	.LC20:
+  53 0000 0D0A2068 		.ascii	"\015\012 heapcheck : %d\015\012\000"
+  53      65617063 
+  53      6865636B 
+  53      203A2025 
+  53      640D0A00 
+  54              		.section	.text.StartDefaultTask,"ax",%progbits
+  55              		.align	1
+  56              		.global	StartDefaultTask
+  57              		.syntax unified
+  58              		.thumb
+  59              		.thumb_func
+  61              	StartDefaultTask:
+  62              	.LVL0:
+  63              	.LFB8:
+  64              		.file 1 "Src/Task/startdefault_task.c"
+   1:Src/Task/startdefault_task.c **** #include "FreeRTOS.h"
+   2:Src/Task/startdefault_task.c **** #include "task.h"
+   3:Src/Task/startdefault_task.c **** #include "cmsis_os.h"
+   4:Src/Task/startdefault_task.c **** #include "startdefault_task.h"
+   5:Src/Task/startdefault_task.c **** #include "thread_pool.h"
+   6:Src/Task/startdefault_task.c **** #include "hal_log.h"
+   7:Src/Task/startdefault_task.c **** #include "watchdog_task.h"
+   8:Src/Task/startdefault_task.c **** #include "led_task.h"
+   9:Src/Task/startdefault_task.c **** #include "uartdebug_task.h"
+  10:Src/Task/startdefault_task.c **** #include "rs422_recv_task.h"
+  11:Src/Task/startdefault_task.c **** #include "can_task.h"
+  12:Src/Task/startdefault_task.c **** #include "rf_recv_task.h"
+  13:Src/Task/startdefault_task.c **** #include "rf_connect_task.h"
+  14:Src/Task/startdefault_task.c **** 
+  15:Src/Task/startdefault_task.c **** extern osThreadId defaultTaskHandle;
+  16:Src/Task/startdefault_task.c **** 
+  17:Src/Task/startdefault_task.c **** osThreadId watchdogTaskHandle;
+  18:Src/Task/startdefault_task.c **** osThreadId ledTaskHandle;
+  19:Src/Task/startdefault_task.c **** osThreadId uartdebugTaskHandle;
+  20:Src/Task/startdefault_task.c **** osThreadId rs422ArecvTaskHandle;
+  21:Src/Task/startdefault_task.c **** osThreadId rs422BrecvTaskHandle;
+  22:Src/Task/startdefault_task.c **** osThreadId rs422CrecvTaskHandle;
+  23:Src/Task/startdefault_task.c **** osThreadId rs422DrecvTaskHandle;
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 3
+
+
+  24:Src/Task/startdefault_task.c **** osThreadId canTaskHandle;
+  25:Src/Task/startdefault_task.c **** osThreadId rfRecvTaskHandle;
+  26:Src/Task/startdefault_task.c **** osThreadId rfConnectTaskHandle;
+  27:Src/Task/startdefault_task.c **** 
+  28:Src/Task/startdefault_task.c **** void StartDefaultTask(void const * argument)
+  29:Src/Task/startdefault_task.c **** { 
+  65              		.loc 1 29 1 view -0
+  66              		.cfi_startproc
+  67              		@ args = 0, pretend = 0, frame = 280
+  68              		@ frame_needed = 0, uses_anonymous_args = 0
+  69              		.loc 1 29 1 is_stmt 0 view .LVU1
+  70 0000 10B5     		push	{r4, lr}
+  71              	.LCFI0:
+  72              		.cfi_def_cfa_offset 8
+  73              		.cfi_offset 4, -8
+  74              		.cfi_offset 14, -4
+  75 0002 C6B0     		sub	sp, sp, #280
+  76              	.LCFI1:
+  77              		.cfi_def_cfa_offset 288
+  30:Src/Task/startdefault_task.c ****     LOG(INFO,"\r\n heapcheck : %d\r\n",xPortGetFreeHeapSize());
+  78              		.loc 1 30 5 is_stmt 1 view .LVU2
+  79              		.loc 1 30 5 view .LVU3
+  80 0004 694B     		ldr	r3, .L7
+  81 0006 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+  82 0008 022B     		cmp	r3, #2
+  83 000a 00F2C180 		bhi	.L5
+  84              	.LVL1:
+  85              	.L2:
+  86              		.loc 1 30 5 discriminator 3 view .LVU4
+  31:Src/Task/startdefault_task.c ****     taskENTER_CRITICAL();	/*进入临界区*/
+  87              		.loc 1 31 5 discriminator 3 view .LVU5
+  88 000e FFF7FEFF 		bl	vPortEnterCritical
+  89              	.LVL2:
+  32:Src/Task/startdefault_task.c **** 
+  33:Src/Task/startdefault_task.c ****     // MX_LWIP_Init();
+  34:Src/Task/startdefault_task.c ****     osThreadDef(watchdogTask, watchdog_task, osPriorityNormal, 0, 128);
+  90              		.loc 1 34 5 discriminator 3 view .LVU6
+  91 0012 674C     		ldr	r4, .L7+4
+  92 0014 0DF1FC0C 		add	ip, sp, #252
+  93 0018 A646     		mov	lr, r4
+  94 001a BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+  95 001e ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+  96 0022 9EE80700 		ldm	lr, {r0, r1, r2}
+  97 0026 8CE80700 		stm	ip, {r0, r1, r2}
+  35:Src/Task/startdefault_task.c ****     watchdogTaskHandle = osThreadCreate(osThread(watchdogTask), NULL);
+  98              		.loc 1 35 5 discriminator 3 view .LVU7
+  99              		.loc 1 35 26 is_stmt 0 discriminator 3 view .LVU8
+ 100 002a 0021     		movs	r1, #0
+ 101 002c 3FA8     		add	r0, sp, #252
+ 102 002e FFF7FEFF 		bl	osThreadCreate
+ 103              	.LVL3:
+ 104              		.loc 1 35 24 discriminator 3 view .LVU9
+ 105 0032 604B     		ldr	r3, .L7+8
+ 106 0034 1860     		str	r0, [r3]
+  36:Src/Task/startdefault_task.c **** 
+  37:Src/Task/startdefault_task.c ****     osThreadDef(ledTask, led_task, osPriorityNormal, 0, 128);
+ 107              		.loc 1 37 5 is_stmt 1 discriminator 3 view .LVU10
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 4
+
+
+ 108 0036 0DF1E00C 		add	ip, sp, #224
+ 109 003a 04F11C0E 		add	lr, r4, #28
+ 110 003e BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 111 0042 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 112 0046 9EE80700 		ldm	lr, {r0, r1, r2}
+ 113 004a 8CE80700 		stm	ip, {r0, r1, r2}
+  38:Src/Task/startdefault_task.c ****     ledTaskHandle = osThreadCreate(osThread(ledTask), NULL);
+ 114              		.loc 1 38 5 discriminator 3 view .LVU11
+ 115              		.loc 1 38 21 is_stmt 0 discriminator 3 view .LVU12
+ 116 004e 0021     		movs	r1, #0
+ 117 0050 38A8     		add	r0, sp, #224
+ 118 0052 FFF7FEFF 		bl	osThreadCreate
+ 119              	.LVL4:
+ 120              		.loc 1 38 19 discriminator 3 view .LVU13
+ 121 0056 584B     		ldr	r3, .L7+12
+ 122 0058 1860     		str	r0, [r3]
+  39:Src/Task/startdefault_task.c **** 
+  40:Src/Task/startdefault_task.c ****     osThreadDef(debugTask, uart_debug_task, osPriorityNormal, 0, 256);
+ 123              		.loc 1 40 5 is_stmt 1 discriminator 3 view .LVU14
+ 124 005a 0DF1C40C 		add	ip, sp, #196
+ 125 005e 04F1380E 		add	lr, r4, #56
+ 126 0062 BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 127 0066 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 128 006a 9EE80700 		ldm	lr, {r0, r1, r2}
+ 129 006e 8CE80700 		stm	ip, {r0, r1, r2}
+  41:Src/Task/startdefault_task.c ****     uartdebugTaskHandle = osThreadCreate(osThread(debugTask), NULL);
+ 130              		.loc 1 41 5 discriminator 3 view .LVU15
+ 131              		.loc 1 41 27 is_stmt 0 discriminator 3 view .LVU16
+ 132 0072 0021     		movs	r1, #0
+ 133 0074 31A8     		add	r0, sp, #196
+ 134 0076 FFF7FEFF 		bl	osThreadCreate
+ 135              	.LVL5:
+ 136              		.loc 1 41 25 discriminator 3 view .LVU17
+ 137 007a 504B     		ldr	r3, .L7+16
+ 138 007c 1860     		str	r0, [r3]
+  42:Src/Task/startdefault_task.c **** 
+  43:Src/Task/startdefault_task.c ****     osThreadDef(Rs422ArecvTask, rs422_1_recv_task, osPriorityNormal, 0, 256);
+ 139              		.loc 1 43 5 is_stmt 1 discriminator 3 view .LVU18
+ 140 007e 0DF1A80C 		add	ip, sp, #168
+ 141 0082 04F1540E 		add	lr, r4, #84
+ 142 0086 BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 143 008a ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 144 008e 9EE80700 		ldm	lr, {r0, r1, r2}
+ 145 0092 8CE80700 		stm	ip, {r0, r1, r2}
+  44:Src/Task/startdefault_task.c ****     rs422ArecvTaskHandle = osThreadCreate(osThread(Rs422ArecvTask), NULL);
+ 146              		.loc 1 44 5 discriminator 3 view .LVU19
+ 147              		.loc 1 44 28 is_stmt 0 discriminator 3 view .LVU20
+ 148 0096 0021     		movs	r1, #0
+ 149 0098 2AA8     		add	r0, sp, #168
+ 150 009a FFF7FEFF 		bl	osThreadCreate
+ 151              	.LVL6:
+ 152              		.loc 1 44 26 discriminator 3 view .LVU21
+ 153 009e 484B     		ldr	r3, .L7+20
+ 154 00a0 1860     		str	r0, [r3]
+  45:Src/Task/startdefault_task.c ****     
+  46:Src/Task/startdefault_task.c ****     osThreadDef(Rs422BrecvTask, rs422_2_recv_task, osPriorityNormal, 0, 256);
+ 155              		.loc 1 46 5 is_stmt 1 discriminator 3 view .LVU22
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 5
+
+
+ 156 00a2 0DF18C0C 		add	ip, sp, #140
+ 157 00a6 04F1700E 		add	lr, r4, #112
+ 158 00aa BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 159 00ae ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 160 00b2 9EE80700 		ldm	lr, {r0, r1, r2}
+ 161 00b6 8CE80700 		stm	ip, {r0, r1, r2}
+  47:Src/Task/startdefault_task.c ****     rs422BrecvTaskHandle = osThreadCreate(osThread(Rs422BrecvTask), NULL);
+ 162              		.loc 1 47 5 discriminator 3 view .LVU23
+ 163              		.loc 1 47 28 is_stmt 0 discriminator 3 view .LVU24
+ 164 00ba 0021     		movs	r1, #0
+ 165 00bc 23A8     		add	r0, sp, #140
+ 166 00be FFF7FEFF 		bl	osThreadCreate
+ 167              	.LVL7:
+ 168              		.loc 1 47 26 discriminator 3 view .LVU25
+ 169 00c2 404B     		ldr	r3, .L7+24
+ 170 00c4 1860     		str	r0, [r3]
+  48:Src/Task/startdefault_task.c **** 
+  49:Src/Task/startdefault_task.c ****     osThreadDef(Rs422CrecvTask, rs422_3_recv_task, osPriorityNormal, 0, 256);
+ 171              		.loc 1 49 5 is_stmt 1 discriminator 3 view .LVU26
+ 172 00c6 0DF1700C 		add	ip, sp, #112
+ 173 00ca 04F18C0E 		add	lr, r4, #140
+ 174 00ce BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 175 00d2 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 176 00d6 9EE80700 		ldm	lr, {r0, r1, r2}
+ 177 00da 8CE80700 		stm	ip, {r0, r1, r2}
+  50:Src/Task/startdefault_task.c ****     rs422CrecvTaskHandle = osThreadCreate(osThread(Rs422CrecvTask), NULL);
+ 178              		.loc 1 50 5 discriminator 3 view .LVU27
+ 179              		.loc 1 50 28 is_stmt 0 discriminator 3 view .LVU28
+ 180 00de 0021     		movs	r1, #0
+ 181 00e0 1CA8     		add	r0, sp, #112
+ 182 00e2 FFF7FEFF 		bl	osThreadCreate
+ 183              	.LVL8:
+ 184              		.loc 1 50 26 discriminator 3 view .LVU29
+ 185 00e6 384B     		ldr	r3, .L7+28
+ 186 00e8 1860     		str	r0, [r3]
+  51:Src/Task/startdefault_task.c **** 
+  52:Src/Task/startdefault_task.c ****     osThreadDef(Rs422DrecvTask, rs422_4_recv_task, osPriorityNormal, 0, 256);
+ 187              		.loc 1 52 5 is_stmt 1 discriminator 3 view .LVU30
+ 188 00ea 0DF1540C 		add	ip, sp, #84
+ 189 00ee 04F1A80E 		add	lr, r4, #168
+ 190 00f2 BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 191 00f6 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 192 00fa 9EE80700 		ldm	lr, {r0, r1, r2}
+ 193 00fe 8CE80700 		stm	ip, {r0, r1, r2}
+  53:Src/Task/startdefault_task.c ****     rs422DrecvTaskHandle = osThreadCreate(osThread(Rs422DrecvTask), NULL);
+ 194              		.loc 1 53 5 discriminator 3 view .LVU31
+ 195              		.loc 1 53 28 is_stmt 0 discriminator 3 view .LVU32
+ 196 0102 0021     		movs	r1, #0
+ 197 0104 15A8     		add	r0, sp, #84
+ 198 0106 FFF7FEFF 		bl	osThreadCreate
+ 199              	.LVL9:
+ 200              		.loc 1 53 26 discriminator 3 view .LVU33
+ 201 010a 304B     		ldr	r3, .L7+32
+ 202 010c 1860     		str	r0, [r3]
+  54:Src/Task/startdefault_task.c ****     
+  55:Src/Task/startdefault_task.c ****     osThreadDef(CanrecvTask, can_recv_task, osPriorityNormal, 0, 256);
+ 203              		.loc 1 55 5 is_stmt 1 discriminator 3 view .LVU34
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 6
+
+
+ 204 010e 0DF1380C 		add	ip, sp, #56
+ 205 0112 04F1C40E 		add	lr, r4, #196
+ 206 0116 BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 207 011a ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 208 011e 9EE80700 		ldm	lr, {r0, r1, r2}
+ 209 0122 8CE80700 		stm	ip, {r0, r1, r2}
+  56:Src/Task/startdefault_task.c ****     canTaskHandle = osThreadCreate(osThread(CanrecvTask), NULL);
+ 210              		.loc 1 56 5 discriminator 3 view .LVU35
+ 211              		.loc 1 56 21 is_stmt 0 discriminator 3 view .LVU36
+ 212 0126 0021     		movs	r1, #0
+ 213 0128 0EA8     		add	r0, sp, #56
+ 214 012a FFF7FEFF 		bl	osThreadCreate
+ 215              	.LVL10:
+ 216              		.loc 1 56 19 discriminator 3 view .LVU37
+ 217 012e 284B     		ldr	r3, .L7+36
+ 218 0130 1860     		str	r0, [r3]
+  57:Src/Task/startdefault_task.c **** 
+  58:Src/Task/startdefault_task.c ****     osThreadDef(rfrecvTask, rf_recv_task, osPriorityNormal, 0, 256);
+ 219              		.loc 1 58 5 is_stmt 1 discriminator 3 view .LVU38
+ 220 0132 0DF11C0C 		add	ip, sp, #28
+ 221 0136 04F1E00E 		add	lr, r4, #224
+ 222 013a BEE80F00 		ldmia	lr!, {r0, r1, r2, r3}
+ 223 013e ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 224 0142 9EE80700 		ldm	lr, {r0, r1, r2}
+ 225 0146 8CE80700 		stm	ip, {r0, r1, r2}
+  59:Src/Task/startdefault_task.c ****     rfRecvTaskHandle = osThreadCreate(osThread(rfrecvTask), NULL);
+ 226              		.loc 1 59 5 discriminator 3 view .LVU39
+ 227              		.loc 1 59 24 is_stmt 0 discriminator 3 view .LVU40
+ 228 014a 0021     		movs	r1, #0
+ 229 014c 07A8     		add	r0, sp, #28
+ 230 014e FFF7FEFF 		bl	osThreadCreate
+ 231              	.LVL11:
+ 232              		.loc 1 59 22 discriminator 3 view .LVU41
+ 233 0152 204B     		ldr	r3, .L7+40
+ 234 0154 1860     		str	r0, [r3]
+  60:Src/Task/startdefault_task.c **** 
+  61:Src/Task/startdefault_task.c ****     osThreadDef(rfconnTask, rf_connect_task, osPriorityNormal, 0, 256);
+ 235              		.loc 1 61 5 is_stmt 1 discriminator 3 view .LVU42
+ 236 0156 EC46     		mov	ip, sp
+ 237 0158 FC34     		adds	r4, r4, #252
+ 238 015a 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
+ 239 015c ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 240 0160 94E80700 		ldm	r4, {r0, r1, r2}
+ 241 0164 8CE80700 		stm	ip, {r0, r1, r2}
+  62:Src/Task/startdefault_task.c ****     rfConnectTaskHandle = osThreadCreate(osThread(rfconnTask), NULL);
+ 242              		.loc 1 62 5 discriminator 3 view .LVU43
+ 243              		.loc 1 62 27 is_stmt 0 discriminator 3 view .LVU44
+ 244 0168 0021     		movs	r1, #0
+ 245 016a 6846     		mov	r0, sp
+ 246 016c FFF7FEFF 		bl	osThreadCreate
+ 247              	.LVL12:
+ 248              		.loc 1 62 25 discriminator 3 view .LVU45
+ 249 0170 194B     		ldr	r3, .L7+44
+ 250 0172 1860     		str	r0, [r3]
+  63:Src/Task/startdefault_task.c **** 
+  64:Src/Task/startdefault_task.c ****     /*线程池*/
+  65:Src/Task/startdefault_task.c ****     thread_pool_init();
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 7
+
+
+ 251              		.loc 1 65 5 is_stmt 1 discriminator 3 view .LVU46
+ 252 0174 FFF7FEFF 		bl	thread_pool_init
+ 253              	.LVL13:
+  66:Src/Task/startdefault_task.c **** 
+  67:Src/Task/startdefault_task.c ****     LOG(INFO,"\r\n heapcheck : %d\r\n",xPortGetFreeHeapSize());
+ 254              		.loc 1 67 5 discriminator 3 view .LVU47
+ 255              		.loc 1 67 5 discriminator 3 view .LVU48
+ 256 0178 0C4B     		ldr	r3, .L7
+ 257 017a 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 258 017c 022B     		cmp	r3, #2
+ 259 017e 0ED8     		bhi	.L6
+ 260              	.L3:
+ 261              		.loc 1 67 5 discriminator 3 view .LVU49
+  68:Src/Task/startdefault_task.c ****     taskEXIT_CRITICAL();	/*退出临界区*/
+ 262              		.loc 1 68 5 discriminator 3 view .LVU50
+ 263 0180 FFF7FEFF 		bl	vPortExitCritical
+ 264              	.LVL14:
+  69:Src/Task/startdefault_task.c ****     vTaskDelete(defaultTaskHandle);
+ 265              		.loc 1 69 5 discriminator 3 view .LVU51
+ 266 0184 154B     		ldr	r3, .L7+48
+ 267 0186 1868     		ldr	r0, [r3]
+ 268 0188 FFF7FEFF 		bl	vTaskDelete
+ 269              	.LVL15:
+  70:Src/Task/startdefault_task.c **** }
+ 270              		.loc 1 70 1 is_stmt 0 discriminator 3 view .LVU52
+ 271 018c 46B0     		add	sp, sp, #280
+ 272              	.LCFI2:
+ 273              		.cfi_remember_state
+ 274              		.cfi_def_cfa_offset 8
+ 275              		@ sp needed
+ 276 018e 10BD     		pop	{r4, pc}
+ 277              	.LVL16:
+ 278              	.L5:
+ 279              	.LCFI3:
+ 280              		.cfi_restore_state
+  30:Src/Task/startdefault_task.c ****     taskENTER_CRITICAL();	/*进入临界区*/
+ 281              		.loc 1 30 5 is_stmt 1 discriminator 1 view .LVU53
+ 282 0190 FFF7FEFF 		bl	xPortGetFreeHeapSize
+ 283              	.LVL17:
+  30:Src/Task/startdefault_task.c ****     taskENTER_CRITICAL();	/*进入临界区*/
+ 284              		.loc 1 30 5 is_stmt 0 discriminator 1 view .LVU54
+ 285 0194 0146     		mov	r1, r0
+ 286 0196 1248     		ldr	r0, .L7+52
+ 287 0198 FFF7FEFF 		bl	printf
+ 288              	.LVL18:
+ 289 019c 37E7     		b	.L2
+ 290              	.L6:
+  67:Src/Task/startdefault_task.c ****     taskEXIT_CRITICAL();	/*退出临界区*/
+ 291              		.loc 1 67 5 is_stmt 1 discriminator 1 view .LVU55
+ 292 019e FFF7FEFF 		bl	xPortGetFreeHeapSize
+ 293              	.LVL19:
+ 294 01a2 0146     		mov	r1, r0
+ 295 01a4 0E48     		ldr	r0, .L7+52
+ 296 01a6 FFF7FEFF 		bl	printf
+ 297              	.LVL20:
+ 298 01aa E9E7     		b	.L3
+ 299              	.L8:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 8
+
+
+ 300              		.align	2
+ 301              	.L7:
+ 302 01ac 00000000 		.word	log_level
+ 303 01b0 00000000 		.word	.LANCHOR0
+ 304 01b4 00000000 		.word	.LANCHOR1
+ 305 01b8 00000000 		.word	.LANCHOR2
+ 306 01bc 00000000 		.word	.LANCHOR3
+ 307 01c0 00000000 		.word	.LANCHOR4
+ 308 01c4 00000000 		.word	.LANCHOR5
+ 309 01c8 00000000 		.word	.LANCHOR6
+ 310 01cc 00000000 		.word	.LANCHOR7
+ 311 01d0 00000000 		.word	.LANCHOR8
+ 312 01d4 00000000 		.word	.LANCHOR9
+ 313 01d8 00000000 		.word	.LANCHOR10
+ 314 01dc 00000000 		.word	defaultTaskHandle
+ 315 01e0 00000000 		.word	.LC20
+ 316              		.cfi_endproc
+ 317              	.LFE8:
+ 319              		.global	rfConnectTaskHandle
+ 320              		.global	rfRecvTaskHandle
+ 321              		.global	canTaskHandle
+ 322              		.global	rs422DrecvTaskHandle
+ 323              		.global	rs422CrecvTaskHandle
+ 324              		.global	rs422BrecvTaskHandle
+ 325              		.global	rs422ArecvTaskHandle
+ 326              		.global	uartdebugTaskHandle
+ 327              		.global	ledTaskHandle
+ 328              		.global	watchdogTaskHandle
+ 329              		.section	.rodata
+ 330              		.align	2
+ 331              		.set	.LANCHOR0,. + 0
+ 332              	.LC21:
+ 333 0000 00000000 		.word	.LC0
+ 334 0004 00000000 		.word	watchdog_task
+ 335 0008 0000     		.short	0
+ 336 000a 0000     		.space	2
+ 337 000c 00000000 		.word	0
+ 338 0010 80000000 		.word	128
+ 339 0014 00000000 		.word	0
+ 340 0018 00000000 		.word	0
+ 341              	.LC22:
+ 342 001c 10000000 		.word	.LC2
+ 343 0020 00000000 		.word	led_task
+ 344 0024 0000     		.short	0
+ 345 0026 0000     		.space	2
+ 346 0028 00000000 		.word	0
+ 347 002c 80000000 		.word	128
+ 348 0030 00000000 		.word	0
+ 349 0034 00000000 		.word	0
+ 350              	.LC23:
+ 351 0038 18000000 		.word	.LC4
+ 352 003c 00000000 		.word	uart_debug_task
+ 353 0040 0000     		.short	0
+ 354 0042 0000     		.space	2
+ 355 0044 00000000 		.word	0
+ 356 0048 00010000 		.word	256
+ 357 004c 00000000 		.word	0
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 9
+
+
+ 358 0050 00000000 		.word	0
+ 359              	.LC24:
+ 360 0054 24000000 		.word	.LC6
+ 361 0058 00000000 		.word	rs422_1_recv_task
+ 362 005c 0000     		.short	0
+ 363 005e 0000     		.space	2
+ 364 0060 00000000 		.word	0
+ 365 0064 00010000 		.word	256
+ 366 0068 00000000 		.word	0
+ 367 006c 00000000 		.word	0
+ 368              	.LC25:
+ 369 0070 34000000 		.word	.LC8
+ 370 0074 00000000 		.word	rs422_2_recv_task
+ 371 0078 0000     		.short	0
+ 372 007a 0000     		.space	2
+ 373 007c 00000000 		.word	0
+ 374 0080 00010000 		.word	256
+ 375 0084 00000000 		.word	0
+ 376 0088 00000000 		.word	0
+ 377              	.LC26:
+ 378 008c 44000000 		.word	.LC10
+ 379 0090 00000000 		.word	rs422_3_recv_task
+ 380 0094 0000     		.short	0
+ 381 0096 0000     		.space	2
+ 382 0098 00000000 		.word	0
+ 383 009c 00010000 		.word	256
+ 384 00a0 00000000 		.word	0
+ 385 00a4 00000000 		.word	0
+ 386              	.LC27:
+ 387 00a8 54000000 		.word	.LC12
+ 388 00ac 00000000 		.word	rs422_4_recv_task
+ 389 00b0 0000     		.short	0
+ 390 00b2 0000     		.space	2
+ 391 00b4 00000000 		.word	0
+ 392 00b8 00010000 		.word	256
+ 393 00bc 00000000 		.word	0
+ 394 00c0 00000000 		.word	0
+ 395              	.LC28:
+ 396 00c4 64000000 		.word	.LC14
+ 397 00c8 00000000 		.word	can_recv_task
+ 398 00cc 0000     		.short	0
+ 399 00ce 0000     		.space	2
+ 400 00d0 00000000 		.word	0
+ 401 00d4 00010000 		.word	256
+ 402 00d8 00000000 		.word	0
+ 403 00dc 00000000 		.word	0
+ 404              	.LC29:
+ 405 00e0 70000000 		.word	.LC16
+ 406 00e4 00000000 		.word	rf_recv_task
+ 407 00e8 0000     		.short	0
+ 408 00ea 0000     		.space	2
+ 409 00ec 00000000 		.word	0
+ 410 00f0 00010000 		.word	256
+ 411 00f4 00000000 		.word	0
+ 412 00f8 00000000 		.word	0
+ 413              	.LC30:
+ 414 00fc 7C000000 		.word	.LC18
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 10
+
+
+ 415 0100 00000000 		.word	rf_connect_task
+ 416 0104 0000     		.short	0
+ 417 0106 0000     		.space	2
+ 418 0108 00000000 		.word	0
+ 419 010c 00010000 		.word	256
+ 420 0110 00000000 		.word	0
+ 421 0114 00000000 		.word	0
+ 422              		.section	.bss.canTaskHandle,"aw",%nobits
+ 423              		.align	2
+ 424              		.set	.LANCHOR8,. + 0
+ 427              	canTaskHandle:
+ 428 0000 00000000 		.space	4
+ 429              		.section	.bss.ledTaskHandle,"aw",%nobits
+ 430              		.align	2
+ 431              		.set	.LANCHOR2,. + 0
+ 434              	ledTaskHandle:
+ 435 0000 00000000 		.space	4
+ 436              		.section	.bss.rfConnectTaskHandle,"aw",%nobits
+ 437              		.align	2
+ 438              		.set	.LANCHOR10,. + 0
+ 441              	rfConnectTaskHandle:
+ 442 0000 00000000 		.space	4
+ 443              		.section	.bss.rfRecvTaskHandle,"aw",%nobits
+ 444              		.align	2
+ 445              		.set	.LANCHOR9,. + 0
+ 448              	rfRecvTaskHandle:
+ 449 0000 00000000 		.space	4
+ 450              		.section	.bss.rs422ArecvTaskHandle,"aw",%nobits
+ 451              		.align	2
+ 452              		.set	.LANCHOR4,. + 0
+ 455              	rs422ArecvTaskHandle:
+ 456 0000 00000000 		.space	4
+ 457              		.section	.bss.rs422BrecvTaskHandle,"aw",%nobits
+ 458              		.align	2
+ 459              		.set	.LANCHOR5,. + 0
+ 462              	rs422BrecvTaskHandle:
+ 463 0000 00000000 		.space	4
+ 464              		.section	.bss.rs422CrecvTaskHandle,"aw",%nobits
+ 465              		.align	2
+ 466              		.set	.LANCHOR6,. + 0
+ 469              	rs422CrecvTaskHandle:
+ 470 0000 00000000 		.space	4
+ 471              		.section	.bss.rs422DrecvTaskHandle,"aw",%nobits
+ 472              		.align	2
+ 473              		.set	.LANCHOR7,. + 0
+ 476              	rs422DrecvTaskHandle:
+ 477 0000 00000000 		.space	4
+ 478              		.section	.bss.uartdebugTaskHandle,"aw",%nobits
+ 479              		.align	2
+ 480              		.set	.LANCHOR3,. + 0
+ 483              	uartdebugTaskHandle:
+ 484 0000 00000000 		.space	4
+ 485              		.section	.bss.watchdogTaskHandle,"aw",%nobits
+ 486              		.align	2
+ 487              		.set	.LANCHOR1,. + 0
+ 490              	watchdogTaskHandle:
+ 491 0000 00000000 		.space	4
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 11
+
+
+ 492              		.text
+ 493              	.Letext0:
+ 494              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 495              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 496              		.file 4 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+ 497              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 498              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
+ 499              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 500              		.file 8 "Inc/Hal_inc/hal_log.h"
+ 501              		.file 9 "Inc/Lib_inc/thread_pool.h"
+ 502              		.file 10 "Middlewares/Third_Party/FreeRTOS/Source/include/portable.h"
+ 503              		.file 11 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ARM GAS  C:\Users\User\AppData\Local\Temp\cciXcEcN.s 			page 12
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 startdefault_task.c
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:17     .rodata.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:51     .rodata.StartDefaultTask.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:55     .text.StartDefaultTask:00000000 $t
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:61     .text.StartDefaultTask:00000000 StartDefaultTask
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:302    .text.StartDefaultTask:000001ac $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:441    .bss.rfConnectTaskHandle:00000000 rfConnectTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:448    .bss.rfRecvTaskHandle:00000000 rfRecvTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:427    .bss.canTaskHandle:00000000 canTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:476    .bss.rs422DrecvTaskHandle:00000000 rs422DrecvTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:469    .bss.rs422CrecvTaskHandle:00000000 rs422CrecvTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:462    .bss.rs422BrecvTaskHandle:00000000 rs422BrecvTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:455    .bss.rs422ArecvTaskHandle:00000000 rs422ArecvTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:483    .bss.uartdebugTaskHandle:00000000 uartdebugTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:434    .bss.ledTaskHandle:00000000 ledTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:490    .bss.watchdogTaskHandle:00000000 watchdogTaskHandle
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:330    .rodata:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:423    .bss.canTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:430    .bss.ledTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:437    .bss.rfConnectTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:444    .bss.rfRecvTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:451    .bss.rs422ArecvTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:458    .bss.rs422BrecvTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:465    .bss.rs422CrecvTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:472    .bss.rs422DrecvTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:479    .bss.uartdebugTaskHandle:00000000 $d
+C:\Users\User\AppData\Local\Temp\cciXcEcN.s:486    .bss.watchdogTaskHandle:00000000 $d
+
+UNDEFINED SYMBOLS
+vPortEnterCritical
+osThreadCreate
+thread_pool_init
+vPortExitCritical
+vTaskDelete
+xPortGetFreeHeapSize
+printf
+log_level
+defaultTaskHandle
+watchdog_task
+led_task
+uart_debug_task
+rs422_1_recv_task
+rs422_2_recv_task
+rs422_3_recv_task
+rs422_4_recv_task
+can_recv_task
+rf_recv_task
+rf_connect_task

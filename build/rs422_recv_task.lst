@@ -1,0 +1,869 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"rs422_recv_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.rodata.rs422_1_recv_task.str1.4,"aMS",%progbits,1
+  20              		.align	2
+  21              	.LC0:
+  22 0000 25733A20 		.ascii	"%s: RS422_1 RECV %d date:%s\015\012\000"
+  22      52533432 
+  22      325F3120 
+  22      52454356 
+  22      20256420 
+  23              		.section	.text.rs422_1_recv_task,"ax",%progbits
+  24              		.align	1
+  25              		.global	rs422_1_recv_task
+  26              		.syntax unified
+  27              		.thumb
+  28              		.thumb_func
+  30              	rs422_1_recv_task:
+  31              	.LVL0:
+  32              	.LFB138:
+  33              		.file 1 "Src/Task/rs422_recv_task.c"
+   1:Src/Task/rs422_recv_task.c **** #include "FreeRTOS.h"
+   2:Src/Task/rs422_recv_task.c **** #include "task.h"
+   3:Src/Task/rs422_recv_task.c **** #include "cmsis_os.h"
+   4:Src/Task/rs422_recv_task.c **** #include "rs422_recv_task.h"
+   5:Src/Task/rs422_recv_task.c **** #include "ddi_uart.h"
+   6:Src/Task/rs422_recv_task.c **** #include "hal_log.h"
+   7:Src/Task/rs422_recv_task.c **** #include <stdio.h>
+   8:Src/Task/rs422_recv_task.c **** #include <string.h>
+   9:Src/Task/rs422_recv_task.c **** #include <stdlib.h>
+  10:Src/Task/rs422_recv_task.c **** #include "ringbuf.h"
+  11:Src/Task/rs422_recv_task.c **** #include "project_conf.h"
+  12:Src/Task/rs422_recv_task.c **** 
+  13:Src/Task/rs422_recv_task.c **** #define MAX_RECEIVE_BUF		128
+  14:Src/Task/rs422_recv_task.c **** 
+  15:Src/Task/rs422_recv_task.c **** extern ringbuf_t* P_rs422_1buf;
+  16:Src/Task/rs422_recv_task.c **** extern ringbuf_t* P_rs422_2buf;
+  17:Src/Task/rs422_recv_task.c **** extern ringbuf_t* P_rs422_3buf;
+  18:Src/Task/rs422_recv_task.c **** extern ringbuf_t* P_rs422_4buf;
+  19:Src/Task/rs422_recv_task.c **** 
+  20:Src/Task/rs422_recv_task.c **** extern SemaphoreHandle_t Rs422_1_CountSem_Handle;
+  21:Src/Task/rs422_recv_task.c **** extern SemaphoreHandle_t Rs422_2_CountSem_Handle;
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 2
+
+
+  22:Src/Task/rs422_recv_task.c **** extern SemaphoreHandle_t Rs422_3_CountSem_Handle;
+  23:Src/Task/rs422_recv_task.c **** extern SemaphoreHandle_t Rs422_4_CountSem_Handle;
+  24:Src/Task/rs422_recv_task.c **** 
+  25:Src/Task/rs422_recv_task.c **** void rs422_1_recv_task(void const * argument)
+  26:Src/Task/rs422_recv_task.c **** {
+  34              		.loc 1 26 1 view -0
+  35              		.cfi_startproc
+  36              		@ args = 0, pretend = 0, frame = 136
+  37              		@ frame_needed = 0, uses_anonymous_args = 0
+  38              		.loc 1 26 1 is_stmt 0 view .LVU1
+  39 0000 10B5     		push	{r4, lr}
+  40              	.LCFI0:
+  41              		.cfi_def_cfa_offset 8
+  42              		.cfi_offset 4, -8
+  43              		.cfi_offset 14, -4
+  44 0002 A2B0     		sub	sp, sp, #136
+  45              	.LCFI1:
+  46              		.cfi_def_cfa_offset 144
+  27:Src/Task/rs422_recv_task.c **** 	uint8_t rx_date_buf[MAX_RECEIVE_BUF] = {0};
+  47              		.loc 1 27 2 is_stmt 1 view .LVU2
+  48              		.loc 1 27 10 is_stmt 0 view .LVU3
+  49 0004 0024     		movs	r4, #0
+  50 0006 0294     		str	r4, [sp, #8]
+  51 0008 7C22     		movs	r2, #124
+  52 000a 2146     		mov	r1, r4
+  53 000c 03A8     		add	r0, sp, #12
+  54              	.LVL1:
+  55              		.loc 1 27 10 view .LVU4
+  56 000e FFF7FEFF 		bl	memset
+  57              	.LVL2:
+  28:Src/Task/rs422_recv_task.c **** 	rs422_1_init();
+  58              		.loc 1 28 2 is_stmt 1 view .LVU5
+  59 0012 FFF7FEFF 		bl	rs422_1_init
+  60              	.LVL3:
+  29:Src/Task/rs422_recv_task.c **** 	
+  30:Src/Task/rs422_recv_task.c **** 	osSemaphoreDef(myBinarySemRs422_1);
+  61              		.loc 1 30 2 view .LVU6
+  62 0016 0094     		str	r4, [sp]
+  63 0018 0194     		str	r4, [sp, #4]
+  31:Src/Task/rs422_recv_task.c ****     Rs422_1_CountSem_Handle = osSemaphoreCreate(osSemaphore(myBinarySemRs422_1),SEM_COUNT_422_RECEI
+  64              		.loc 1 31 5 view .LVU7
+  65              		.loc 1 31 31 is_stmt 0 view .LVU8
+  66 001a 0121     		movs	r1, #1
+  67 001c 6846     		mov	r0, sp
+  68 001e FFF7FEFF 		bl	osSemaphoreCreate
+  69              	.LVL4:
+  70              		.loc 1 31 29 view .LVU9
+  71 0022 144B     		ldr	r3, .L6
+  72 0024 1860     		str	r0, [r3]
+  73 0026 08E0     		b	.L4
+  74              	.LVL5:
+  75              	.L3:
+  76              	.LBB2:
+  32:Src/Task/rs422_recv_task.c **** 
+  33:Src/Task/rs422_recv_task.c **** 	while(1)
+  34:Src/Task/rs422_recv_task.c **** 	{
+  35:Src/Task/rs422_recv_task.c **** 		osSemaphoreWait(Rs422_1_CountSem_Handle,osWaitForever);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 3
+
+
+  36:Src/Task/rs422_recv_task.c **** 		
+  37:Src/Task/rs422_recv_task.c **** 		if (ringbuf_elements(P_rs422_1buf) > 0)
+  38:Src/Task/rs422_recv_task.c **** 		{
+  39:Src/Task/rs422_recv_task.c **** 			uint16_t len = ringbuf_read(P_rs422_1buf, rx_date_buf);
+  40:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+  77              		.loc 1 40 4 is_stmt 1 discriminator 3 view .LVU10
+  41:Src/Task/rs422_recv_task.c **** 			#if 0
+  42:Src/Task/rs422_recv_task.c **** 			osDelay(500);
+  43:Src/Task/rs422_recv_task.c **** 			for(int i=0;i<len;i++)
+  44:Src/Task/rs422_recv_task.c **** 			{
+  45:Src/Task/rs422_recv_task.c **** 				PRINT_DEBUG("%02x ",rx_date_buf[i]);
+  46:Src/Task/rs422_recv_task.c **** 			}
+  47:Src/Task/rs422_recv_task.c **** 			PRINT_DEBUG("\r\n");
+  48:Src/Task/rs422_recv_task.c **** 			#endif
+  49:Src/Task/rs422_recv_task.c **** 			rs422_1_send(rx_date_buf, len);
+  78              		.loc 1 49 4 discriminator 3 view .LVU11
+  79 0028 2146     		mov	r1, r4
+  80 002a 02A8     		add	r0, sp, #8
+  81 002c FFF7FEFF 		bl	rs422_1_send
+  82              	.LVL6:
+  83              	.L2:
+  84              		.loc 1 49 4 is_stmt 0 discriminator 3 view .LVU12
+  85              	.LBE2:
+  50:Src/Task/rs422_recv_task.c **** 		}
+  51:Src/Task/rs422_recv_task.c **** 		memset(rx_date_buf, 0, sizeof(rx_date_buf));
+  86              		.loc 1 51 3 is_stmt 1 view .LVU13
+  87 0030 8022     		movs	r2, #128
+  88 0032 0021     		movs	r1, #0
+  89 0034 02A8     		add	r0, sp, #8
+  90 0036 FFF7FEFF 		bl	memset
+  91              	.LVL7:
+  33:Src/Task/rs422_recv_task.c **** 	{
+  92              		.loc 1 33 7 view .LVU14
+  93              	.L4:
+  33:Src/Task/rs422_recv_task.c **** 	{
+  94              		.loc 1 33 2 view .LVU15
+  35:Src/Task/rs422_recv_task.c **** 		
+  95              		.loc 1 35 3 view .LVU16
+  96 003a 4FF0FF31 		mov	r1, #-1
+  97 003e 0D4B     		ldr	r3, .L6
+  98 0040 1868     		ldr	r0, [r3]
+  99 0042 FFF7FEFF 		bl	osSemaphoreWait
+ 100              	.LVL8:
+  37:Src/Task/rs422_recv_task.c **** 		{
+ 101              		.loc 1 37 3 view .LVU17
+  37:Src/Task/rs422_recv_task.c **** 		{
+ 102              		.loc 1 37 7 is_stmt 0 view .LVU18
+ 103 0046 0C4B     		ldr	r3, .L6+4
+ 104 0048 1868     		ldr	r0, [r3]
+ 105 004a FFF7FEFF 		bl	ringbuf_elements
+ 106              	.LVL9:
+  37:Src/Task/rs422_recv_task.c **** 		{
+ 107              		.loc 1 37 6 view .LVU19
+ 108 004e 0028     		cmp	r0, #0
+ 109 0050 EED0     		beq	.L2
+ 110              	.LBB3:
+  39:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 4
+
+
+ 111              		.loc 1 39 4 is_stmt 1 view .LVU20
+  39:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 112              		.loc 1 39 19 is_stmt 0 view .LVU21
+ 113 0052 02A9     		add	r1, sp, #8
+ 114 0054 084B     		ldr	r3, .L6+4
+ 115 0056 1868     		ldr	r0, [r3]
+ 116 0058 FFF7FEFF 		bl	ringbuf_read
+ 117              	.LVL10:
+  39:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 118              		.loc 1 39 13 view .LVU22
+ 119 005c 84B2     		uxth	r4, r0
+ 120              	.LVL11:
+  40:Src/Task/rs422_recv_task.c **** 			#if 0
+ 121              		.loc 1 40 4 is_stmt 1 view .LVU23
+  40:Src/Task/rs422_recv_task.c **** 			#if 0
+ 122              		.loc 1 40 4 view .LVU24
+ 123 005e 074B     		ldr	r3, .L6+8
+ 124 0060 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 125 0062 022B     		cmp	r3, #2
+ 126 0064 E0D9     		bls	.L3
+  40:Src/Task/rs422_recv_task.c **** 			#if 0
+ 127              		.loc 1 40 4 discriminator 1 view .LVU25
+ 128 0066 02AB     		add	r3, sp, #8
+ 129 0068 2246     		mov	r2, r4
+ 130 006a 0549     		ldr	r1, .L6+12
+ 131 006c 0548     		ldr	r0, .L6+16
+ 132 006e FFF7FEFF 		bl	printf
+ 133              	.LVL12:
+ 134 0072 D9E7     		b	.L3
+ 135              	.L7:
+ 136              		.align	2
+ 137              	.L6:
+ 138 0074 00000000 		.word	Rs422_1_CountSem_Handle
+ 139 0078 00000000 		.word	P_rs422_1buf
+ 140 007c 00000000 		.word	log_level
+ 141 0080 00000000 		.word	.LANCHOR0
+ 142 0084 00000000 		.word	.LC0
+ 143              	.LBE3:
+ 144              		.cfi_endproc
+ 145              	.LFE138:
+ 147              		.section	.rodata.rs422_2_recv_task.str1.4,"aMS",%progbits,1
+ 148              		.align	2
+ 149              	.LC1:
+ 150 0000 25733A20 		.ascii	"%s: RS422_2 RECV %d date:%s\015\012\000"
+ 150      52533432 
+ 150      325F3220 
+ 150      52454356 
+ 150      20256420 
+ 151              		.section	.text.rs422_2_recv_task,"ax",%progbits
+ 152              		.align	1
+ 153              		.global	rs422_2_recv_task
+ 154              		.syntax unified
+ 155              		.thumb
+ 156              		.thumb_func
+ 158              	rs422_2_recv_task:
+ 159              	.LVL13:
+ 160              	.LFB139:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 5
+
+
+  52:Src/Task/rs422_recv_task.c **** 	}
+  53:Src/Task/rs422_recv_task.c **** }
+  54:Src/Task/rs422_recv_task.c **** 
+  55:Src/Task/rs422_recv_task.c **** void rs422_2_recv_task(void const * argument)
+  56:Src/Task/rs422_recv_task.c **** {
+ 161              		.loc 1 56 1 view -0
+ 162              		.cfi_startproc
+ 163              		@ args = 0, pretend = 0, frame = 136
+ 164              		@ frame_needed = 0, uses_anonymous_args = 0
+ 165              		.loc 1 56 1 is_stmt 0 view .LVU27
+ 166 0000 10B5     		push	{r4, lr}
+ 167              	.LCFI2:
+ 168              		.cfi_def_cfa_offset 8
+ 169              		.cfi_offset 4, -8
+ 170              		.cfi_offset 14, -4
+ 171 0002 A2B0     		sub	sp, sp, #136
+ 172              	.LCFI3:
+ 173              		.cfi_def_cfa_offset 144
+  57:Src/Task/rs422_recv_task.c **** 	uint8_t rx_date_buf[MAX_RECEIVE_BUF] = {0};
+ 174              		.loc 1 57 2 is_stmt 1 view .LVU28
+ 175              		.loc 1 57 10 is_stmt 0 view .LVU29
+ 176 0004 0024     		movs	r4, #0
+ 177 0006 0294     		str	r4, [sp, #8]
+ 178 0008 7C22     		movs	r2, #124
+ 179 000a 2146     		mov	r1, r4
+ 180 000c 03A8     		add	r0, sp, #12
+ 181              	.LVL14:
+ 182              		.loc 1 57 10 view .LVU30
+ 183 000e FFF7FEFF 		bl	memset
+ 184              	.LVL15:
+  58:Src/Task/rs422_recv_task.c **** 	rs422_2_init();
+ 185              		.loc 1 58 2 is_stmt 1 view .LVU31
+ 186 0012 FFF7FEFF 		bl	rs422_2_init
+ 187              	.LVL16:
+  59:Src/Task/rs422_recv_task.c **** 	
+  60:Src/Task/rs422_recv_task.c **** 	osSemaphoreDef(myBinarySemRs422_2);
+ 188              		.loc 1 60 2 view .LVU32
+ 189 0016 0094     		str	r4, [sp]
+ 190 0018 0194     		str	r4, [sp, #4]
+  61:Src/Task/rs422_recv_task.c ****     Rs422_2_CountSem_Handle = osSemaphoreCreate(osSemaphore(myBinarySemRs422_2),SEM_COUNT_422_RECEI
+ 191              		.loc 1 61 5 view .LVU33
+ 192              		.loc 1 61 31 is_stmt 0 view .LVU34
+ 193 001a 0121     		movs	r1, #1
+ 194 001c 6846     		mov	r0, sp
+ 195 001e FFF7FEFF 		bl	osSemaphoreCreate
+ 196              	.LVL17:
+ 197              		.loc 1 61 29 view .LVU35
+ 198 0022 144B     		ldr	r3, .L13
+ 199 0024 1860     		str	r0, [r3]
+ 200 0026 08E0     		b	.L11
+ 201              	.LVL18:
+ 202              	.L10:
+ 203              	.LBB4:
+  62:Src/Task/rs422_recv_task.c **** 
+  63:Src/Task/rs422_recv_task.c **** 	while(1)
+  64:Src/Task/rs422_recv_task.c **** 	{
+  65:Src/Task/rs422_recv_task.c **** 		osSemaphoreWait(Rs422_2_CountSem_Handle,osWaitForever);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 6
+
+
+  66:Src/Task/rs422_recv_task.c **** 		
+  67:Src/Task/rs422_recv_task.c **** 		if (ringbuf_elements(P_rs422_2buf) > 0)
+  68:Src/Task/rs422_recv_task.c **** 		{
+  69:Src/Task/rs422_recv_task.c **** 			uint16_t len = ringbuf_read(P_rs422_2buf, rx_date_buf);
+  70:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_2 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 204              		.loc 1 70 4 is_stmt 1 discriminator 3 view .LVU36
+  71:Src/Task/rs422_recv_task.c **** 			#if 0
+  72:Src/Task/rs422_recv_task.c **** 			osDelay(500);
+  73:Src/Task/rs422_recv_task.c **** 			for(int i=0;i<len;i++)
+  74:Src/Task/rs422_recv_task.c **** 			{
+  75:Src/Task/rs422_recv_task.c **** 				PRINT_DEBUG("%02x ",rx_date_buf[i]);
+  76:Src/Task/rs422_recv_task.c **** 			}
+  77:Src/Task/rs422_recv_task.c **** 			PRINT_DEBUG("\r\n");
+  78:Src/Task/rs422_recv_task.c **** 			#endif
+  79:Src/Task/rs422_recv_task.c **** 			rs422_2_send(rx_date_buf, len);
+ 205              		.loc 1 79 4 discriminator 3 view .LVU37
+ 206 0028 2146     		mov	r1, r4
+ 207 002a 02A8     		add	r0, sp, #8
+ 208 002c FFF7FEFF 		bl	rs422_2_send
+ 209              	.LVL19:
+ 210              	.L9:
+ 211              		.loc 1 79 4 is_stmt 0 discriminator 3 view .LVU38
+ 212              	.LBE4:
+  80:Src/Task/rs422_recv_task.c **** 		}
+  81:Src/Task/rs422_recv_task.c **** 		memset(rx_date_buf, 0, sizeof(rx_date_buf));
+ 213              		.loc 1 81 3 is_stmt 1 view .LVU39
+ 214 0030 8022     		movs	r2, #128
+ 215 0032 0021     		movs	r1, #0
+ 216 0034 02A8     		add	r0, sp, #8
+ 217 0036 FFF7FEFF 		bl	memset
+ 218              	.LVL20:
+  63:Src/Task/rs422_recv_task.c **** 	{
+ 219              		.loc 1 63 7 view .LVU40
+ 220              	.L11:
+  63:Src/Task/rs422_recv_task.c **** 	{
+ 221              		.loc 1 63 2 view .LVU41
+  65:Src/Task/rs422_recv_task.c **** 		
+ 222              		.loc 1 65 3 view .LVU42
+ 223 003a 4FF0FF31 		mov	r1, #-1
+ 224 003e 0D4B     		ldr	r3, .L13
+ 225 0040 1868     		ldr	r0, [r3]
+ 226 0042 FFF7FEFF 		bl	osSemaphoreWait
+ 227              	.LVL21:
+  67:Src/Task/rs422_recv_task.c **** 		{
+ 228              		.loc 1 67 3 view .LVU43
+  67:Src/Task/rs422_recv_task.c **** 		{
+ 229              		.loc 1 67 7 is_stmt 0 view .LVU44
+ 230 0046 0C4B     		ldr	r3, .L13+4
+ 231 0048 1868     		ldr	r0, [r3]
+ 232 004a FFF7FEFF 		bl	ringbuf_elements
+ 233              	.LVL22:
+  67:Src/Task/rs422_recv_task.c **** 		{
+ 234              		.loc 1 67 6 view .LVU45
+ 235 004e 0028     		cmp	r0, #0
+ 236 0050 EED0     		beq	.L9
+ 237              	.LBB5:
+  69:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_2 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 7
+
+
+ 238              		.loc 1 69 4 is_stmt 1 view .LVU46
+  69:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_2 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 239              		.loc 1 69 19 is_stmt 0 view .LVU47
+ 240 0052 02A9     		add	r1, sp, #8
+ 241 0054 084B     		ldr	r3, .L13+4
+ 242 0056 1868     		ldr	r0, [r3]
+ 243 0058 FFF7FEFF 		bl	ringbuf_read
+ 244              	.LVL23:
+  69:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_2 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 245              		.loc 1 69 13 view .LVU48
+ 246 005c 84B2     		uxth	r4, r0
+ 247              	.LVL24:
+  70:Src/Task/rs422_recv_task.c **** 			#if 0
+ 248              		.loc 1 70 4 is_stmt 1 view .LVU49
+  70:Src/Task/rs422_recv_task.c **** 			#if 0
+ 249              		.loc 1 70 4 view .LVU50
+ 250 005e 074B     		ldr	r3, .L13+8
+ 251 0060 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 252 0062 022B     		cmp	r3, #2
+ 253 0064 E0D9     		bls	.L10
+  70:Src/Task/rs422_recv_task.c **** 			#if 0
+ 254              		.loc 1 70 4 discriminator 1 view .LVU51
+ 255 0066 02AB     		add	r3, sp, #8
+ 256 0068 2246     		mov	r2, r4
+ 257 006a 0549     		ldr	r1, .L13+12
+ 258 006c 0548     		ldr	r0, .L13+16
+ 259 006e FFF7FEFF 		bl	printf
+ 260              	.LVL25:
+ 261 0072 D9E7     		b	.L10
+ 262              	.L14:
+ 263              		.align	2
+ 264              	.L13:
+ 265 0074 00000000 		.word	Rs422_2_CountSem_Handle
+ 266 0078 00000000 		.word	P_rs422_2buf
+ 267 007c 00000000 		.word	log_level
+ 268 0080 00000000 		.word	.LANCHOR1
+ 269 0084 00000000 		.word	.LC1
+ 270              	.LBE5:
+ 271              		.cfi_endproc
+ 272              	.LFE139:
+ 274              		.section	.rodata.rs422_3_recv_task.str1.4,"aMS",%progbits,1
+ 275              		.align	2
+ 276              	.LC2:
+ 277 0000 25733A20 		.ascii	"%s: RS422_3 RECV %d date:%s\015\012\000"
+ 277      52533432 
+ 277      325F3320 
+ 277      52454356 
+ 277      20256420 
+ 278              		.section	.text.rs422_3_recv_task,"ax",%progbits
+ 279              		.align	1
+ 280              		.global	rs422_3_recv_task
+ 281              		.syntax unified
+ 282              		.thumb
+ 283              		.thumb_func
+ 285              	rs422_3_recv_task:
+ 286              	.LVL26:
+ 287              	.LFB140:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 8
+
+
+  82:Src/Task/rs422_recv_task.c **** 	}
+  83:Src/Task/rs422_recv_task.c **** }
+  84:Src/Task/rs422_recv_task.c **** 
+  85:Src/Task/rs422_recv_task.c **** void rs422_3_recv_task(void const * argument)
+  86:Src/Task/rs422_recv_task.c **** {
+ 288              		.loc 1 86 1 view -0
+ 289              		.cfi_startproc
+ 290              		@ args = 0, pretend = 0, frame = 136
+ 291              		@ frame_needed = 0, uses_anonymous_args = 0
+ 292              		.loc 1 86 1 is_stmt 0 view .LVU53
+ 293 0000 10B5     		push	{r4, lr}
+ 294              	.LCFI4:
+ 295              		.cfi_def_cfa_offset 8
+ 296              		.cfi_offset 4, -8
+ 297              		.cfi_offset 14, -4
+ 298 0002 A2B0     		sub	sp, sp, #136
+ 299              	.LCFI5:
+ 300              		.cfi_def_cfa_offset 144
+  87:Src/Task/rs422_recv_task.c **** 	uint8_t rx_date_buf[MAX_RECEIVE_BUF] = {0};
+ 301              		.loc 1 87 2 is_stmt 1 view .LVU54
+ 302              		.loc 1 87 10 is_stmt 0 view .LVU55
+ 303 0004 0024     		movs	r4, #0
+ 304 0006 0294     		str	r4, [sp, #8]
+ 305 0008 7C22     		movs	r2, #124
+ 306 000a 2146     		mov	r1, r4
+ 307 000c 03A8     		add	r0, sp, #12
+ 308              	.LVL27:
+ 309              		.loc 1 87 10 view .LVU56
+ 310 000e FFF7FEFF 		bl	memset
+ 311              	.LVL28:
+  88:Src/Task/rs422_recv_task.c **** 	rs422_3_init();
+ 312              		.loc 1 88 2 is_stmt 1 view .LVU57
+ 313 0012 FFF7FEFF 		bl	rs422_3_init
+ 314              	.LVL29:
+  89:Src/Task/rs422_recv_task.c **** 	
+  90:Src/Task/rs422_recv_task.c **** 	osSemaphoreDef(myBinarySemRs422_3);
+ 315              		.loc 1 90 2 view .LVU58
+ 316 0016 0094     		str	r4, [sp]
+ 317 0018 0194     		str	r4, [sp, #4]
+  91:Src/Task/rs422_recv_task.c ****     Rs422_3_CountSem_Handle = osSemaphoreCreate(osSemaphore(myBinarySemRs422_3),SEM_COUNT_422_RECEI
+ 318              		.loc 1 91 5 view .LVU59
+ 319              		.loc 1 91 31 is_stmt 0 view .LVU60
+ 320 001a 0121     		movs	r1, #1
+ 321 001c 6846     		mov	r0, sp
+ 322 001e FFF7FEFF 		bl	osSemaphoreCreate
+ 323              	.LVL30:
+ 324              		.loc 1 91 29 view .LVU61
+ 325 0022 144B     		ldr	r3, .L20
+ 326 0024 1860     		str	r0, [r3]
+ 327 0026 08E0     		b	.L18
+ 328              	.LVL31:
+ 329              	.L17:
+ 330              	.LBB6:
+  92:Src/Task/rs422_recv_task.c **** 
+  93:Src/Task/rs422_recv_task.c **** 	while(1)
+  94:Src/Task/rs422_recv_task.c **** 	{
+  95:Src/Task/rs422_recv_task.c **** 		osSemaphoreWait(Rs422_3_CountSem_Handle,osWaitForever);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 9
+
+
+  96:Src/Task/rs422_recv_task.c **** 		
+  97:Src/Task/rs422_recv_task.c **** 		if (ringbuf_elements(P_rs422_3buf) > 0)
+  98:Src/Task/rs422_recv_task.c **** 		{
+  99:Src/Task/rs422_recv_task.c **** 			uint16_t len = ringbuf_read(P_rs422_3buf, rx_date_buf);
+ 100:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_3 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 331              		.loc 1 100 4 is_stmt 1 discriminator 3 view .LVU62
+ 101:Src/Task/rs422_recv_task.c **** 			#if 0
+ 102:Src/Task/rs422_recv_task.c **** 			osDelay(500);
+ 103:Src/Task/rs422_recv_task.c **** 			for(int i=0;i<len;i++)
+ 104:Src/Task/rs422_recv_task.c **** 			{
+ 105:Src/Task/rs422_recv_task.c **** 				PRINT_DEBUG("%02x ",rx_date_buf[i]);
+ 106:Src/Task/rs422_recv_task.c **** 			}
+ 107:Src/Task/rs422_recv_task.c **** 			PRINT_DEBUG("\r\n");
+ 108:Src/Task/rs422_recv_task.c **** 			#endif
+ 109:Src/Task/rs422_recv_task.c **** 			rs422_3_send(rx_date_buf, len);
+ 332              		.loc 1 109 4 discriminator 3 view .LVU63
+ 333 0028 2146     		mov	r1, r4
+ 334 002a 02A8     		add	r0, sp, #8
+ 335 002c FFF7FEFF 		bl	rs422_3_send
+ 336              	.LVL32:
+ 337              	.L16:
+ 338              		.loc 1 109 4 is_stmt 0 discriminator 3 view .LVU64
+ 339              	.LBE6:
+ 110:Src/Task/rs422_recv_task.c **** 		}
+ 111:Src/Task/rs422_recv_task.c **** 		memset(rx_date_buf, 0, sizeof(rx_date_buf));
+ 340              		.loc 1 111 3 is_stmt 1 view .LVU65
+ 341 0030 8022     		movs	r2, #128
+ 342 0032 0021     		movs	r1, #0
+ 343 0034 02A8     		add	r0, sp, #8
+ 344 0036 FFF7FEFF 		bl	memset
+ 345              	.LVL33:
+  93:Src/Task/rs422_recv_task.c **** 	{
+ 346              		.loc 1 93 7 view .LVU66
+ 347              	.L18:
+  93:Src/Task/rs422_recv_task.c **** 	{
+ 348              		.loc 1 93 2 view .LVU67
+  95:Src/Task/rs422_recv_task.c **** 		
+ 349              		.loc 1 95 3 view .LVU68
+ 350 003a 4FF0FF31 		mov	r1, #-1
+ 351 003e 0D4B     		ldr	r3, .L20
+ 352 0040 1868     		ldr	r0, [r3]
+ 353 0042 FFF7FEFF 		bl	osSemaphoreWait
+ 354              	.LVL34:
+  97:Src/Task/rs422_recv_task.c **** 		{
+ 355              		.loc 1 97 3 view .LVU69
+  97:Src/Task/rs422_recv_task.c **** 		{
+ 356              		.loc 1 97 7 is_stmt 0 view .LVU70
+ 357 0046 0C4B     		ldr	r3, .L20+4
+ 358 0048 1868     		ldr	r0, [r3]
+ 359 004a FFF7FEFF 		bl	ringbuf_elements
+ 360              	.LVL35:
+  97:Src/Task/rs422_recv_task.c **** 		{
+ 361              		.loc 1 97 6 view .LVU71
+ 362 004e 0028     		cmp	r0, #0
+ 363 0050 EED0     		beq	.L16
+ 364              	.LBB7:
+  99:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_3 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 10
+
+
+ 365              		.loc 1 99 4 is_stmt 1 view .LVU72
+  99:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_3 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 366              		.loc 1 99 19 is_stmt 0 view .LVU73
+ 367 0052 02A9     		add	r1, sp, #8
+ 368 0054 084B     		ldr	r3, .L20+4
+ 369 0056 1868     		ldr	r0, [r3]
+ 370 0058 FFF7FEFF 		bl	ringbuf_read
+ 371              	.LVL36:
+  99:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_3 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 372              		.loc 1 99 13 view .LVU74
+ 373 005c 84B2     		uxth	r4, r0
+ 374              	.LVL37:
+ 100:Src/Task/rs422_recv_task.c **** 			#if 0
+ 375              		.loc 1 100 4 is_stmt 1 view .LVU75
+ 100:Src/Task/rs422_recv_task.c **** 			#if 0
+ 376              		.loc 1 100 4 view .LVU76
+ 377 005e 074B     		ldr	r3, .L20+8
+ 378 0060 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 379 0062 022B     		cmp	r3, #2
+ 380 0064 E0D9     		bls	.L17
+ 100:Src/Task/rs422_recv_task.c **** 			#if 0
+ 381              		.loc 1 100 4 discriminator 1 view .LVU77
+ 382 0066 02AB     		add	r3, sp, #8
+ 383 0068 2246     		mov	r2, r4
+ 384 006a 0549     		ldr	r1, .L20+12
+ 385 006c 0548     		ldr	r0, .L20+16
+ 386 006e FFF7FEFF 		bl	printf
+ 387              	.LVL38:
+ 388 0072 D9E7     		b	.L17
+ 389              	.L21:
+ 390              		.align	2
+ 391              	.L20:
+ 392 0074 00000000 		.word	Rs422_3_CountSem_Handle
+ 393 0078 00000000 		.word	P_rs422_3buf
+ 394 007c 00000000 		.word	log_level
+ 395 0080 00000000 		.word	.LANCHOR2
+ 396 0084 00000000 		.word	.LC2
+ 397              	.LBE7:
+ 398              		.cfi_endproc
+ 399              	.LFE140:
+ 401              		.section	.rodata.rs422_4_recv_task.str1.4,"aMS",%progbits,1
+ 402              		.align	2
+ 403              	.LC3:
+ 404 0000 25733A20 		.ascii	"%s: RS422_4 RECV %d date:%s\015\012\000"
+ 404      52533432 
+ 404      325F3420 
+ 404      52454356 
+ 404      20256420 
+ 405              		.section	.text.rs422_4_recv_task,"ax",%progbits
+ 406              		.align	1
+ 407              		.global	rs422_4_recv_task
+ 408              		.syntax unified
+ 409              		.thumb
+ 410              		.thumb_func
+ 412              	rs422_4_recv_task:
+ 413              	.LVL39:
+ 414              	.LFB141:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 11
+
+
+ 112:Src/Task/rs422_recv_task.c **** 	}
+ 113:Src/Task/rs422_recv_task.c **** }
+ 114:Src/Task/rs422_recv_task.c **** 
+ 115:Src/Task/rs422_recv_task.c **** void rs422_4_recv_task(void const * argument)
+ 116:Src/Task/rs422_recv_task.c **** {
+ 415              		.loc 1 116 1 view -0
+ 416              		.cfi_startproc
+ 417              		@ args = 0, pretend = 0, frame = 136
+ 418              		@ frame_needed = 0, uses_anonymous_args = 0
+ 419              		.loc 1 116 1 is_stmt 0 view .LVU79
+ 420 0000 10B5     		push	{r4, lr}
+ 421              	.LCFI6:
+ 422              		.cfi_def_cfa_offset 8
+ 423              		.cfi_offset 4, -8
+ 424              		.cfi_offset 14, -4
+ 425 0002 A2B0     		sub	sp, sp, #136
+ 426              	.LCFI7:
+ 427              		.cfi_def_cfa_offset 144
+ 117:Src/Task/rs422_recv_task.c **** 	uint8_t rx_date_buf[MAX_RECEIVE_BUF] = {0};
+ 428              		.loc 1 117 2 is_stmt 1 view .LVU80
+ 429              		.loc 1 117 10 is_stmt 0 view .LVU81
+ 430 0004 0024     		movs	r4, #0
+ 431 0006 0294     		str	r4, [sp, #8]
+ 432 0008 7C22     		movs	r2, #124
+ 433 000a 2146     		mov	r1, r4
+ 434 000c 03A8     		add	r0, sp, #12
+ 435              	.LVL40:
+ 436              		.loc 1 117 10 view .LVU82
+ 437 000e FFF7FEFF 		bl	memset
+ 438              	.LVL41:
+ 118:Src/Task/rs422_recv_task.c **** 	rs422_4_init();
+ 439              		.loc 1 118 2 is_stmt 1 view .LVU83
+ 440 0012 FFF7FEFF 		bl	rs422_4_init
+ 441              	.LVL42:
+ 119:Src/Task/rs422_recv_task.c **** 	
+ 120:Src/Task/rs422_recv_task.c **** 	osSemaphoreDef(myBinarySemRs422_4);
+ 442              		.loc 1 120 2 view .LVU84
+ 443 0016 0094     		str	r4, [sp]
+ 444 0018 0194     		str	r4, [sp, #4]
+ 121:Src/Task/rs422_recv_task.c ****     Rs422_4_CountSem_Handle = osSemaphoreCreate(osSemaphore(myBinarySemRs422_4),SEM_COUNT_422_RECEI
+ 445              		.loc 1 121 5 view .LVU85
+ 446              		.loc 1 121 31 is_stmt 0 view .LVU86
+ 447 001a 0121     		movs	r1, #1
+ 448 001c 6846     		mov	r0, sp
+ 449 001e FFF7FEFF 		bl	osSemaphoreCreate
+ 450              	.LVL43:
+ 451              		.loc 1 121 29 view .LVU87
+ 452 0022 144B     		ldr	r3, .L27
+ 453 0024 1860     		str	r0, [r3]
+ 454 0026 08E0     		b	.L25
+ 455              	.LVL44:
+ 456              	.L24:
+ 457              	.LBB8:
+ 122:Src/Task/rs422_recv_task.c **** 
+ 123:Src/Task/rs422_recv_task.c **** 	while(1)
+ 124:Src/Task/rs422_recv_task.c **** 	{
+ 125:Src/Task/rs422_recv_task.c **** 		osSemaphoreWait(Rs422_4_CountSem_Handle,osWaitForever);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 12
+
+
+ 126:Src/Task/rs422_recv_task.c **** 		if (ringbuf_elements(P_rs422_4buf) > 0)
+ 127:Src/Task/rs422_recv_task.c **** 		{
+ 128:Src/Task/rs422_recv_task.c **** 			uint16_t len = ringbuf_read(P_rs422_4buf, rx_date_buf);
+ 129:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_4 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 458              		.loc 1 129 4 is_stmt 1 discriminator 3 view .LVU88
+ 130:Src/Task/rs422_recv_task.c **** 			#if 0
+ 131:Src/Task/rs422_recv_task.c **** 			osDelay(500);
+ 132:Src/Task/rs422_recv_task.c **** 			for(int i=0;i<len;i++)
+ 133:Src/Task/rs422_recv_task.c **** 			{
+ 134:Src/Task/rs422_recv_task.c **** 				PRINT_DEBUG("%02x ",rx_date_buf[i]);
+ 135:Src/Task/rs422_recv_task.c **** 			}
+ 136:Src/Task/rs422_recv_task.c **** 			PRINT_DEBUG("\r\n");
+ 137:Src/Task/rs422_recv_task.c **** 			#endif
+ 138:Src/Task/rs422_recv_task.c **** 			rs422_4_send(rx_date_buf, len);
+ 459              		.loc 1 138 4 discriminator 3 view .LVU89
+ 460 0028 2146     		mov	r1, r4
+ 461 002a 02A8     		add	r0, sp, #8
+ 462 002c FFF7FEFF 		bl	rs422_4_send
+ 463              	.LVL45:
+ 464              	.L23:
+ 465              		.loc 1 138 4 is_stmt 0 discriminator 3 view .LVU90
+ 466              	.LBE8:
+ 139:Src/Task/rs422_recv_task.c **** 		}
+ 140:Src/Task/rs422_recv_task.c **** 		memset(rx_date_buf, 0, sizeof(rx_date_buf));
+ 467              		.loc 1 140 3 is_stmt 1 view .LVU91
+ 468 0030 8022     		movs	r2, #128
+ 469 0032 0021     		movs	r1, #0
+ 470 0034 02A8     		add	r0, sp, #8
+ 471 0036 FFF7FEFF 		bl	memset
+ 472              	.LVL46:
+ 123:Src/Task/rs422_recv_task.c **** 	{
+ 473              		.loc 1 123 7 view .LVU92
+ 474              	.L25:
+ 123:Src/Task/rs422_recv_task.c **** 	{
+ 475              		.loc 1 123 2 view .LVU93
+ 125:Src/Task/rs422_recv_task.c **** 		if (ringbuf_elements(P_rs422_4buf) > 0)
+ 476              		.loc 1 125 3 view .LVU94
+ 477 003a 4FF0FF31 		mov	r1, #-1
+ 478 003e 0D4B     		ldr	r3, .L27
+ 479 0040 1868     		ldr	r0, [r3]
+ 480 0042 FFF7FEFF 		bl	osSemaphoreWait
+ 481              	.LVL47:
+ 126:Src/Task/rs422_recv_task.c **** 		{
+ 482              		.loc 1 126 3 view .LVU95
+ 126:Src/Task/rs422_recv_task.c **** 		{
+ 483              		.loc 1 126 7 is_stmt 0 view .LVU96
+ 484 0046 0C4B     		ldr	r3, .L27+4
+ 485 0048 1868     		ldr	r0, [r3]
+ 486 004a FFF7FEFF 		bl	ringbuf_elements
+ 487              	.LVL48:
+ 126:Src/Task/rs422_recv_task.c **** 		{
+ 488              		.loc 1 126 6 view .LVU97
+ 489 004e 0028     		cmp	r0, #0
+ 490 0050 EED0     		beq	.L23
+ 491              	.LBB9:
+ 128:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_4 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 492              		.loc 1 128 4 is_stmt 1 view .LVU98
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 13
+
+
+ 128:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_4 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 493              		.loc 1 128 19 is_stmt 0 view .LVU99
+ 494 0052 02A9     		add	r1, sp, #8
+ 495 0054 084B     		ldr	r3, .L27+4
+ 496 0056 1868     		ldr	r0, [r3]
+ 497 0058 FFF7FEFF 		bl	ringbuf_read
+ 498              	.LVL49:
+ 128:Src/Task/rs422_recv_task.c **** 			LOG(INFO,"%s: RS422_4 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 499              		.loc 1 128 13 view .LVU100
+ 500 005c 84B2     		uxth	r4, r0
+ 501              	.LVL50:
+ 129:Src/Task/rs422_recv_task.c **** 			#if 0
+ 502              		.loc 1 129 4 is_stmt 1 view .LVU101
+ 129:Src/Task/rs422_recv_task.c **** 			#if 0
+ 503              		.loc 1 129 4 view .LVU102
+ 504 005e 074B     		ldr	r3, .L27+8
+ 505 0060 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 506 0062 022B     		cmp	r3, #2
+ 507 0064 E0D9     		bls	.L24
+ 129:Src/Task/rs422_recv_task.c **** 			#if 0
+ 508              		.loc 1 129 4 discriminator 1 view .LVU103
+ 509 0066 02AB     		add	r3, sp, #8
+ 510 0068 2246     		mov	r2, r4
+ 511 006a 0549     		ldr	r1, .L27+12
+ 512 006c 0548     		ldr	r0, .L27+16
+ 513 006e FFF7FEFF 		bl	printf
+ 514              	.LVL51:
+ 515 0072 D9E7     		b	.L24
+ 516              	.L28:
+ 517              		.align	2
+ 518              	.L27:
+ 519 0074 00000000 		.word	Rs422_4_CountSem_Handle
+ 520 0078 00000000 		.word	P_rs422_4buf
+ 521 007c 00000000 		.word	log_level
+ 522 0080 00000000 		.word	.LANCHOR3
+ 523 0084 00000000 		.word	.LC3
+ 524              	.LBE9:
+ 525              		.cfi_endproc
+ 526              	.LFE141:
+ 528              		.section	.rodata.__func__.0,"a"
+ 529              		.align	2
+ 530              		.set	.LANCHOR3,. + 0
+ 533              	__func__.0:
+ 534 0000 72733432 		.ascii	"rs422_4_recv_task\000"
+ 534      325F345F 
+ 534      72656376 
+ 534      5F746173 
+ 534      6B00
+ 535              		.section	.rodata.__func__.1,"a"
+ 536              		.align	2
+ 537              		.set	.LANCHOR2,. + 0
+ 540              	__func__.1:
+ 541 0000 72733432 		.ascii	"rs422_3_recv_task\000"
+ 541      325F335F 
+ 541      72656376 
+ 541      5F746173 
+ 541      6B00
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 14
+
+
+ 542              		.section	.rodata.__func__.2,"a"
+ 543              		.align	2
+ 544              		.set	.LANCHOR1,. + 0
+ 547              	__func__.2:
+ 548 0000 72733432 		.ascii	"rs422_2_recv_task\000"
+ 548      325F325F 
+ 548      72656376 
+ 548      5F746173 
+ 548      6B00
+ 549              		.section	.rodata.__func__.3,"a"
+ 550              		.align	2
+ 551              		.set	.LANCHOR0,. + 0
+ 554              	__func__.3:
+ 555 0000 72733432 		.ascii	"rs422_1_recv_task\000"
+ 555      325F315F 
+ 555      72656376 
+ 555      5F746173 
+ 555      6B00
+ 556              		.text
+ 557              	.Letext0:
+ 558              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 559              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 560              		.file 4 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+ 561              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 562              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/queue.h"
+ 563              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h"
+ 564              		.file 8 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 565              		.file 9 "Inc/Lib_inc/ringbuf.h"
+ 566              		.file 10 "Inc/Hal_inc/hal_log.h"
+ 567              		.file 11 "Inc/Ddi_inc/ddi_uart.h"
+ 568              		.file 12 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ 569              		.file 13 "<built-in>"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccFQKAN2.s 			page 15
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 rs422_recv_task.c
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:20     .rodata.rs422_1_recv_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:24     .text.rs422_1_recv_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:30     .text.rs422_1_recv_task:00000000 rs422_1_recv_task
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:138    .text.rs422_1_recv_task:00000074 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:148    .rodata.rs422_2_recv_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:152    .text.rs422_2_recv_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:158    .text.rs422_2_recv_task:00000000 rs422_2_recv_task
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:265    .text.rs422_2_recv_task:00000074 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:275    .rodata.rs422_3_recv_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:279    .text.rs422_3_recv_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:285    .text.rs422_3_recv_task:00000000 rs422_3_recv_task
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:392    .text.rs422_3_recv_task:00000074 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:402    .rodata.rs422_4_recv_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:406    .text.rs422_4_recv_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:412    .text.rs422_4_recv_task:00000000 rs422_4_recv_task
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:519    .text.rs422_4_recv_task:00000074 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:529    .rodata.__func__.0:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:533    .rodata.__func__.0:00000000 __func__.0
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:536    .rodata.__func__.1:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:540    .rodata.__func__.1:00000000 __func__.1
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:543    .rodata.__func__.2:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:547    .rodata.__func__.2:00000000 __func__.2
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:550    .rodata.__func__.3:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccFQKAN2.s:554    .rodata.__func__.3:00000000 __func__.3
+
+UNDEFINED SYMBOLS
+memset
+rs422_1_init
+osSemaphoreCreate
+rs422_1_send
+osSemaphoreWait
+ringbuf_elements
+ringbuf_read
+printf
+Rs422_1_CountSem_Handle
+P_rs422_1buf
+log_level
+rs422_2_init
+rs422_2_send
+Rs422_2_CountSem_Handle
+P_rs422_2buf
+rs422_3_init
+rs422_3_send
+Rs422_3_CountSem_Handle
+P_rs422_3buf
+rs422_4_init
+rs422_4_send
+Rs422_4_CountSem_Handle
+P_rs422_4buf

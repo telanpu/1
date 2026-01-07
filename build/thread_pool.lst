@@ -1,0 +1,1962 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"thread_pool.c"
+  16              		.section	.rodata.str1.4,"aMS",%progbits,1
+  17              		.align	2
+  18              	.LC0:
+  19 0000 74687265 		.ascii	"thread_test\000"
+  19      61645F74 
+  19      65737400 
+  20              		.text
+  21              	.Ltext0:
+  22              		.cfi_sections	.debug_frame
+  23              		.section	.text.threadpool_get_task_index,"ax",%progbits
+  24              		.align	1
+  25              		.syntax unified
+  26              		.thumb
+  27              		.thumb_func
+  29              	threadpool_get_task_index:
+  30              	.LVL0:
+  31              	.LFB11:
+  32              		.file 1 "Src/Lib/thread_pool.c"
+   1:Src/Lib/thread_pool.c **** /**
+   2:Src/Lib/thread_pool.c ****  * @file threadPool.c
+   3:Src/Lib/thread_pool.c ****  * @author your name (you@domain.com)
+   4:Src/Lib/thread_pool.c ****  * @brief 
+   5:Src/Lib/thread_pool.c ****  * @version 0.1
+   6:Src/Lib/thread_pool.c ****  * @date 2021-09-26
+   7:Src/Lib/thread_pool.c ****  * 
+   8:Src/Lib/thread_pool.c ****  * @copyright Copyright (c) 2021
+   9:Src/Lib/thread_pool.c ****  * 
+  10:Src/Lib/thread_pool.c ****  */
+  11:Src/Lib/thread_pool.c **** #include "FreeRTOS.h"
+  12:Src/Lib/thread_pool.c **** #include "task.h"
+  13:Src/Lib/thread_pool.c **** #include "cmsis_os.h"
+  14:Src/Lib/thread_pool.c **** //#include "arch.h"
+  15:Src/Lib/thread_pool.c **** #include "stdlib.h"
+  16:Src/Lib/thread_pool.c **** #include "string.h"
+  17:Src/Lib/thread_pool.c **** #include "thread_pool.h"
+  18:Src/Lib/thread_pool.c **** #include "hal_log.h"
+  19:Src/Lib/thread_pool.c **** 
+  20:Src/Lib/thread_pool.c **** 
+  21:Src/Lib/thread_pool.c **** typedef struct gw_task
+  22:Src/Lib/thread_pool.c **** {
+  23:Src/Lib/thread_pool.c **** 	void* (*task_fun)(void* arg,uint32_t time_ms); //task callback function
+  24:Src/Lib/thread_pool.c **** 	void* arg; /* task callback function argument */
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 2
+
+
+  25:Src/Lib/thread_pool.c **** 	uint32_t time_ms;
+  26:Src/Lib/thread_pool.c **** 	struct gw_task *next; 
+  27:Src/Lib/thread_pool.c **** } gw_task_t;
+  28:Src/Lib/thread_pool.c **** 
+  29:Src/Lib/thread_pool.c **** /* thread pool */
+  30:Src/Lib/thread_pool.c **** typedef struct thread_pool
+  31:Src/Lib/thread_pool.c **** {
+  32:Src/Lib/thread_pool.c **** 	SemaphoreHandle_t queue_lock;             /*互斥锁*/
+  33:Src/Lib/thread_pool.c **** 	
+  34:Src/Lib/thread_pool.c **** 	SemaphoreHandle_t xSem[THREAD_POOL_MAX];  /*信号量*/
+  35:Src/Lib/thread_pool.c **** 
+  36:Src/Lib/thread_pool.c **** 	gw_task_t* queue_head;  /* task queue */
+  37:Src/Lib/thread_pool.c **** 	uint8_t shutdown; /* This flag determine whether shutdown the thread pool or not */
+  38:Src/Lib/thread_pool.c **** 	uint8_t max_thread_num; /* the max thread count which the thread pool contained. */
+  39:Src/Lib/thread_pool.c **** 	uint8_t cur_queue_size;       /* the number of current waiting/pending task */
+  40:Src/Lib/thread_pool.c **** 	
+  41:Src/Lib/thread_pool.c **** 	TaskHandle_t taskhandler[THREAD_POOL_MAX]; /* 任务句柄 */	
+  42:Src/Lib/thread_pool.c **** }thread_pool_t;
+  43:Src/Lib/thread_pool.c **** 
+  44:Src/Lib/thread_pool.c **** /*-----------------------------------------------*/
+  45:Src/Lib/thread_pool.c **** thread_pool_t* gw_thread_pool = NULL;
+  46:Src/Lib/thread_pool.c **** static TimerHandle_t pool_time_handle[34];
+  47:Src/Lib/thread_pool.c **** void ThreadPool_Task(void const * argument);
+  48:Src/Lib/thread_pool.c **** QueueHandle_t Interval_xQueue = NULL;
+  49:Src/Lib/thread_pool.c **** /*------------------*/
+  50:Src/Lib/thread_pool.c **** struct interval_msg_t
+  51:Src/Lib/thread_pool.c **** {
+  52:Src/Lib/thread_pool.c ****     uint32_t id;
+  53:Src/Lib/thread_pool.c ****     uint8_t  buf[18];
+  54:Src/Lib/thread_pool.c **** };
+  55:Src/Lib/thread_pool.c **** struct interval_msg_t interval_msg_list[34];
+  56:Src/Lib/thread_pool.c **** /*------------------*/
+  57:Src/Lib/thread_pool.c **** /*-----------------------------------------------*/
+  58:Src/Lib/thread_pool.c **** 
+  59:Src/Lib/thread_pool.c **** /*初始化*/
+  60:Src/Lib/thread_pool.c **** void thread_pool_init(void)
+  61:Src/Lib/thread_pool.c **** {
+  62:Src/Lib/thread_pool.c **** 	if(NULL != gw_thread_pool)
+  63:Src/Lib/thread_pool.c **** 	{
+  64:Src/Lib/thread_pool.c **** 		LOG(ERROR,"ERROR: re-init thread pool is rejected.\n");
+  65:Src/Lib/thread_pool.c **** 		return;
+  66:Src/Lib/thread_pool.c **** 	}
+  67:Src/Lib/thread_pool.c **** 	gw_thread_pool = (thread_pool_t*)malloc(sizeof(thread_pool_t));
+  68:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_lock = xSemaphoreCreateMutex();
+  69:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_head = NULL;
+  70:Src/Lib/thread_pool.c **** 	gw_thread_pool->max_thread_num = THREAD_POOL_MAX;
+  71:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size = 0;
+  72:Src/Lib/thread_pool.c **** 	gw_thread_pool->shutdown = 0;
+  73:Src/Lib/thread_pool.c **** 	
+  74:Src/Lib/thread_pool.c **** 	uint8_t i = 0;
+  75:Src/Lib/thread_pool.c **** 	for(i = 0; i < THREAD_POOL_MAX; i++)
+  76:Src/Lib/thread_pool.c **** 	{
+  77:Src/Lib/thread_pool.c **** 		/*任务创建*/
+  78:Src/Lib/thread_pool.c **** 		osThreadDef(thread_test, ThreadPool_Task, osPriorityHigh, 0, 128);
+  79:Src/Lib/thread_pool.c ****     	gw_thread_pool->taskhandler[i] = osThreadCreate(osThread(thread_test), NULL);
+  80:Src/Lib/thread_pool.c **** 		
+  81:Src/Lib/thread_pool.c **** 		/*信号量*/
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 3
+
+
+  82:Src/Lib/thread_pool.c **** 		osSemaphoreDef(BinarySem);
+  83:Src/Lib/thread_pool.c ****     	gw_thread_pool->xSem[i] = osSemaphoreCreate(osSemaphore(BinarySem), 1);
+  84:Src/Lib/thread_pool.c **** 	}
+  85:Src/Lib/thread_pool.c **** 	
+  86:Src/Lib/thread_pool.c **** 	Interval_xQueue = xQueueCreate(3, sizeof(struct interval_msg_t));
+  87:Src/Lib/thread_pool.c **** 
+  88:Src/Lib/thread_pool.c **** }
+  89:Src/Lib/thread_pool.c **** 
+  90:Src/Lib/thread_pool.c **** /* add task to thread pool */
+  91:Src/Lib/thread_pool.c **** static int pool_add_task(void* (*task_fun)(void* arg,uint32_t time_ms), void* arg,uint32_t time_ms)
+  92:Src/Lib/thread_pool.c **** {
+  93:Src/Lib/thread_pool.c **** 	/* add a new task in the tail of task queue */
+  94:Src/Lib/thread_pool.c **** 	gw_task_t* new_task = (gw_task_t*)malloc(sizeof(gw_task_t));
+  95:Src/Lib/thread_pool.c **** 	new_task->task_fun = task_fun;
+  96:Src/Lib/thread_pool.c **** 	new_task->arg = arg;
+  97:Src/Lib/thread_pool.c **** 	new_task->time_ms = time_ms;
+  98:Src/Lib/thread_pool.c **** 	new_task->next = NULL;
+  99:Src/Lib/thread_pool.c **** 	
+ 100:Src/Lib/thread_pool.c **** 	osMutexWait(gw_thread_pool->queue_lock, osWaitForever);
+ 101:Src/Lib/thread_pool.c **** 	gw_task_t* header = gw_thread_pool->queue_head;
+ 102:Src/Lib/thread_pool.c **** 
+ 103:Src/Lib/thread_pool.c **** 	if(header != NULL)
+ 104:Src/Lib/thread_pool.c **** 	{
+ 105:Src/Lib/thread_pool.c **** 		while(header->next != NULL) //found the tail of task queue
+ 106:Src/Lib/thread_pool.c **** 			header = header->next;
+ 107:Src/Lib/thread_pool.c **** 		header->next = new_task;
+ 108:Src/Lib/thread_pool.c **** 	}
+ 109:Src/Lib/thread_pool.c **** 	else
+ 110:Src/Lib/thread_pool.c **** 	{
+ 111:Src/Lib/thread_pool.c **** 		gw_thread_pool->queue_head = new_task;
+ 112:Src/Lib/thread_pool.c **** 	}
+ 113:Src/Lib/thread_pool.c **** 	
+ 114:Src/Lib/thread_pool.c **** 	configASSERT(gw_thread_pool->queue_head != NULL);
+ 115:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size++;
+ 116:Src/Lib/thread_pool.c **** 	osMutexRelease(gw_thread_pool->queue_lock);
+ 117:Src/Lib/thread_pool.c **** 	
+ 118:Src/Lib/thread_pool.c **** 	//pthread_cond_signal(&(gw_thread_pool->queue_ready));
+ 119:Src/Lib/thread_pool.c **** 	
+ 120:Src/Lib/thread_pool.c **** 	return 0;
+ 121:Src/Lib/thread_pool.c **** }
+ 122:Src/Lib/thread_pool.c **** int thread_pool_destroy(void)
+ 123:Src/Lib/thread_pool.c **** {
+ 124:Src/Lib/thread_pool.c **** 	if(gw_thread_pool->shutdown)
+ 125:Src/Lib/thread_pool.c **** 		return -1;
+ 126:Src/Lib/thread_pool.c **** 	gw_thread_pool->shutdown = 1;
+ 127:Src/Lib/thread_pool.c **** 	//pthread_cond_broadcast(&(gw_thread_pool->queue_ready));
+ 128:Src/Lib/thread_pool.c **** 
+ 129:Src/Lib/thread_pool.c **** 	uint8_t i;
+ 130:Src/Lib/thread_pool.c **** 	for(i = 0; i < gw_thread_pool->max_thread_num; i++)
+ 131:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 132:Src/Lib/thread_pool.c **** 
+ 133:Src/Lib/thread_pool.c **** 	while(gw_thread_pool->queue_head != NULL)
+ 134:Src/Lib/thread_pool.c **** 	{
+ 135:Src/Lib/thread_pool.c **** 		gw_task_t* head = gw_thread_pool->queue_head;
+ 136:Src/Lib/thread_pool.c **** 		gw_thread_pool->queue_head = gw_thread_pool->queue_head->next;
+ 137:Src/Lib/thread_pool.c **** 		free(head);
+ 138:Src/Lib/thread_pool.c **** 	}
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 4
+
+
+ 139:Src/Lib/thread_pool.c **** 
+ 140:Src/Lib/thread_pool.c **** 	osMutexRelease(gw_thread_pool->queue_lock);
+ 141:Src/Lib/thread_pool.c **** 	//pthread_cond_destroy(&(gw_thread_pool->queue_ready));
+ 142:Src/Lib/thread_pool.c **** 
+ 143:Src/Lib/thread_pool.c **** 	free(gw_thread_pool);
+ 144:Src/Lib/thread_pool.c **** 
+ 145:Src/Lib/thread_pool.c **** 	gw_thread_pool=NULL;
+ 146:Src/Lib/thread_pool.c **** 	return 0;
+ 147:Src/Lib/thread_pool.c **** }
+ 148:Src/Lib/thread_pool.c **** /*-获取任务句柄-*/
+ 149:Src/Lib/thread_pool.c **** static uint8_t threadpool_get_task_index(TaskHandle_t handle)
+ 150:Src/Lib/thread_pool.c **** {
+  33              		.loc 1 150 1 view -0
+  34              		.cfi_startproc
+  35              		@ args = 0, pretend = 0, frame = 0
+  36              		@ frame_needed = 0, uses_anonymous_args = 0
+  37              		@ link register save eliminated.
+  38              		.loc 1 150 1 is_stmt 0 view .LVU1
+  39 0000 0346     		mov	r3, r0
+ 151:Src/Lib/thread_pool.c **** 	for (uint8_t i = 0; i < THREAD_POOL_MAX; i++)
+  40              		.loc 1 151 2 is_stmt 1 view .LVU2
+  41              	.LBB9:
+  42              		.loc 1 151 7 view .LVU3
+  43              	.LVL1:
+  44              		.loc 1 151 15 is_stmt 0 view .LVU4
+  45 0002 0020     		movs	r0, #0
+  46              	.LVL2:
+  47              		.loc 1 151 2 view .LVU5
+  48 0004 01E0     		b	.L2
+  49              	.LVL3:
+  50              	.L6:
+  51              		.loc 1 151 43 is_stmt 1 discriminator 2 view .LVU6
+  52              		.loc 1 151 44 is_stmt 0 discriminator 2 view .LVU7
+  53 0006 0130     		adds	r0, r0, #1
+  54              	.LVL4:
+  55              		.loc 1 151 44 discriminator 2 view .LVU8
+  56 0008 C0B2     		uxtb	r0, r0
+  57              	.LVL5:
+  58              	.L2:
+  59              		.loc 1 151 22 is_stmt 1 discriminator 1 view .LVU9
+  60              		.loc 1 151 2 is_stmt 0 discriminator 1 view .LVU10
+  61 000a 0228     		cmp	r0, #2
+  62 000c 07D8     		bhi	.L5
+ 152:Src/Lib/thread_pool.c **** 	{
+ 153:Src/Lib/thread_pool.c **** 		if (gw_thread_pool->taskhandler[i] == handle)
+  63              		.loc 1 153 3 is_stmt 1 view .LVU11
+  64              		.loc 1 153 21 is_stmt 0 view .LVU12
+  65 000e 054A     		ldr	r2, .L7
+  66 0010 1268     		ldr	r2, [r2]
+  67              		.loc 1 153 34 view .LVU13
+  68 0012 811D     		adds	r1, r0, #6
+  69 0014 52F82120 		ldr	r2, [r2, r1, lsl #2]
+  70              		.loc 1 153 6 view .LVU14
+  71 0018 9A42     		cmp	r2, r3
+  72 001a F4D1     		bne	.L6
+  73 001c 00E0     		b	.L3
+  74              	.L5:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 5
+
+
+  75              		.loc 1 153 6 view .LVU15
+  76              	.LBE9:
+ 154:Src/Lib/thread_pool.c **** 			return i;
+ 155:Src/Lib/thread_pool.c **** 	}
+ 156:Src/Lib/thread_pool.c **** 	return 0;
+  77              		.loc 1 156 9 view .LVU16
+  78 001e 0020     		movs	r0, #0
+  79              	.LVL6:
+  80              	.L3:
+ 157:Src/Lib/thread_pool.c **** }
+  81              		.loc 1 157 1 view .LVU17
+  82 0020 7047     		bx	lr
+  83              	.L8:
+  84 0022 00BF     		.align	2
+  85              	.L7:
+  86 0024 00000000 		.word	.LANCHOR0
+  87              		.cfi_endproc
+  88              	.LFE11:
+  90              		.section	.text.pool_add_task,"ax",%progbits
+  91              		.align	1
+  92              		.syntax unified
+  93              		.thumb
+  94              		.thumb_func
+  96              	pool_add_task:
+  97              	.LVL7:
+  98              	.LFB9:
+  92:Src/Lib/thread_pool.c **** 	/* add a new task in the tail of task queue */
+  99              		.loc 1 92 1 is_stmt 1 view -0
+ 100              		.cfi_startproc
+ 101              		@ args = 0, pretend = 0, frame = 0
+ 102              		@ frame_needed = 0, uses_anonymous_args = 0
+  92:Src/Lib/thread_pool.c **** 	/* add a new task in the tail of task queue */
+ 103              		.loc 1 92 1 is_stmt 0 view .LVU19
+ 104 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 105              	.LCFI0:
+ 106              		.cfi_def_cfa_offset 24
+ 107              		.cfi_offset 3, -24
+ 108              		.cfi_offset 4, -20
+ 109              		.cfi_offset 5, -16
+ 110              		.cfi_offset 6, -12
+ 111              		.cfi_offset 7, -8
+ 112              		.cfi_offset 14, -4
+ 113 0002 0746     		mov	r7, r0
+ 114 0004 0E46     		mov	r6, r1
+ 115 0006 1546     		mov	r5, r2
+  94:Src/Lib/thread_pool.c **** 	new_task->task_fun = task_fun;
+ 116              		.loc 1 94 2 is_stmt 1 view .LVU20
+  94:Src/Lib/thread_pool.c **** 	new_task->task_fun = task_fun;
+ 117              		.loc 1 94 36 is_stmt 0 view .LVU21
+ 118 0008 1020     		movs	r0, #16
+ 119              	.LVL8:
+  94:Src/Lib/thread_pool.c **** 	new_task->task_fun = task_fun;
+ 120              		.loc 1 94 36 view .LVU22
+ 121 000a FFF7FEFF 		bl	malloc
+ 122              	.LVL9:
+  94:Src/Lib/thread_pool.c **** 	new_task->task_fun = task_fun;
+ 123              		.loc 1 94 36 view .LVU23
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 6
+
+
+ 124 000e 0446     		mov	r4, r0
+ 125              	.LVL10:
+  95:Src/Lib/thread_pool.c **** 	new_task->arg = arg;
+ 126              		.loc 1 95 2 is_stmt 1 view .LVU24
+  95:Src/Lib/thread_pool.c **** 	new_task->arg = arg;
+ 127              		.loc 1 95 21 is_stmt 0 view .LVU25
+ 128 0010 0760     		str	r7, [r0]
+  96:Src/Lib/thread_pool.c **** 	new_task->time_ms = time_ms;
+ 129              		.loc 1 96 2 is_stmt 1 view .LVU26
+  96:Src/Lib/thread_pool.c **** 	new_task->time_ms = time_ms;
+ 130              		.loc 1 96 16 is_stmt 0 view .LVU27
+ 131 0012 4660     		str	r6, [r0, #4]
+  97:Src/Lib/thread_pool.c **** 	new_task->next = NULL;
+ 132              		.loc 1 97 2 is_stmt 1 view .LVU28
+  97:Src/Lib/thread_pool.c **** 	new_task->next = NULL;
+ 133              		.loc 1 97 20 is_stmt 0 view .LVU29
+ 134 0014 8560     		str	r5, [r0, #8]
+  98:Src/Lib/thread_pool.c **** 	
+ 135              		.loc 1 98 2 is_stmt 1 view .LVU30
+  98:Src/Lib/thread_pool.c **** 	
+ 136              		.loc 1 98 17 is_stmt 0 view .LVU31
+ 137 0016 0023     		movs	r3, #0
+ 138 0018 C360     		str	r3, [r0, #12]
+ 100:Src/Lib/thread_pool.c **** 	gw_task_t* header = gw_thread_pool->queue_head;
+ 139              		.loc 1 100 2 is_stmt 1 view .LVU32
+ 100:Src/Lib/thread_pool.c **** 	gw_task_t* header = gw_thread_pool->queue_head;
+ 140              		.loc 1 100 28 is_stmt 0 view .LVU33
+ 141 001a 124D     		ldr	r5, .L17
+ 142              	.LVL11:
+ 100:Src/Lib/thread_pool.c **** 	gw_task_t* header = gw_thread_pool->queue_head;
+ 143              		.loc 1 100 28 view .LVU34
+ 144 001c 2B68     		ldr	r3, [r5]
+ 100:Src/Lib/thread_pool.c **** 	gw_task_t* header = gw_thread_pool->queue_head;
+ 145              		.loc 1 100 2 view .LVU35
+ 146 001e 4FF0FF31 		mov	r1, #-1
+ 147 0022 1868     		ldr	r0, [r3]
+ 148              	.LVL12:
+ 100:Src/Lib/thread_pool.c **** 	gw_task_t* header = gw_thread_pool->queue_head;
+ 149              		.loc 1 100 2 view .LVU36
+ 150 0024 FFF7FEFF 		bl	osMutexWait
+ 151              	.LVL13:
+ 101:Src/Lib/thread_pool.c **** 
+ 152              		.loc 1 101 2 is_stmt 1 view .LVU37
+ 101:Src/Lib/thread_pool.c **** 
+ 153              		.loc 1 101 36 is_stmt 0 view .LVU38
+ 154 0028 2968     		ldr	r1, [r5]
+ 101:Src/Lib/thread_pool.c **** 
+ 155              		.loc 1 101 13 view .LVU39
+ 156 002a 0B69     		ldr	r3, [r1, #16]
+ 157              	.LVL14:
+ 103:Src/Lib/thread_pool.c **** 	{
+ 158              		.loc 1 103 2 is_stmt 1 view .LVU40
+ 103:Src/Lib/thread_pool.c **** 	{
+ 159              		.loc 1 103 4 is_stmt 0 view .LVU41
+ 160 002c 73B1     		cbz	r3, .L10
+ 161              	.LVL15:
+ 162              	.L11:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 7
+
+
+ 105:Src/Lib/thread_pool.c **** 			header = header->next;
+ 163              		.loc 1 105 8 is_stmt 1 view .LVU42
+ 164 002e 1A46     		mov	r2, r3
+ 105:Src/Lib/thread_pool.c **** 			header = header->next;
+ 165              		.loc 1 105 15 is_stmt 0 view .LVU43
+ 166 0030 DB68     		ldr	r3, [r3, #12]
+ 167              	.LVL16:
+ 105:Src/Lib/thread_pool.c **** 			header = header->next;
+ 168              		.loc 1 105 8 view .LVU44
+ 169 0032 002B     		cmp	r3, #0
+ 170 0034 FBD1     		bne	.L11
+ 107:Src/Lib/thread_pool.c **** 	}
+ 171              		.loc 1 107 3 is_stmt 1 view .LVU45
+ 107:Src/Lib/thread_pool.c **** 	}
+ 172              		.loc 1 107 16 is_stmt 0 view .LVU46
+ 173 0036 D460     		str	r4, [r2, #12]
+ 174              	.LVL17:
+ 175              	.L12:
+ 114:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size++;
+ 176              		.loc 1 114 2 is_stmt 1 view .LVU47
+ 177 0038 0B69     		ldr	r3, [r1, #16]
+ 178 003a 4BB1     		cbz	r3, .L16
+ 114:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size++;
+ 179              		.loc 1 114 50 discriminator 2 view .LVU48
+ 115:Src/Lib/thread_pool.c **** 	osMutexRelease(gw_thread_pool->queue_lock);
+ 180              		.loc 1 115 2 discriminator 2 view .LVU49
+ 115:Src/Lib/thread_pool.c **** 	osMutexRelease(gw_thread_pool->queue_lock);
+ 181              		.loc 1 115 16 is_stmt 0 discriminator 2 view .LVU50
+ 182 003c 8B7D     		ldrb	r3, [r1, #22]	@ zero_extendqisi2
+ 115:Src/Lib/thread_pool.c **** 	osMutexRelease(gw_thread_pool->queue_lock);
+ 183              		.loc 1 115 32 discriminator 2 view .LVU51
+ 184 003e 0133     		adds	r3, r3, #1
+ 185 0040 8B75     		strb	r3, [r1, #22]
+ 116:Src/Lib/thread_pool.c **** 	
+ 186              		.loc 1 116 2 is_stmt 1 discriminator 2 view .LVU52
+ 187 0042 0868     		ldr	r0, [r1]
+ 188 0044 FFF7FEFF 		bl	osMutexRelease
+ 189              	.LVL18:
+ 120:Src/Lib/thread_pool.c **** }
+ 190              		.loc 1 120 2 discriminator 2 view .LVU53
+ 121:Src/Lib/thread_pool.c **** int thread_pool_destroy(void)
+ 191              		.loc 1 121 1 is_stmt 0 discriminator 2 view .LVU54
+ 192 0048 0020     		movs	r0, #0
+ 193 004a F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 194              	.LVL19:
+ 195              	.L10:
+ 111:Src/Lib/thread_pool.c **** 	}
+ 196              		.loc 1 111 3 is_stmt 1 view .LVU55
+ 111:Src/Lib/thread_pool.c **** 	}
+ 197              		.loc 1 111 30 is_stmt 0 view .LVU56
+ 198 004c 0C61     		str	r4, [r1, #16]
+ 199 004e F3E7     		b	.L12
+ 200              	.LVL20:
+ 201              	.L16:
+ 114:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size++;
+ 202              		.loc 1 114 2 is_stmt 1 view .LVU57
+ 203              	.LBB10:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 8
+
+
+ 204              	.LBI10:
+ 205              		.file 2 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+   1:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*
+   2:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * FreeRTOS Kernel V10.0.1
+   3:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * Copyright (C) 2017 Amazon.com, Inc. or its affiliates.  All Rights Reserved.
+   4:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *
+   5:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * Permission is hereby granted, free of charge, to any person obtaining a copy of
+   6:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * this software and associated documentation files (the "Software"), to deal in
+   7:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * the Software without restriction, including without limitation the rights to
+   8:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+   9:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * the Software, and to permit persons to whom the Software is furnished to do so,
+  10:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * subject to the following conditions:
+  11:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *
+  12:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * The above copyright notice and this permission notice shall be included in all
+  13:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * copies or substantial portions of the Software.
+  14:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *
+  15:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  16:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+  17:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+  18:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+  19:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+  20:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  21:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *
+  22:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * http://www.FreeRTOS.org
+  23:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * http://aws.amazon.com/freertos
+  24:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *
+  25:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * 1 tab == 4 spaces!
+  26:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  */
+  27:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  28:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  29:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #ifndef PORTMACRO_H
+  30:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define PORTMACRO_H
+  31:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  32:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #ifdef __cplusplus
+  33:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** extern "C" {
+  34:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #endif
+  35:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  36:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------
+  37:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * Port specific definitions.
+  38:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *
+  39:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * The settings in this file configure FreeRTOS correctly for the
+  40:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * given hardware and compiler.
+  41:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *
+  42:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  * These settings should not be altered.
+  43:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  *-----------------------------------------------------------
+  44:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h ****  */
+  45:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  46:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* Type definitions. */
+  47:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portCHAR		char
+  48:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portFLOAT		float
+  49:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portDOUBLE		double
+  50:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portLONG		long
+  51:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portSHORT		short
+  52:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portSTACK_TYPE	uint32_t
+  53:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portBASE_TYPE	long
+  54:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  55:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** typedef portSTACK_TYPE StackType_t;
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 9
+
+
+  56:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** typedef long BaseType_t;
+  57:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** typedef unsigned long UBaseType_t;
+  58:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  59:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #if( configUSE_16_BIT_TICKS == 1 )
+  60:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	typedef uint16_t TickType_t;
+  61:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portMAX_DELAY ( TickType_t ) 0xffff
+  62:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #else
+  63:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	typedef uint32_t TickType_t;
+  64:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portMAX_DELAY ( TickType_t ) 0xffffffffUL
+  65:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  66:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/* 32-bit tick type on a 32-bit architecture, so reads of the tick count do
+  67:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	not need to be guarded with a critical section. */
+  68:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portTICK_TYPE_IS_ATOMIC 1
+  69:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #endif
+  70:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+  71:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  72:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* Architecture specifics. */
+  73:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portSTACK_GROWTH			( -1 )
+  74:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portTICK_PERIOD_MS			( ( TickType_t ) 1000 / configTICK_RATE_HZ )
+  75:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portBYTE_ALIGNMENT			8
+  76:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+  77:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  78:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* Scheduler utilities. */
+  79:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portYIELD() 															\
+  80:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** {																				\
+  81:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/* Set a PendSV to request a context switch. */								\
+  82:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	portNVIC_INT_CTRL_REG = portNVIC_PENDSVSET_BIT;								\
+  83:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 																				\
+  84:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/* Barriers are normally not required but do ensure the code is completely	\
+  85:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	within the specified behaviour for the architecture. */						\
+  86:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	__asm volatile( "dsb" ::: "memory" );										\
+  87:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	__asm volatile( "isb" );													\
+  88:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** }
+  89:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  90:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portNVIC_INT_CTRL_REG		( * ( ( volatile uint32_t * ) 0xe000ed04 ) )
+  91:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portNVIC_PENDSVSET_BIT		( 1UL << 28UL )
+  92:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portEND_SWITCHING_ISR( xSwitchRequired ) if( xSwitchRequired != pdFALSE ) portYIELD()
+  93:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portYIELD_FROM_ISR( x ) portEND_SWITCHING_ISR( x )
+  94:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+  95:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+  96:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* Critical section management. */
+  97:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** extern void vPortEnterCritical( void );
+  98:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** extern void vPortExitCritical( void );
+  99:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portSET_INTERRUPT_MASK_FROM_ISR()		ulPortRaiseBASEPRI()
+ 100:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portCLEAR_INTERRUPT_MASK_FROM_ISR(x)	vPortSetBASEPRI(x)
+ 101:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portDISABLE_INTERRUPTS()				vPortRaiseBASEPRI()
+ 102:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portENABLE_INTERRUPTS()					vPortSetBASEPRI(0)
+ 103:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portENTER_CRITICAL()					vPortEnterCritical()
+ 104:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portEXIT_CRITICAL()						vPortExitCritical()
+ 105:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 106:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+ 107:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 108:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* Task function macros as described on the FreeRTOS.org WEB site.  These are
+ 109:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** not necessary for to use this port.  They are defined so the common demo files
+ 110:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** (which build with all the ports) will build. */
+ 111:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portTASK_FUNCTION_PROTO( vFunction, pvParameters ) void vFunction( void *pvParameters )
+ 112:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portTASK_FUNCTION( vFunction, pvParameters ) void vFunction( void *pvParameters )
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 10
+
+
+ 113:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+ 114:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 115:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* Tickless idle/low power functionality. */
+ 116:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #ifndef portSUPPRESS_TICKS_AND_SLEEP
+ 117:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	extern void vPortSuppressTicksAndSleep( TickType_t xExpectedIdleTime );
+ 118:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portSUPPRESS_TICKS_AND_SLEEP( xExpectedIdleTime ) vPortSuppressTicksAndSleep( xExpectedIdl
+ 119:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #endif
+ 120:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+ 121:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 122:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* Architecture specific optimisations. */
+ 123:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #ifndef configUSE_PORT_OPTIMISED_TASK_SELECTION
+ 124:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define configUSE_PORT_OPTIMISED_TASK_SELECTION 1
+ 125:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #endif
+ 126:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 127:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #if configUSE_PORT_OPTIMISED_TASK_SELECTION == 1
+ 128:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 129:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/* Generic helper function. */
+ 130:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	__attribute__( ( always_inline ) ) static inline uint8_t ucPortCountLeadingZeros( uint32_t ulBitma
+ 131:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	{
+ 132:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	uint8_t ucReturn;
+ 133:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 134:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 		__asm volatile ( "clz %0, %1" : "=r" ( ucReturn ) : "r" ( ulBitmap ) : "memory" );
+ 135:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 		return ucReturn;
+ 136:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	}
+ 137:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 138:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/* Check the configuration. */
+ 139:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#if( configMAX_PRIORITIES > 32 )
+ 140:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 		#error configUSE_PORT_OPTIMISED_TASK_SELECTION can only be set to 1 when configMAX_PRIORITIES is 
+ 141:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#endif
+ 142:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 143:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/* Store/clear the ready priorities in a bit map. */
+ 144:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portRECORD_READY_PRIORITY( uxPriority, uxReadyPriorities ) ( uxReadyPriorities ) |= ( 1UL 
+ 145:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portRESET_READY_PRIORITY( uxPriority, uxReadyPriorities ) ( uxReadyPriorities ) &= ~( 1UL 
+ 146:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 147:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/*-----------------------------------------------------------*/
+ 148:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 149:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portGET_HIGHEST_PRIORITY( uxTopPriority, uxReadyPriorities ) uxTopPriority = ( 31UL - ( ui
+ 150:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 151:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #endif /* configUSE_PORT_OPTIMISED_TASK_SELECTION */
+ 152:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 153:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+ 154:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 155:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #ifdef configASSERT
+ 156:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	void vPortValidateInterruptPriority( void );
+ 157:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portASSERT_IF_INTERRUPT_PRIORITY_INVALID() 	vPortValidateInterruptPriority()
+ 158:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #endif
+ 159:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 160:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /* portNOP() is not required by this port. */
+ 161:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portNOP()
+ 162:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 163:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #define portINLINE	__inline
+ 164:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 165:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #ifndef portFORCE_INLINE
+ 166:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	#define portFORCE_INLINE inline __attribute__(( always_inline))
+ 167:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** #endif
+ 168:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 169:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** portFORCE_INLINE static BaseType_t xPortIsInsideInterrupt( void )
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 11
+
+
+ 170:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** {
+ 171:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** uint32_t ulCurrentInterrupt;
+ 172:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** BaseType_t xReturn;
+ 173:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 174:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	/* Obtain the number of the currently executing interrupt. */
+ 175:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	__asm volatile( "mrs %0, ipsr" : "=r"( ulCurrentInterrupt ) :: "memory" );
+ 176:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 177:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	if( ulCurrentInterrupt == 0 )
+ 178:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	{
+ 179:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 		xReturn = pdFALSE;
+ 180:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	}
+ 181:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	else
+ 182:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	{
+ 183:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 		xReturn = pdTRUE;
+ 184:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	}
+ 185:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 186:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	return xReturn;
+ 187:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** }
+ 188:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 189:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** /*-----------------------------------------------------------*/
+ 190:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 191:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** portFORCE_INLINE static void vPortRaiseBASEPRI( void )
+ 206              		.loc 2 191 30 view .LVU58
+ 207              	.LBB11:
+ 192:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** {
+ 193:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** uint32_t ulNewBASEPRI;
+ 208              		.loc 2 193 1 view .LVU59
+ 194:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 195:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 	__asm volatile
+ 209              		.loc 2 195 2 view .LVU60
+ 210              		.syntax unified
+ 211              	@ 195 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h" 1
+ 212 0050 4FF05003 			mov r3, #80												
+ 213 0054 83F31188 		msr basepri, r3											
+ 214 0058 BFF36F8F 		isb														
+ 215 005c BFF34F8F 		dsb														
+ 216              	
+ 217              	@ 0 "" 2
+ 218              	.LVL21:
+ 219              		.thumb
+ 220              		.syntax unified
+ 221              	.L14:
+ 222              		.loc 2 195 2 is_stmt 0 view .LVU61
+ 223              	.LBE11:
+ 224              	.LBE10:
+ 114:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size++;
+ 225              		.loc 1 114 2 is_stmt 1 discriminator 1 view .LVU62
+ 114:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size++;
+ 226              		.loc 1 114 2 discriminator 1 view .LVU63
+ 114:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size++;
+ 227              		.loc 1 114 2 discriminator 1 view .LVU64
+ 228 0060 FEE7     		b	.L14
+ 229              	.L18:
+ 230 0062 00BF     		.align	2
+ 231              	.L17:
+ 232 0064 00000000 		.word	.LANCHOR0
+ 233              		.cfi_endproc
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 12
+
+
+ 234              	.LFE9:
+ 236              		.section	.rodata.ThreadPool_Task.str1.4,"aMS",%progbits,1
+ 237              		.align	2
+ 238              	.LC2:
+ 239 0000 74687265 		.ascii	"thread 0x%x will exit.\012\000"
+ 239      61642030 
+ 239      78257820 
+ 239      77696C6C 
+ 239      20657869 
+ 240              		.align	2
+ 241              	.LC3:
+ 242 0018 6375725F 		.ascii	"cur_queue_size = %d\012\000"
+ 242      71756575 
+ 242      655F7369 
+ 242      7A65203D 
+ 242      2025640A 
+ 243              		.section	.text.ThreadPool_Task,"ax",%progbits
+ 244              		.align	1
+ 245              		.global	ThreadPool_Task
+ 246              		.syntax unified
+ 247              		.thumb
+ 248              		.thumb_func
+ 250              	ThreadPool_Task:
+ 251              	.LVL22:
+ 252              	.LFB12:
+ 158:Src/Lib/thread_pool.c **** /** @brief ThreadPool_Task
+ 159:Src/Lib/thread_pool.c ****   * @note  函数任务名相同，根据任务句柄来区分
+ 160:Src/Lib/thread_pool.c ****   */
+ 161:Src/Lib/thread_pool.c **** void ThreadPool_Task(void const * argument)
+ 162:Src/Lib/thread_pool.c **** {
+ 253              		.loc 1 162 1 view -0
+ 254              		.cfi_startproc
+ 255              		@ args = 0, pretend = 0, frame = 0
+ 256              		@ frame_needed = 0, uses_anonymous_args = 0
+ 257              		.loc 1 162 1 is_stmt 0 view .LVU66
+ 258 0000 38B5     		push	{r3, r4, r5, lr}
+ 259              	.LCFI1:
+ 260              		.cfi_def_cfa_offset 16
+ 261              		.cfi_offset 3, -16
+ 262              		.cfi_offset 4, -12
+ 263              		.cfi_offset 5, -8
+ 264              		.cfi_offset 14, -4
+ 163:Src/Lib/thread_pool.c **** 
+ 164:Src/Lib/thread_pool.c **** 	uint8_t index = threadpool_get_task_index(xTaskGetCurrentTaskHandle());
+ 265              		.loc 1 164 2 is_stmt 1 view .LVU67
+ 266              		.loc 1 164 18 is_stmt 0 view .LVU68
+ 267 0002 FFF7FEFF 		bl	xTaskGetCurrentTaskHandle
+ 268              	.LVL23:
+ 269              		.loc 1 164 18 view .LVU69
+ 270 0006 FFF7FEFF 		bl	threadpool_get_task_index
+ 271              	.LVL24:
+ 272 000a 0546     		mov	r5, r0
+ 273              	.LVL25:
+ 274              		.loc 1 164 18 view .LVU70
+ 275 000c 20E0     		b	.L20
+ 276              	.L29:
+ 277              	.LBB12:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 13
+
+
+ 165:Src/Lib/thread_pool.c **** 
+ 166:Src/Lib/thread_pool.c **** 	start:	/*防止初始化 信号量第一次直接运行*/
+ 167:Src/Lib/thread_pool.c **** 	
+ 168:Src/Lib/thread_pool.c **** 	while(1)
+ 169:Src/Lib/thread_pool.c ****   	{
+ 170:Src/Lib/thread_pool.c **** 		if(osSemaphoreWait(gw_thread_pool->xSem[index], portMAX_DELAY) == osOK)
+ 171:Src/Lib/thread_pool.c **** 		{
+ 172:Src/Lib/thread_pool.c **** 			if(gw_thread_pool->cur_queue_size == 0 && !gw_thread_pool->shutdown)
+ 173:Src/Lib/thread_pool.c ****       		{
+ 174:Src/Lib/thread_pool.c **** 				goto start;
+ 175:Src/Lib/thread_pool.c **** 			}
+ 176:Src/Lib/thread_pool.c **** 			osMutexWait(gw_thread_pool->queue_lock, osWaitForever);
+ 177:Src/Lib/thread_pool.c **** 			
+ 178:Src/Lib/thread_pool.c **** 			
+ 179:Src/Lib/thread_pool.c **** 			if(gw_thread_pool->shutdown)/* go to destroy thread pool */
+ 180:Src/Lib/thread_pool.c **** 			{
+ 181:Src/Lib/thread_pool.c **** 				osMutexRelease(gw_thread_pool->queue_lock); //Note: release the lock before return
+ 278              		.loc 1 181 5 is_stmt 1 view .LVU71
+ 279 000e 1868     		ldr	r0, [r3]
+ 280 0010 FFF7FEFF 		bl	osMutexRelease
+ 281              	.LVL26:
+ 182:Src/Lib/thread_pool.c **** 				LOG(DEBUG,"thread 0x%x will exit.\n", index);
+ 282              		.loc 1 182 5 view .LVU72
+ 283              		.loc 1 182 5 view .LVU73
+ 284 0014 2B4B     		ldr	r3, .L32
+ 285 0016 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 286 0018 032B     		cmp	r3, #3
+ 287 001a 34D9     		bls	.L22
+ 288              		.loc 1 182 5 discriminator 1 view .LVU74
+ 289 001c 2946     		mov	r1, r5
+ 290 001e 2A48     		ldr	r0, .L32+4
+ 291 0020 FFF7FEFF 		bl	printf
+ 292              	.LVL27:
+ 293 0024 2FE0     		b	.L22
+ 294              	.L30:
+ 183:Src/Lib/thread_pool.c **** 			}
+ 184:Src/Lib/thread_pool.c **** 			
+ 185:Src/Lib/thread_pool.c **** 			configASSERT(gw_thread_pool->cur_queue_size != 0 );
+ 295              		.loc 1 185 4 view .LVU75
+ 296              	.LBB13:
+ 297              	.LBI13:
+ 191:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** {
+ 298              		.loc 2 191 30 view .LVU76
+ 299              	.LBB14:
+ 193:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 300              		.loc 2 193 1 view .LVU77
+ 301              		.loc 2 195 2 view .LVU78
+ 302              		.syntax unified
+ 303              	@ 195 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h" 1
+ 304 0026 4FF05003 			mov r3, #80												
+ 305 002a 83F31188 		msr basepri, r3											
+ 306 002e BFF36F8F 		isb														
+ 307 0032 BFF34F8F 		dsb														
+ 308              	
+ 309              	@ 0 "" 2
+ 310              	.LVL28:
+ 311              		.thumb
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 14
+
+
+ 312              		.syntax unified
+ 313              	.L24:
+ 314              		.loc 2 195 2 is_stmt 0 view .LVU79
+ 315              	.LBE14:
+ 316              	.LBE13:
+ 317              		.loc 1 185 4 is_stmt 1 discriminator 1 view .LVU80
+ 318              		.loc 1 185 4 discriminator 1 view .LVU81
+ 319              		.loc 1 185 4 discriminator 1 view .LVU82
+ 320 0036 FEE7     		b	.L24
+ 321              	.L31:
+ 186:Src/Lib/thread_pool.c **** 			configASSERT(gw_thread_pool->queue_head != NULL);
+ 322              		.loc 1 186 4 view .LVU83
+ 323              	.LBB15:
+ 324              	.LBI15:
+ 191:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** {
+ 325              		.loc 2 191 30 view .LVU84
+ 326              	.LBB16:
+ 193:Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h **** 
+ 327              		.loc 2 193 1 view .LVU85
+ 328              		.loc 2 195 2 view .LVU86
+ 329              		.syntax unified
+ 330              	@ 195 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h" 1
+ 331 0038 4FF05003 			mov r3, #80												
+ 332 003c 83F31188 		msr basepri, r3											
+ 333 0040 BFF36F8F 		isb														
+ 334 0044 BFF34F8F 		dsb														
+ 335              	
+ 336              	@ 0 "" 2
+ 337              	.LVL29:
+ 338              		.thumb
+ 339              		.syntax unified
+ 340              	.L26:
+ 341              		.loc 2 195 2 is_stmt 0 view .LVU87
+ 342              	.LBE16:
+ 343              	.LBE15:
+ 344              		.loc 1 186 4 is_stmt 1 discriminator 2 view .LVU88
+ 345              		.loc 1 186 4 discriminator 2 view .LVU89
+ 346              		.loc 1 186 4 discriminator 2 view .LVU90
+ 347 0048 FEE7     		b	.L26
+ 348              	.LVL30:
+ 349              	.L27:
+ 187:Src/Lib/thread_pool.c **** 			
+ 188:Src/Lib/thread_pool.c **** 			gw_thread_pool->cur_queue_size--;
+ 189:Src/Lib/thread_pool.c **** 			gw_task_t* task = gw_thread_pool->queue_head; //fetch a task to do from the queue head.
+ 190:Src/Lib/thread_pool.c **** 			gw_thread_pool->queue_head = task->next;
+ 191:Src/Lib/thread_pool.c **** 			osMutexRelease(gw_thread_pool->queue_lock);
+ 192:Src/Lib/thread_pool.c **** 
+ 193:Src/Lib/thread_pool.c **** 			(*(task->task_fun))(task->arg,task->time_ms);/* execute task */
+ 194:Src/Lib/thread_pool.c **** 			
+ 195:Src/Lib/thread_pool.c **** 			LOG(DEBUG,"cur_queue_size = %d\n", gw_thread_pool->cur_queue_size);
+ 350              		.loc 1 195 4 discriminator 3 view .LVU91
+ 196:Src/Lib/thread_pool.c **** 			free(task);
+ 351              		.loc 1 196 4 discriminator 3 view .LVU92
+ 352 004a 2046     		mov	r0, r4
+ 353 004c FFF7FEFF 		bl	free
+ 354              	.LVL31:
+ 197:Src/Lib/thread_pool.c **** 			task = NULL;
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 15
+
+
+ 355              		.loc 1 197 4 discriminator 3 view .LVU93
+ 356              	.L21:
+ 357              	.L20:
+ 358              		.loc 1 197 4 is_stmt 0 discriminator 3 view .LVU94
+ 359              	.LBE12:
+ 168:Src/Lib/thread_pool.c ****   	{
+ 360              		.loc 1 168 2 is_stmt 1 view .LVU95
+ 170:Src/Lib/thread_pool.c **** 		{
+ 361              		.loc 1 170 3 view .LVU96
+ 170:Src/Lib/thread_pool.c **** 		{
+ 362              		.loc 1 170 36 is_stmt 0 view .LVU97
+ 363 0050 1E4B     		ldr	r3, .L32+8
+ 364 0052 1B68     		ldr	r3, [r3]
+ 170:Src/Lib/thread_pool.c **** 		{
+ 365              		.loc 1 170 6 view .LVU98
+ 366 0054 03EB8503 		add	r3, r3, r5, lsl #2
+ 367 0058 4FF0FF31 		mov	r1, #-1
+ 368 005c 5868     		ldr	r0, [r3, #4]
+ 369 005e FFF7FEFF 		bl	osSemaphoreWait
+ 370              	.LVL32:
+ 170:Src/Lib/thread_pool.c **** 		{
+ 371              		.loc 1 170 5 view .LVU99
+ 372 0062 0028     		cmp	r0, #0
+ 373 0064 F4D1     		bne	.L20
+ 374              	.LBB17:
+ 172:Src/Lib/thread_pool.c ****       		{
+ 375              		.loc 1 172 4 is_stmt 1 view .LVU100
+ 172:Src/Lib/thread_pool.c ****       		{
+ 376              		.loc 1 172 43 is_stmt 0 view .LVU101
+ 377 0066 194B     		ldr	r3, .L32+8
+ 378 0068 1B68     		ldr	r3, [r3]
+ 379 006a 5A69     		ldr	r2, [r3, #20]
+ 172:Src/Lib/thread_pool.c ****       		{
+ 380              		.loc 1 172 6 view .LVU102
+ 381 006c 12F0FF1F 		tst	r2, #16711935
+ 382 0070 EED0     		beq	.L20
+ 176:Src/Lib/thread_pool.c **** 			
+ 383              		.loc 1 176 4 is_stmt 1 view .LVU103
+ 384 0072 4FF0FF31 		mov	r1, #-1
+ 385 0076 1868     		ldr	r0, [r3]
+ 386 0078 FFF7FEFF 		bl	osMutexWait
+ 387              	.LVL33:
+ 179:Src/Lib/thread_pool.c **** 			{
+ 388              		.loc 1 179 4 view .LVU104
+ 179:Src/Lib/thread_pool.c **** 			{
+ 389              		.loc 1 179 21 is_stmt 0 view .LVU105
+ 390 007c 134B     		ldr	r3, .L32+8
+ 391 007e 1B68     		ldr	r3, [r3]
+ 392 0080 1A7D     		ldrb	r2, [r3, #20]	@ zero_extendqisi2
+ 179:Src/Lib/thread_pool.c **** 			{
+ 393              		.loc 1 179 6 view .LVU106
+ 394 0082 002A     		cmp	r2, #0
+ 395 0084 C3D1     		bne	.L29
+ 396              	.L22:
+ 182:Src/Lib/thread_pool.c **** 			}
+ 397              		.loc 1 182 5 is_stmt 1 discriminator 3 view .LVU107
+ 185:Src/Lib/thread_pool.c **** 			configASSERT(gw_thread_pool->queue_head != NULL);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 16
+
+
+ 398              		.loc 1 185 4 discriminator 3 view .LVU108
+ 399 0086 114B     		ldr	r3, .L32+8
+ 400 0088 1B68     		ldr	r3, [r3]
+ 401 008a 9A7D     		ldrb	r2, [r3, #22]	@ zero_extendqisi2
+ 402 008c 002A     		cmp	r2, #0
+ 403 008e CAD0     		beq	.L30
+ 185:Src/Lib/thread_pool.c **** 			configASSERT(gw_thread_pool->queue_head != NULL);
+ 404              		.loc 1 185 54 discriminator 2 view .LVU109
+ 186:Src/Lib/thread_pool.c **** 			
+ 405              		.loc 1 186 4 discriminator 2 view .LVU110
+ 406 0090 1C69     		ldr	r4, [r3, #16]
+ 407 0092 002C     		cmp	r4, #0
+ 408 0094 D0D0     		beq	.L31
+ 186:Src/Lib/thread_pool.c **** 			
+ 409              		.loc 1 186 52 discriminator 2 view .LVU111
+ 188:Src/Lib/thread_pool.c **** 			gw_task_t* task = gw_thread_pool->queue_head; //fetch a task to do from the queue head.
+ 410              		.loc 1 188 4 discriminator 2 view .LVU112
+ 188:Src/Lib/thread_pool.c **** 			gw_task_t* task = gw_thread_pool->queue_head; //fetch a task to do from the queue head.
+ 411              		.loc 1 188 34 is_stmt 0 discriminator 2 view .LVU113
+ 412 0096 013A     		subs	r2, r2, #1
+ 413 0098 9A75     		strb	r2, [r3, #22]
+ 189:Src/Lib/thread_pool.c **** 			gw_thread_pool->queue_head = task->next;
+ 414              		.loc 1 189 4 is_stmt 1 discriminator 2 view .LVU114
+ 415              	.LVL34:
+ 190:Src/Lib/thread_pool.c **** 			osMutexRelease(gw_thread_pool->queue_lock);
+ 416              		.loc 1 190 4 discriminator 2 view .LVU115
+ 190:Src/Lib/thread_pool.c **** 			osMutexRelease(gw_thread_pool->queue_lock);
+ 417              		.loc 1 190 37 is_stmt 0 discriminator 2 view .LVU116
+ 418 009a E268     		ldr	r2, [r4, #12]
+ 190:Src/Lib/thread_pool.c **** 			osMutexRelease(gw_thread_pool->queue_lock);
+ 419              		.loc 1 190 31 discriminator 2 view .LVU117
+ 420 009c 1A61     		str	r2, [r3, #16]
+ 191:Src/Lib/thread_pool.c **** 
+ 421              		.loc 1 191 4 is_stmt 1 discriminator 2 view .LVU118
+ 422 009e 1868     		ldr	r0, [r3]
+ 423 00a0 FFF7FEFF 		bl	osMutexRelease
+ 424              	.LVL35:
+ 193:Src/Lib/thread_pool.c **** 			
+ 425              		.loc 1 193 4 discriminator 2 view .LVU119
+ 193:Src/Lib/thread_pool.c **** 			
+ 426              		.loc 1 193 5 is_stmt 0 discriminator 2 view .LVU120
+ 427 00a4 2368     		ldr	r3, [r4]
+ 428 00a6 A168     		ldr	r1, [r4, #8]
+ 429 00a8 6068     		ldr	r0, [r4, #4]
+ 430 00aa 9847     		blx	r3
+ 431              	.LVL36:
+ 195:Src/Lib/thread_pool.c **** 			free(task);
+ 432              		.loc 1 195 4 is_stmt 1 discriminator 2 view .LVU121
+ 195:Src/Lib/thread_pool.c **** 			free(task);
+ 433              		.loc 1 195 4 discriminator 2 view .LVU122
+ 434 00ac 054B     		ldr	r3, .L32
+ 435 00ae 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 436 00b0 032B     		cmp	r3, #3
+ 437 00b2 CAD9     		bls	.L27
+ 195:Src/Lib/thread_pool.c **** 			free(task);
+ 438              		.loc 1 195 4 discriminator 1 view .LVU123
+ 439 00b4 054B     		ldr	r3, .L32+8
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 17
+
+
+ 440 00b6 1B68     		ldr	r3, [r3]
+ 441 00b8 997D     		ldrb	r1, [r3, #22]	@ zero_extendqisi2
+ 442 00ba 0548     		ldr	r0, .L32+12
+ 443 00bc FFF7FEFF 		bl	printf
+ 444              	.LVL37:
+ 445 00c0 C3E7     		b	.L27
+ 446              	.L33:
+ 447 00c2 00BF     		.align	2
+ 448              	.L32:
+ 449 00c4 00000000 		.word	log_level
+ 450 00c8 00000000 		.word	.LC2
+ 451 00cc 00000000 		.word	.LANCHOR0
+ 452 00d0 18000000 		.word	.LC3
+ 453              	.LBE17:
+ 454              		.cfi_endproc
+ 455              	.LFE12:
+ 457              		.section	.rodata.timer_create_task.str1.4,"aMS",%progbits,1
+ 458              		.align	2
+ 459              	.LC4:
+ 460 0000 506F6F6C 		.ascii	"PoolTimer\000"
+ 460      54696D65 
+ 460      7200
+ 461              		.section	.text.timer_create_task,"ax",%progbits
+ 462              		.align	1
+ 463              		.global	timer_create_task
+ 464              		.syntax unified
+ 465              		.thumb
+ 466              		.thumb_func
+ 468              	timer_create_task:
+ 469              	.LVL38:
+ 470              	.LFB14:
+ 198:Src/Lib/thread_pool.c **** 		}
+ 199:Src/Lib/thread_pool.c **** 	}
+ 200:Src/Lib/thread_pool.c **** }
+ 201:Src/Lib/thread_pool.c **** 
+ 202:Src/Lib/thread_pool.c **** /*定时器回调函数*/
+ 203:Src/Lib/thread_pool.c **** static void pool_task_tim_callback(TimerHandle_t xTimer)
+ 204:Src/Lib/thread_pool.c **** {
+ 205:Src/Lib/thread_pool.c **** 	uint32_t ulTimerID;
+ 206:Src/Lib/thread_pool.c **** 	ulTimerID = (uint32_t)pvTimerGetTimerID(xTimer);
+ 207:Src/Lib/thread_pool.c **** 	
+ 208:Src/Lib/thread_pool.c **** 	/*给出通知*/
+ 209:Src/Lib/thread_pool.c **** 	xQueueSend(Interval_xQueue,interval_msg_list[ulTimerID].buf,0);
+ 210:Src/Lib/thread_pool.c **** 	
+ 211:Src/Lib/thread_pool.c **** 	interval_msg_list[ulTimerID].id = 0;
+ 212:Src/Lib/thread_pool.c **** 	xTimerDelete(pool_time_handle[ulTimerID],0);
+ 213:Src/Lib/thread_pool.c **** }
+ 214:Src/Lib/thread_pool.c **** 
+ 215:Src/Lib/thread_pool.c **** /*创建软件定时器组*/
+ 216:Src/Lib/thread_pool.c **** void *timer_create_task(void * temp_id,uint32_t time_ms)
+ 217:Src/Lib/thread_pool.c **** {
+ 471              		.loc 1 217 1 view -0
+ 472              		.cfi_startproc
+ 473              		@ args = 0, pretend = 0, frame = 0
+ 474              		@ frame_needed = 0, uses_anonymous_args = 0
+ 218:Src/Lib/thread_pool.c **** 	uint32_t re_id ;
+ 475              		.loc 1 218 2 view .LVU125
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 18
+
+
+ 219:Src/Lib/thread_pool.c **** 	re_id = (uint32_t)temp_id;
+ 476              		.loc 1 219 2 view .LVU126
+ 220:Src/Lib/thread_pool.c **** 	
+ 221:Src/Lib/thread_pool.c **** 	if(time_ms > 0)
+ 477              		.loc 1 221 2 view .LVU127
+ 478              		.loc 1 221 4 is_stmt 0 view .LVU128
+ 479 0000 0029     		cmp	r1, #0
+ 480 0002 4ED0     		beq	.L38
+ 217:Src/Lib/thread_pool.c **** 	uint32_t re_id ;
+ 481              		.loc 1 217 1 view .LVU129
+ 482 0004 70B5     		push	{r4, r5, r6, lr}
+ 483              	.LCFI2:
+ 484              		.cfi_def_cfa_offset 16
+ 485              		.cfi_offset 4, -16
+ 486              		.cfi_offset 5, -12
+ 487              		.cfi_offset 6, -8
+ 488              		.cfi_offset 14, -4
+ 489 0006 82B0     		sub	sp, sp, #8
+ 490              	.LCFI3:
+ 491              		.cfi_def_cfa_offset 24
+ 492 0008 0446     		mov	r4, r0
+ 493 000a 0A46     		mov	r2, r1
+ 222:Src/Lib/thread_pool.c ****   	{
+ 223:Src/Lib/thread_pool.c **** #if 0
+ 224:Src/Lib/thread_pool.c **** 		/*直接调用延时函数  osDelay(1000);*/
+ 225:Src/Lib/thread_pool.c **** 		osDelay(time_ms);
+ 226:Src/Lib/thread_pool.c **** 		printf("osDelay(testtest1);\r\n");		
+ 227:Src/Lib/thread_pool.c **** #else
+ 228:Src/Lib/thread_pool.c **** 		/*开启定时器任务*/
+ 229:Src/Lib/thread_pool.c ****     if(interval_msg_list[re_id].id == 0)
+ 494              		.loc 1 229 5 is_stmt 1 view .LVU130
+ 495              		.loc 1 229 32 is_stmt 0 view .LVU131
+ 496 000c 00EB4003 		add	r3, r0, r0, lsl #1
+ 497 0010 2549     		ldr	r1, .L43
+ 498              	.LVL39:
+ 499              		.loc 1 229 32 view .LVU132
+ 500 0012 51F83330 		ldr	r3, [r1, r3, lsl #3]
+ 501              		.loc 1 229 7 view .LVU133
+ 502 0016 2BB1     		cbz	r3, .L41
+ 230:Src/Lib/thread_pool.c ****     {
+ 231:Src/Lib/thread_pool.c **** 		pool_time_handle[re_id] = xTimerCreate("PoolTimer",pdMS_TO_TICKS(time_ms),pdFALSE,temp_id,pool_ta
+ 232:Src/Lib/thread_pool.c **** 		xTimerStart(pool_time_handle[re_id],0);			
+ 233:Src/Lib/thread_pool.c **** 		interval_msg_list[re_id].id = re_id;
+ 234:Src/Lib/thread_pool.c **** 	}
+ 235:Src/Lib/thread_pool.c ****     else
+ 236:Src/Lib/thread_pool.c ****     {
+ 237:Src/Lib/thread_pool.c **** 		if(time_ms <= 1000)
+ 503              		.loc 1 237 3 is_stmt 1 view .LVU134
+ 504              		.loc 1 237 5 is_stmt 0 view .LVU135
+ 505 0018 B2F57A7F 		cmp	r2, #1000
+ 506 001c 24D8     		bhi	.L42
+ 507              	.LVL40:
+ 508              	.L35:
+ 238:Src/Lib/thread_pool.c **** 			return NULL;
+ 239:Src/Lib/thread_pool.c **** 		/*改变周期*/
+ 240:Src/Lib/thread_pool.c **** 		xTimerChangePeriod( pool_time_handle[re_id],  pdMS_TO_TICKS(time_ms) , 0 );
+ 241:Src/Lib/thread_pool.c ****       	xTimerStart( pool_time_handle[re_id],0);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 19
+
+
+ 242:Src/Lib/thread_pool.c **** 	}
+ 243:Src/Lib/thread_pool.c **** 		
+ 244:Src/Lib/thread_pool.c **** 
+ 245:Src/Lib/thread_pool.c **** #endif
+ 246:Src/Lib/thread_pool.c **** 	}
+ 247:Src/Lib/thread_pool.c ****   	return NULL;
+ 248:Src/Lib/thread_pool.c **** }
+ 509              		.loc 1 248 1 view .LVU136
+ 510 001e 0020     		movs	r0, #0
+ 511 0020 02B0     		add	sp, sp, #8
+ 512              	.LCFI4:
+ 513              		.cfi_remember_state
+ 514              		.cfi_def_cfa_offset 16
+ 515              		@ sp needed
+ 516 0022 70BD     		pop	{r4, r5, r6, pc}
+ 517              	.LVL41:
+ 518              	.L41:
+ 519              	.LCFI5:
+ 520              		.cfi_restore_state
+ 231:Src/Lib/thread_pool.c **** 		xTimerStart(pool_time_handle[re_id],0);			
+ 521              		.loc 1 231 3 is_stmt 1 view .LVU137
+ 231:Src/Lib/thread_pool.c **** 		xTimerStart(pool_time_handle[re_id],0);			
+ 522              		.loc 1 231 54 is_stmt 0 view .LVU138
+ 523 0024 4FF47A71 		mov	r1, #1000
+ 524 0028 01FB02F2 		mul	r2, r1, r2
+ 525              	.LVL42:
+ 231:Src/Lib/thread_pool.c **** 		xTimerStart(pool_time_handle[re_id],0);			
+ 526              		.loc 1 231 29 view .LVU139
+ 527 002c 1F49     		ldr	r1, .L43+4
+ 528 002e A1FB0231 		umull	r3, r1, r1, r2
+ 529 0032 1F4B     		ldr	r3, .L43+8
+ 530 0034 0093     		str	r3, [sp]
+ 531 0036 0346     		mov	r3, r0
+ 532 0038 0022     		movs	r2, #0
+ 533 003a 8909     		lsrs	r1, r1, #6
+ 534 003c 1D48     		ldr	r0, .L43+12
+ 535              	.LVL43:
+ 231:Src/Lib/thread_pool.c **** 		xTimerStart(pool_time_handle[re_id],0);			
+ 536              		.loc 1 231 29 view .LVU140
+ 537 003e FFF7FEFF 		bl	xTimerCreate
+ 538              	.LVL44:
+ 539 0042 0546     		mov	r5, r0
+ 231:Src/Lib/thread_pool.c **** 		xTimerStart(pool_time_handle[re_id],0);			
+ 540              		.loc 1 231 27 view .LVU141
+ 541 0044 1C4B     		ldr	r3, .L43+16
+ 542 0046 43F82400 		str	r0, [r3, r4, lsl #2]
+ 232:Src/Lib/thread_pool.c **** 		interval_msg_list[re_id].id = re_id;
+ 543              		.loc 1 232 3 is_stmt 1 view .LVU142
+ 544 004a FFF7FEFF 		bl	xTaskGetTickCount
+ 545              	.LVL45:
+ 546 004e 0246     		mov	r2, r0
+ 547 0050 0023     		movs	r3, #0
+ 548 0052 0093     		str	r3, [sp]
+ 549 0054 0121     		movs	r1, #1
+ 550 0056 2846     		mov	r0, r5
+ 551 0058 FFF7FEFF 		bl	xTimerGenericCommand
+ 552              	.LVL46:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 20
+
+
+ 233:Src/Lib/thread_pool.c **** 	}
+ 553              		.loc 1 233 3 view .LVU143
+ 233:Src/Lib/thread_pool.c **** 	}
+ 554              		.loc 1 233 31 is_stmt 0 view .LVU144
+ 555 005c 04EB4402 		add	r2, r4, r4, lsl #1
+ 556 0060 114B     		ldr	r3, .L43
+ 557 0062 43F83240 		str	r4, [r3, r2, lsl #3]
+ 558 0066 DAE7     		b	.L35
+ 559              	.LVL47:
+ 560              	.L42:
+ 240:Src/Lib/thread_pool.c ****       	xTimerStart( pool_time_handle[re_id],0);
+ 561              		.loc 1 240 3 is_stmt 1 view .LVU145
+ 562 0068 4FF47A73 		mov	r3, #1000
+ 563 006c 03FB02F2 		mul	r2, r3, r2
+ 564              	.LVL48:
+ 240:Src/Lib/thread_pool.c ****       	xTimerStart( pool_time_handle[re_id],0);
+ 565              		.loc 1 240 3 is_stmt 0 view .LVU146
+ 566 0070 0E4B     		ldr	r3, .L43+4
+ 567 0072 A3FB0232 		umull	r3, r2, r3, r2
+ 568 0076 104E     		ldr	r6, .L43+16
+ 569 0078 0025     		movs	r5, #0
+ 570 007a 0095     		str	r5, [sp]
+ 571 007c 2B46     		mov	r3, r5
+ 572 007e 9209     		lsrs	r2, r2, #6
+ 573 0080 0421     		movs	r1, #4
+ 574 0082 56F82000 		ldr	r0, [r6, r0, lsl #2]
+ 575              	.LVL49:
+ 240:Src/Lib/thread_pool.c ****       	xTimerStart( pool_time_handle[re_id],0);
+ 576              		.loc 1 240 3 view .LVU147
+ 577 0086 FFF7FEFF 		bl	xTimerGenericCommand
+ 578              	.LVL50:
+ 241:Src/Lib/thread_pool.c **** 	}
+ 579              		.loc 1 241 8 is_stmt 1 view .LVU148
+ 580 008a 56F82440 		ldr	r4, [r6, r4, lsl #2]
+ 581              	.LVL51:
+ 241:Src/Lib/thread_pool.c **** 	}
+ 582              		.loc 1 241 8 is_stmt 0 view .LVU149
+ 583 008e FFF7FEFF 		bl	xTaskGetTickCount
+ 584              	.LVL52:
+ 585 0092 0246     		mov	r2, r0
+ 586 0094 0095     		str	r5, [sp]
+ 587 0096 2B46     		mov	r3, r5
+ 588 0098 0121     		movs	r1, #1
+ 589 009a 2046     		mov	r0, r4
+ 590 009c FFF7FEFF 		bl	xTimerGenericCommand
+ 591              	.LVL53:
+ 592 00a0 BDE7     		b	.L35
+ 593              	.LVL54:
+ 594              	.L38:
+ 595              	.LCFI6:
+ 596              		.cfi_def_cfa_offset 0
+ 597              		.cfi_restore 4
+ 598              		.cfi_restore 5
+ 599              		.cfi_restore 6
+ 600              		.cfi_restore 14
+ 601              		.loc 1 248 1 view .LVU150
+ 602 00a2 0020     		movs	r0, #0
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 21
+
+
+ 603              	.LVL55:
+ 604              		.loc 1 248 1 view .LVU151
+ 605 00a4 7047     		bx	lr
+ 606              	.L44:
+ 607 00a6 00BF     		.align	2
+ 608              	.L43:
+ 609 00a8 00000000 		.word	.LANCHOR1
+ 610 00ac D34D6210 		.word	274877907
+ 611 00b0 00000000 		.word	pool_task_tim_callback
+ 612 00b4 00000000 		.word	.LC4
+ 613 00b8 00000000 		.word	.LANCHOR2
+ 614              		.cfi_endproc
+ 615              	.LFE14:
+ 617              		.section	.text.pool_task_tim_callback,"ax",%progbits
+ 618              		.align	1
+ 619              		.syntax unified
+ 620              		.thumb
+ 621              		.thumb_func
+ 623              	pool_task_tim_callback:
+ 624              	.LVL56:
+ 625              	.LFB13:
+ 204:Src/Lib/thread_pool.c **** 	uint32_t ulTimerID;
+ 626              		.loc 1 204 1 is_stmt 1 view -0
+ 627              		.cfi_startproc
+ 628              		@ args = 0, pretend = 0, frame = 0
+ 629              		@ frame_needed = 0, uses_anonymous_args = 0
+ 204:Src/Lib/thread_pool.c **** 	uint32_t ulTimerID;
+ 630              		.loc 1 204 1 is_stmt 0 view .LVU153
+ 631 0000 70B5     		push	{r4, r5, r6, lr}
+ 632              	.LCFI7:
+ 633              		.cfi_def_cfa_offset 16
+ 634              		.cfi_offset 4, -16
+ 635              		.cfi_offset 5, -12
+ 636              		.cfi_offset 6, -8
+ 637              		.cfi_offset 14, -4
+ 638 0002 82B0     		sub	sp, sp, #8
+ 639              	.LCFI8:
+ 640              		.cfi_def_cfa_offset 24
+ 205:Src/Lib/thread_pool.c **** 	ulTimerID = (uint32_t)pvTimerGetTimerID(xTimer);
+ 641              		.loc 1 205 2 is_stmt 1 view .LVU154
+ 206:Src/Lib/thread_pool.c **** 	
+ 642              		.loc 1 206 2 view .LVU155
+ 206:Src/Lib/thread_pool.c **** 	
+ 643              		.loc 1 206 24 is_stmt 0 view .LVU156
+ 644 0004 FFF7FEFF 		bl	pvTimerGetTimerID
+ 645              	.LVL57:
+ 206:Src/Lib/thread_pool.c **** 	
+ 646              		.loc 1 206 24 view .LVU157
+ 647 0008 0446     		mov	r4, r0
+ 648              	.LVL58:
+ 209:Src/Lib/thread_pool.c **** 	
+ 649              		.loc 1 209 2 is_stmt 1 view .LVU158
+ 650 000a 0C4D     		ldr	r5, .L47
+ 651 000c 00EB4001 		add	r1, r0, r0, lsl #1
+ 652 0010 CE00     		lsls	r6, r1, #3
+ 653 0012 05EBC101 		add	r1, r5, r1, lsl #3
+ 654 0016 0023     		movs	r3, #0
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 22
+
+
+ 655 0018 1A46     		mov	r2, r3
+ 656 001a 0431     		adds	r1, r1, #4
+ 657 001c 0848     		ldr	r0, .L47+4
+ 658              	.LVL59:
+ 209:Src/Lib/thread_pool.c **** 	
+ 659              		.loc 1 209 2 is_stmt 0 view .LVU159
+ 660 001e 0068     		ldr	r0, [r0]
+ 661 0020 FFF7FEFF 		bl	xQueueGenericSend
+ 662              	.LVL60:
+ 211:Src/Lib/thread_pool.c **** 	xTimerDelete(pool_time_handle[ulTimerID],0);
+ 663              		.loc 1 211 2 is_stmt 1 view .LVU160
+ 211:Src/Lib/thread_pool.c **** 	xTimerDelete(pool_time_handle[ulTimerID],0);
+ 664              		.loc 1 211 34 is_stmt 0 view .LVU161
+ 665 0024 0022     		movs	r2, #0
+ 666 0026 AA51     		str	r2, [r5, r6]
+ 212:Src/Lib/thread_pool.c **** }
+ 667              		.loc 1 212 2 is_stmt 1 view .LVU162
+ 668 0028 0092     		str	r2, [sp]
+ 669 002a 1346     		mov	r3, r2
+ 670 002c 0521     		movs	r1, #5
+ 671 002e 0548     		ldr	r0, .L47+8
+ 672 0030 50F82400 		ldr	r0, [r0, r4, lsl #2]
+ 673 0034 FFF7FEFF 		bl	xTimerGenericCommand
+ 674              	.LVL61:
+ 213:Src/Lib/thread_pool.c **** 
+ 675              		.loc 1 213 1 is_stmt 0 view .LVU163
+ 676 0038 02B0     		add	sp, sp, #8
+ 677              	.LCFI9:
+ 678              		.cfi_def_cfa_offset 16
+ 679              		@ sp needed
+ 680 003a 70BD     		pop	{r4, r5, r6, pc}
+ 681              	.LVL62:
+ 682              	.L48:
+ 213:Src/Lib/thread_pool.c **** 
+ 683              		.loc 1 213 1 view .LVU164
+ 684              		.align	2
+ 685              	.L47:
+ 686 003c 00000000 		.word	.LANCHOR1
+ 687 0040 00000000 		.word	.LANCHOR3
+ 688 0044 00000000 		.word	.LANCHOR2
+ 689              		.cfi_endproc
+ 690              	.LFE13:
+ 692              		.section	.rodata.thread_pool_init.str1.4,"aMS",%progbits,1
+ 693              		.align	2
+ 694              	.LC5:
+ 695 0000 4552524F 		.ascii	"ERROR: re-init thread pool is rejected.\000"
+ 695      523A2072 
+ 695      652D696E 
+ 695      69742074 
+ 695      68726561 
+ 696              		.section	.text.thread_pool_init,"ax",%progbits
+ 697              		.align	1
+ 698              		.global	thread_pool_init
+ 699              		.syntax unified
+ 700              		.thumb
+ 701              		.thumb_func
+ 703              	thread_pool_init:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 23
+
+
+ 704              	.LFB8:
+  61:Src/Lib/thread_pool.c **** 	if(NULL != gw_thread_pool)
+ 705              		.loc 1 61 1 is_stmt 1 view -0
+ 706              		.cfi_startproc
+ 707              		@ args = 0, pretend = 0, frame = 40
+ 708              		@ frame_needed = 0, uses_anonymous_args = 0
+ 709 0000 70B5     		push	{r4, r5, r6, lr}
+ 710              	.LCFI10:
+ 711              		.cfi_def_cfa_offset 16
+ 712              		.cfi_offset 4, -16
+ 713              		.cfi_offset 5, -12
+ 714              		.cfi_offset 6, -8
+ 715              		.cfi_offset 14, -4
+ 716 0002 8AB0     		sub	sp, sp, #40
+ 717              	.LCFI11:
+ 718              		.cfi_def_cfa_offset 56
+  62:Src/Lib/thread_pool.c **** 	{
+ 719              		.loc 1 62 2 view .LVU166
+  62:Src/Lib/thread_pool.c **** 	{
+ 720              		.loc 1 62 10 is_stmt 0 view .LVU167
+ 721 0004 234B     		ldr	r3, .L57
+ 722 0006 1B68     		ldr	r3, [r3]
+  62:Src/Lib/thread_pool.c **** 	{
+ 723              		.loc 1 62 4 view .LVU168
+ 724 0008 43B1     		cbz	r3, .L50
+  64:Src/Lib/thread_pool.c **** 		return;
+ 725              		.loc 1 64 3 is_stmt 1 view .LVU169
+  64:Src/Lib/thread_pool.c **** 		return;
+ 726              		.loc 1 64 3 view .LVU170
+ 727 000a 234B     		ldr	r3, .L57+4
+ 728 000c 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 729 000e 0BB9     		cbnz	r3, .L56
+ 730              	.L49:
+  88:Src/Lib/thread_pool.c **** 
+ 731              		.loc 1 88 1 is_stmt 0 view .LVU171
+ 732 0010 0AB0     		add	sp, sp, #40
+ 733              	.LCFI12:
+ 734              		.cfi_remember_state
+ 735              		.cfi_def_cfa_offset 16
+ 736              		@ sp needed
+ 737 0012 70BD     		pop	{r4, r5, r6, pc}
+ 738              	.L56:
+ 739              	.LCFI13:
+ 740              		.cfi_restore_state
+  64:Src/Lib/thread_pool.c **** 		return;
+ 741              		.loc 1 64 3 is_stmt 1 discriminator 1 view .LVU172
+ 742 0014 2148     		ldr	r0, .L57+8
+ 743 0016 FFF7FEFF 		bl	puts
+ 744              	.LVL63:
+  64:Src/Lib/thread_pool.c **** 		return;
+ 745              		.loc 1 64 3 discriminator 1 view .LVU173
+  65:Src/Lib/thread_pool.c **** 	}
+ 746              		.loc 1 65 3 discriminator 1 view .LVU174
+ 747 001a F9E7     		b	.L49
+ 748              	.L50:
+  67:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_lock = xSemaphoreCreateMutex();
+ 749              		.loc 1 67 2 view .LVU175
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 24
+
+
+  67:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_lock = xSemaphoreCreateMutex();
+ 750              		.loc 1 67 35 is_stmt 0 view .LVU176
+ 751 001c 2420     		movs	r0, #36
+ 752 001e FFF7FEFF 		bl	malloc
+ 753              	.LVL64:
+ 754 0022 0446     		mov	r4, r0
+  67:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_lock = xSemaphoreCreateMutex();
+ 755              		.loc 1 67 17 view .LVU177
+ 756 0024 1B4D     		ldr	r5, .L57
+ 757 0026 2860     		str	r0, [r5]
+  68:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_head = NULL;
+ 758              		.loc 1 68 2 is_stmt 1 view .LVU178
+  68:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_head = NULL;
+ 759              		.loc 1 68 31 is_stmt 0 view .LVU179
+ 760 0028 0120     		movs	r0, #1
+ 761 002a FFF7FEFF 		bl	xQueueCreateMutex
+ 762              	.LVL65:
+  68:Src/Lib/thread_pool.c **** 	gw_thread_pool->queue_head = NULL;
+ 763              		.loc 1 68 29 view .LVU180
+ 764 002e 2060     		str	r0, [r4]
+  69:Src/Lib/thread_pool.c **** 	gw_thread_pool->max_thread_num = THREAD_POOL_MAX;
+ 765              		.loc 1 69 2 is_stmt 1 view .LVU181
+  69:Src/Lib/thread_pool.c **** 	gw_thread_pool->max_thread_num = THREAD_POOL_MAX;
+ 766              		.loc 1 69 16 is_stmt 0 view .LVU182
+ 767 0030 2B68     		ldr	r3, [r5]
+  69:Src/Lib/thread_pool.c **** 	gw_thread_pool->max_thread_num = THREAD_POOL_MAX;
+ 768              		.loc 1 69 29 view .LVU183
+ 769 0032 0025     		movs	r5, #0
+ 770 0034 1D61     		str	r5, [r3, #16]
+  70:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size = 0;
+ 771              		.loc 1 70 2 is_stmt 1 view .LVU184
+  70:Src/Lib/thread_pool.c **** 	gw_thread_pool->cur_queue_size = 0;
+ 772              		.loc 1 70 33 is_stmt 0 view .LVU185
+ 773 0036 0322     		movs	r2, #3
+ 774 0038 5A75     		strb	r2, [r3, #21]
+  71:Src/Lib/thread_pool.c **** 	gw_thread_pool->shutdown = 0;
+ 775              		.loc 1 71 2 is_stmt 1 view .LVU186
+  71:Src/Lib/thread_pool.c **** 	gw_thread_pool->shutdown = 0;
+ 776              		.loc 1 71 33 is_stmt 0 view .LVU187
+ 777 003a 9D75     		strb	r5, [r3, #22]
+  72:Src/Lib/thread_pool.c **** 	
+ 778              		.loc 1 72 2 is_stmt 1 view .LVU188
+  72:Src/Lib/thread_pool.c **** 	
+ 779              		.loc 1 72 27 is_stmt 0 view .LVU189
+ 780 003c 1D75     		strb	r5, [r3, #20]
+  74:Src/Lib/thread_pool.c **** 	for(i = 0; i < THREAD_POOL_MAX; i++)
+ 781              		.loc 1 74 2 is_stmt 1 view .LVU190
+ 782              	.LVL66:
+  75:Src/Lib/thread_pool.c **** 	{
+ 783              		.loc 1 75 2 view .LVU191
+  75:Src/Lib/thread_pool.c **** 	{
+ 784              		.loc 1 75 2 is_stmt 0 view .LVU192
+ 785 003e 1FE0     		b	.L53
+ 786              	.LVL67:
+ 787              	.L54:
+ 788              	.LBB18:
+  78:Src/Lib/thread_pool.c ****     	gw_thread_pool->taskhandler[i] = osThreadCreate(osThread(thread_test), NULL);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 25
+
+
+ 789              		.loc 1 78 3 is_stmt 1 discriminator 3 view .LVU193
+ 790 0040 0DF10C0C 		add	ip, sp, #12
+ 791 0044 164C     		ldr	r4, .L57+12
+ 792 0046 0FCC     		ldmia	r4!, {r0, r1, r2, r3}
+ 793 0048 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 794 004c 94E80700 		ldm	r4, {r0, r1, r2}
+ 795 0050 8CE80700 		stm	ip, {r0, r1, r2}
+  79:Src/Lib/thread_pool.c **** 		
+ 796              		.loc 1 79 6 discriminator 3 view .LVU194
+  79:Src/Lib/thread_pool.c **** 		
+ 797              		.loc 1 79 20 is_stmt 0 discriminator 3 view .LVU195
+ 798 0054 0F4C     		ldr	r4, .L57
+ 799 0056 2668     		ldr	r6, [r4]
+  79:Src/Lib/thread_pool.c **** 		
+ 800              		.loc 1 79 39 discriminator 3 view .LVU196
+ 801 0058 0021     		movs	r1, #0
+ 802 005a 03A8     		add	r0, sp, #12
+ 803 005c FFF7FEFF 		bl	osThreadCreate
+ 804              	.LVL68:
+  79:Src/Lib/thread_pool.c **** 		
+ 805              		.loc 1 79 37 discriminator 3 view .LVU197
+ 806 0060 AB1D     		adds	r3, r5, #6
+ 807 0062 46F82300 		str	r0, [r6, r3, lsl #2]
+  82:Src/Lib/thread_pool.c ****     	gw_thread_pool->xSem[i] = osSemaphoreCreate(osSemaphore(BinarySem), 1);
+ 808              		.loc 1 82 3 is_stmt 1 discriminator 3 view .LVU198
+ 809 0066 0023     		movs	r3, #0
+ 810 0068 0193     		str	r3, [sp, #4]
+ 811 006a 0293     		str	r3, [sp, #8]
+  83:Src/Lib/thread_pool.c **** 	}
+ 812              		.loc 1 83 6 discriminator 3 view .LVU199
+  83:Src/Lib/thread_pool.c **** 	}
+ 813              		.loc 1 83 20 is_stmt 0 discriminator 3 view .LVU200
+ 814 006c 2468     		ldr	r4, [r4]
+  83:Src/Lib/thread_pool.c **** 	}
+ 815              		.loc 1 83 32 discriminator 3 view .LVU201
+ 816 006e 0121     		movs	r1, #1
+ 817 0070 01A8     		add	r0, sp, #4
+ 818 0072 FFF7FEFF 		bl	osSemaphoreCreate
+ 819              	.LVL69:
+  83:Src/Lib/thread_pool.c **** 	}
+ 820              		.loc 1 83 30 discriminator 3 view .LVU202
+ 821 0076 04EB8504 		add	r4, r4, r5, lsl #2
+ 822 007a 6060     		str	r0, [r4, #4]
+ 823              	.LBE18:
+  75:Src/Lib/thread_pool.c **** 	{
+ 824              		.loc 1 75 34 is_stmt 1 discriminator 3 view .LVU203
+  75:Src/Lib/thread_pool.c **** 	{
+ 825              		.loc 1 75 35 is_stmt 0 discriminator 3 view .LVU204
+ 826 007c 0135     		adds	r5, r5, #1
+ 827              	.LVL70:
+  75:Src/Lib/thread_pool.c **** 	{
+ 828              		.loc 1 75 35 discriminator 3 view .LVU205
+ 829 007e EDB2     		uxtb	r5, r5
+ 830              	.LVL71:
+ 831              	.L53:
+  75:Src/Lib/thread_pool.c **** 	{
+ 832              		.loc 1 75 13 is_stmt 1 discriminator 1 view .LVU206
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 26
+
+
+  75:Src/Lib/thread_pool.c **** 	{
+ 833              		.loc 1 75 2 is_stmt 0 discriminator 1 view .LVU207
+ 834 0080 022D     		cmp	r5, #2
+ 835 0082 DDD9     		bls	.L54
+  86:Src/Lib/thread_pool.c **** 
+ 836              		.loc 1 86 2 is_stmt 1 view .LVU208
+  86:Src/Lib/thread_pool.c **** 
+ 837              		.loc 1 86 20 is_stmt 0 view .LVU209
+ 838 0084 0022     		movs	r2, #0
+ 839 0086 1821     		movs	r1, #24
+ 840 0088 0320     		movs	r0, #3
+ 841 008a FFF7FEFF 		bl	xQueueGenericCreate
+ 842              	.LVL72:
+  86:Src/Lib/thread_pool.c **** 
+ 843              		.loc 1 86 18 view .LVU210
+ 844 008e 054B     		ldr	r3, .L57+16
+ 845 0090 1860     		str	r0, [r3]
+ 846 0092 BDE7     		b	.L49
+ 847              	.L58:
+ 848              		.align	2
+ 849              	.L57:
+ 850 0094 00000000 		.word	.LANCHOR0
+ 851 0098 00000000 		.word	log_level
+ 852 009c 00000000 		.word	.LC5
+ 853 00a0 00000000 		.word	.LANCHOR4
+ 854 00a4 00000000 		.word	.LANCHOR3
+ 855              		.cfi_endproc
+ 856              	.LFE8:
+ 858              		.section	.text.thread_pool_destroy,"ax",%progbits
+ 859              		.align	1
+ 860              		.global	thread_pool_destroy
+ 861              		.syntax unified
+ 862              		.thumb
+ 863              		.thumb_func
+ 865              	thread_pool_destroy:
+ 866              	.LFB10:
+ 123:Src/Lib/thread_pool.c **** 	if(gw_thread_pool->shutdown)
+ 867              		.loc 1 123 1 is_stmt 1 view -0
+ 868              		.cfi_startproc
+ 869              		@ args = 0, pretend = 0, frame = 0
+ 870              		@ frame_needed = 0, uses_anonymous_args = 0
+ 871 0000 10B5     		push	{r4, lr}
+ 872              	.LCFI14:
+ 873              		.cfi_def_cfa_offset 8
+ 874              		.cfi_offset 4, -8
+ 875              		.cfi_offset 14, -4
+ 124:Src/Lib/thread_pool.c **** 		return -1;
+ 876              		.loc 1 124 2 view .LVU212
+ 124:Src/Lib/thread_pool.c **** 		return -1;
+ 877              		.loc 1 124 19 is_stmt 0 view .LVU213
+ 878 0002 154B     		ldr	r3, .L67
+ 879 0004 1B68     		ldr	r3, [r3]
+ 880 0006 1C7D     		ldrb	r4, [r3, #20]	@ zero_extendqisi2
+ 124:Src/Lib/thread_pool.c **** 		return -1;
+ 881              		.loc 1 124 4 view .LVU214
+ 882 0008 14BB     		cbnz	r4, .L65
+ 126:Src/Lib/thread_pool.c **** 	//pthread_cond_broadcast(&(gw_thread_pool->queue_ready));
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 27
+
+
+ 883              		.loc 1 126 2 is_stmt 1 view .LVU215
+ 126:Src/Lib/thread_pool.c **** 	//pthread_cond_broadcast(&(gw_thread_pool->queue_ready));
+ 884              		.loc 1 126 27 is_stmt 0 view .LVU216
+ 885 000a 0122     		movs	r2, #1
+ 886 000c 1A75     		strb	r2, [r3, #20]
+ 129:Src/Lib/thread_pool.c **** 	for(i = 0; i < gw_thread_pool->max_thread_num; i++)
+ 887              		.loc 1 129 2 is_stmt 1 view .LVU217
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 888              		.loc 1 130 2 view .LVU218
+ 889              	.LVL73:
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 890              		.loc 1 130 2 is_stmt 0 view .LVU219
+ 891 000e 06E0     		b	.L61
+ 892              	.LVL74:
+ 893              	.L62:
+ 131:Src/Lib/thread_pool.c **** 
+ 894              		.loc 1 131 3 is_stmt 1 discriminator 3 view .LVU220
+ 895 0010 A21D     		adds	r2, r4, #6
+ 896 0012 53F82200 		ldr	r0, [r3, r2, lsl #2]
+ 897 0016 FFF7FEFF 		bl	vTaskDelete
+ 898              	.LVL75:
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 899              		.loc 1 130 49 discriminator 3 view .LVU221
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 900              		.loc 1 130 50 is_stmt 0 discriminator 3 view .LVU222
+ 901 001a 0134     		adds	r4, r4, #1
+ 902              	.LVL76:
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 903              		.loc 1 130 50 discriminator 3 view .LVU223
+ 904 001c E4B2     		uxtb	r4, r4
+ 905              	.LVL77:
+ 906              	.L61:
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 907              		.loc 1 130 13 is_stmt 1 discriminator 1 view .LVU224
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 908              		.loc 1 130 31 is_stmt 0 discriminator 1 view .LVU225
+ 909 001e 0E4B     		ldr	r3, .L67
+ 910 0020 1B68     		ldr	r3, [r3]
+ 911 0022 5A7D     		ldrb	r2, [r3, #21]	@ zero_extendqisi2
+ 130:Src/Lib/thread_pool.c **** 		vTaskDelete(gw_thread_pool->taskhandler[i]);
+ 912              		.loc 1 130 2 discriminator 1 view .LVU226
+ 913 0024 A242     		cmp	r2, r4
+ 914 0026 F3D8     		bhi	.L62
+ 915 0028 03E0     		b	.L63
+ 916              	.L64:
+ 917              	.LBB19:
+ 135:Src/Lib/thread_pool.c **** 		gw_thread_pool->queue_head = gw_thread_pool->queue_head->next;
+ 918              		.loc 1 135 3 is_stmt 1 view .LVU227
+ 919              	.LVL78:
+ 136:Src/Lib/thread_pool.c **** 		free(head);
+ 920              		.loc 1 136 3 view .LVU228
+ 136:Src/Lib/thread_pool.c **** 		free(head);
+ 921              		.loc 1 136 58 is_stmt 0 view .LVU229
+ 922 002a C268     		ldr	r2, [r0, #12]
+ 136:Src/Lib/thread_pool.c **** 		free(head);
+ 923              		.loc 1 136 30 view .LVU230
+ 924 002c 1A61     		str	r2, [r3, #16]
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 28
+
+
+ 137:Src/Lib/thread_pool.c **** 	}
+ 925              		.loc 1 137 3 is_stmt 1 view .LVU231
+ 926 002e FFF7FEFF 		bl	free
+ 927              	.LVL79:
+ 928              	.L63:
+ 137:Src/Lib/thread_pool.c **** 	}
+ 929              		.loc 1 137 3 is_stmt 0 view .LVU232
+ 930              	.LBE19:
+ 133:Src/Lib/thread_pool.c **** 	{
+ 931              		.loc 1 133 7 is_stmt 1 view .LVU233
+ 133:Src/Lib/thread_pool.c **** 	{
+ 932              		.loc 1 133 22 is_stmt 0 view .LVU234
+ 933 0032 094B     		ldr	r3, .L67
+ 934 0034 1B68     		ldr	r3, [r3]
+ 935 0036 1869     		ldr	r0, [r3, #16]
+ 133:Src/Lib/thread_pool.c **** 	{
+ 936              		.loc 1 133 7 view .LVU235
+ 937 0038 0028     		cmp	r0, #0
+ 938 003a F6D1     		bne	.L64
+ 140:Src/Lib/thread_pool.c **** 	//pthread_cond_destroy(&(gw_thread_pool->queue_ready));
+ 939              		.loc 1 140 2 is_stmt 1 view .LVU236
+ 940 003c 1868     		ldr	r0, [r3]
+ 941 003e FFF7FEFF 		bl	osMutexRelease
+ 942              	.LVL80:
+ 143:Src/Lib/thread_pool.c **** 
+ 943              		.loc 1 143 2 view .LVU237
+ 944 0042 054C     		ldr	r4, .L67
+ 945              	.LVL81:
+ 143:Src/Lib/thread_pool.c **** 
+ 946              		.loc 1 143 2 is_stmt 0 view .LVU238
+ 947 0044 2068     		ldr	r0, [r4]
+ 948 0046 FFF7FEFF 		bl	free
+ 949              	.LVL82:
+ 145:Src/Lib/thread_pool.c **** 	return 0;
+ 950              		.loc 1 145 2 is_stmt 1 view .LVU239
+ 145:Src/Lib/thread_pool.c **** 	return 0;
+ 951              		.loc 1 145 16 is_stmt 0 view .LVU240
+ 952 004a 0020     		movs	r0, #0
+ 953 004c 2060     		str	r0, [r4]
+ 146:Src/Lib/thread_pool.c **** }
+ 954              		.loc 1 146 2 is_stmt 1 view .LVU241
+ 955              	.L59:
+ 147:Src/Lib/thread_pool.c **** /*-获取任务句柄-*/
+ 956              		.loc 1 147 1 is_stmt 0 view .LVU242
+ 957 004e 10BD     		pop	{r4, pc}
+ 958              	.L65:
+ 125:Src/Lib/thread_pool.c **** 	gw_thread_pool->shutdown = 1;
+ 959              		.loc 1 125 10 view .LVU243
+ 960 0050 4FF0FF30 		mov	r0, #-1
+ 961 0054 FBE7     		b	.L59
+ 962              	.L68:
+ 963 0056 00BF     		.align	2
+ 964              	.L67:
+ 965 0058 00000000 		.word	.LANCHOR0
+ 966              		.cfi_endproc
+ 967              	.LFE10:
+ 969              		.section	.text.add_task_into_pool,"ax",%progbits
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 29
+
+
+ 970              		.align	1
+ 971              		.global	add_task_into_pool
+ 972              		.syntax unified
+ 973              		.thumb
+ 974              		.thumb_func
+ 976              	add_task_into_pool:
+ 977              	.LVL83:
+ 978              	.LFB15:
+ 249:Src/Lib/thread_pool.c **** 
+ 250:Src/Lib/thread_pool.c **** /** @brief add_task_into_pool
+ 251:Src/Lib/thread_pool.c ****   * @note  time_ms  延时执行 task_fun 函数
+ 252:Src/Lib/thread_pool.c ****   * @param
+ 253:Src/Lib/thread_pool.c ****   * @retval
+ 254:Src/Lib/thread_pool.c ****   */
+ 255:Src/Lib/thread_pool.c **** void add_task_into_pool(void* (*task_fun)(void* arg,uint32_t time_ms), void* arg,uint32_t time_ms)
+ 256:Src/Lib/thread_pool.c **** {
+ 979              		.loc 1 256 1 is_stmt 1 view -0
+ 980              		.cfi_startproc
+ 981              		@ args = 0, pretend = 0, frame = 0
+ 982              		@ frame_needed = 0, uses_anonymous_args = 0
+ 983              		.loc 1 256 1 is_stmt 0 view .LVU245
+ 984 0000 08B5     		push	{r3, lr}
+ 985              	.LCFI15:
+ 986              		.cfi_def_cfa_offset 8
+ 987              		.cfi_offset 3, -8
+ 988              		.cfi_offset 14, -4
+ 257:Src/Lib/thread_pool.c **** 	pool_add_task(task_fun,arg,time_ms);
+ 989              		.loc 1 257 2 is_stmt 1 view .LVU246
+ 990 0002 FFF7FEFF 		bl	pool_add_task
+ 991              	.LVL84:
+ 258:Src/Lib/thread_pool.c **** 	
+ 259:Src/Lib/thread_pool.c **** 	if(gw_thread_pool->cur_queue_size > THREAD_POOL_MAX)
+ 992              		.loc 1 259 2 view .LVU247
+ 993              		.loc 1 259 19 is_stmt 0 view .LVU248
+ 994 0006 064B     		ldr	r3, .L73
+ 995 0008 1B68     		ldr	r3, [r3]
+ 996 000a 9A7D     		ldrb	r2, [r3, #22]	@ zero_extendqisi2
+ 997              		.loc 1 259 4 view .LVU249
+ 998 000c 032A     		cmp	r2, #3
+ 999 000e 00D9     		bls	.L72
+ 1000              	.L69:
+ 260:Src/Lib/thread_pool.c **** 		return ;
+ 261:Src/Lib/thread_pool.c **** 	
+ 262:Src/Lib/thread_pool.c ****   	osSemaphoreRelease(gw_thread_pool->xSem[gw_thread_pool->cur_queue_size-1]);
+ 263:Src/Lib/thread_pool.c **** }
+ 1001              		.loc 1 263 1 view .LVU250
+ 1002 0010 08BD     		pop	{r3, pc}
+ 1003              	.L72:
+ 262:Src/Lib/thread_pool.c **** }
+ 1004              		.loc 1 262 4 is_stmt 1 view .LVU251
+ 262:Src/Lib/thread_pool.c **** }
+ 1005              		.loc 1 262 74 is_stmt 0 view .LVU252
+ 1006 0012 013A     		subs	r2, r2, #1
+ 262:Src/Lib/thread_pool.c **** }
+ 1007              		.loc 1 262 4 view .LVU253
+ 1008 0014 03EB8203 		add	r3, r3, r2, lsl #2
+ 1009 0018 5868     		ldr	r0, [r3, #4]
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 30
+
+
+ 1010 001a FFF7FEFF 		bl	osSemaphoreRelease
+ 1011              	.LVL85:
+ 1012 001e F7E7     		b	.L69
+ 1013              	.L74:
+ 1014              		.align	2
+ 1015              	.L73:
+ 1016 0020 00000000 		.word	.LANCHOR0
+ 1017              		.cfi_endproc
+ 1018              	.LFE15:
+ 1020              		.section	.text.add_TimerTask_into_pool,"ax",%progbits
+ 1021              		.align	1
+ 1022              		.global	add_TimerTask_into_pool
+ 1023              		.syntax unified
+ 1024              		.thumb
+ 1025              		.thumb_func
+ 1027              	add_TimerTask_into_pool:
+ 1028              	.LVL86:
+ 1029              	.LFB16:
+ 264:Src/Lib/thread_pool.c **** 
+ 265:Src/Lib/thread_pool.c **** /*ID 可以与IO口对应 ，实际为定时器的ID*/
+ 266:Src/Lib/thread_pool.c **** /* 0-15  bit io num    ID 累加？单次定时任务执行后系统自动释放资源？ 后续测
+ 267:Src/Lib/thread_pool.c ****  * 16-31 bit io state  
+ 268:Src/Lib/thread_pool.c ****  * 同一IO口延时指令避免重入
+ 269:Src/Lib/thread_pool.c ****  */
+ 270:Src/Lib/thread_pool.c **** void add_TimerTask_into_pool(uint32_t id,uint8_t *buf_temp,uint32_t time_ms)
+ 271:Src/Lib/thread_pool.c **** {
+ 1030              		.loc 1 271 1 is_stmt 1 view -0
+ 1031              		.cfi_startproc
+ 1032              		@ args = 0, pretend = 0, frame = 0
+ 1033              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1034              		.loc 1 271 1 is_stmt 0 view .LVU255
+ 1035 0000 70B5     		push	{r4, r5, r6, lr}
+ 1036              	.LCFI16:
+ 1037              		.cfi_def_cfa_offset 16
+ 1038              		.cfi_offset 4, -16
+ 1039              		.cfi_offset 5, -12
+ 1040              		.cfi_offset 6, -8
+ 1041              		.cfi_offset 14, -4
+ 272:Src/Lib/thread_pool.c **** 	memset(interval_msg_list[id].buf,0,sizeof(interval_msg_list[id].buf));
+ 1042              		.loc 1 272 2 is_stmt 1 view .LVU256
+ 1043              		.loc 1 272 30 is_stmt 0 view .LVU257
+ 1044 0002 00EB4004 		add	r4, r0, r0, lsl #1
+ 1045 0006 114B     		ldr	r3, .L77
+ 1046 0008 03EBC403 		add	r3, r3, r4, lsl #3
+ 1047 000c 03F1040C 		add	ip, r3, #4
+ 1048              		.loc 1 272 2 view .LVU258
+ 1049 0010 4FF0000E 		mov	lr, #0
+ 1050 0014 C3F804E0 		str	lr, [r3, #4]	@ unaligned
+ 1051 0018 C3F808E0 		str	lr, [r3, #8]	@ unaligned
+ 1052 001c C3F80CE0 		str	lr, [r3, #12]	@ unaligned
+ 1053 0020 C3F810E0 		str	lr, [r3, #16]	@ unaligned
+ 1054 0024 A3F814E0 		strh	lr, [r3, #20]	@ unaligned
+ 273:Src/Lib/thread_pool.c **** 	memcpy(interval_msg_list[id].buf,buf_temp,sizeof(interval_msg_list[id].buf));
+ 1055              		.loc 1 273 2 is_stmt 1 view .LVU259
+ 1056 0028 0E68     		ldr	r6, [r1]	@ unaligned
+ 1057 002a 4D68     		ldr	r5, [r1, #4]	@ unaligned
+ 1058 002c 8C68     		ldr	r4, [r1, #8]	@ unaligned
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 31
+
+
+ 1059 002e D1F80CE0 		ldr	lr, [r1, #12]	@ unaligned
+ 1060 0032 5E60     		str	r6, [r3, #4]	@ unaligned
+ 1061 0034 9D60     		str	r5, [r3, #8]	@ unaligned
+ 1062 0036 DC60     		str	r4, [r3, #12]	@ unaligned
+ 1063 0038 C3F810E0 		str	lr, [r3, #16]	@ unaligned
+ 1064 003c 0B8A     		ldrh	r3, [r1, #16]	@ unaligned
+ 1065 003e ACF81030 		strh	r3, [ip, #16]	@ unaligned
+ 274:Src/Lib/thread_pool.c **** 			
+ 275:Src/Lib/thread_pool.c **** 	add_task_into_pool(timer_create_task,(void *)id,time_ms);	
+ 1066              		.loc 1 275 2 view .LVU260
+ 1067 0042 0146     		mov	r1, r0
+ 1068              	.LVL87:
+ 1069              		.loc 1 275 2 is_stmt 0 view .LVU261
+ 1070 0044 0248     		ldr	r0, .L77+4
+ 1071              	.LVL88:
+ 1072              		.loc 1 275 2 view .LVU262
+ 1073 0046 FFF7FEFF 		bl	add_task_into_pool
+ 1074              	.LVL89:
+ 276:Src/Lib/thread_pool.c **** }
+ 1075              		.loc 1 276 1 view .LVU263
+ 1076 004a 70BD     		pop	{r4, r5, r6, pc}
+ 1077              	.L78:
+ 1078              		.align	2
+ 1079              	.L77:
+ 1080 004c 00000000 		.word	.LANCHOR1
+ 1081 0050 00000000 		.word	timer_create_task
+ 1082              		.cfi_endproc
+ 1083              	.LFE16:
+ 1085              		.global	interval_msg_list
+ 1086              		.global	Interval_xQueue
+ 1087              		.global	gw_thread_pool
+ 1088              		.section	.rodata
+ 1089              		.align	2
+ 1090              		.set	.LANCHOR4,. + 0
+ 1091              	.LC6:
+ 1092 0000 00000000 		.word	.LC0
+ 1093 0004 00000000 		.word	ThreadPool_Task
+ 1094 0008 0200     		.short	2
+ 1095 000a 0000     		.space	2
+ 1096 000c 00000000 		.word	0
+ 1097 0010 80000000 		.word	128
+ 1098 0014 00000000 		.word	0
+ 1099 0018 00000000 		.word	0
+ 1100              		.section	.bss.Interval_xQueue,"aw",%nobits
+ 1101              		.align	2
+ 1102              		.set	.LANCHOR3,. + 0
+ 1105              	Interval_xQueue:
+ 1106 0000 00000000 		.space	4
+ 1107              		.section	.bss.gw_thread_pool,"aw",%nobits
+ 1108              		.align	2
+ 1109              		.set	.LANCHOR0,. + 0
+ 1112              	gw_thread_pool:
+ 1113 0000 00000000 		.space	4
+ 1114              		.section	.bss.interval_msg_list,"aw",%nobits
+ 1115              		.align	2
+ 1116              		.set	.LANCHOR1,. + 0
+ 1119              	interval_msg_list:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 32
+
+
+ 1120 0000 00000000 		.space	816
+ 1120      00000000 
+ 1120      00000000 
+ 1120      00000000 
+ 1120      00000000 
+ 1121              		.section	.bss.pool_time_handle,"aw",%nobits
+ 1122              		.align	2
+ 1123              		.set	.LANCHOR2,. + 0
+ 1126              	pool_time_handle:
+ 1127 0000 00000000 		.space	136
+ 1127      00000000 
+ 1127      00000000 
+ 1127      00000000 
+ 1127      00000000 
+ 1128              		.text
+ 1129              	.Letext0:
+ 1130              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 1131              		.file 4 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 1132              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 1133              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/task.h"
+ 1134              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/include/timers.h"
+ 1135              		.file 8 "Middlewares/Third_Party/FreeRTOS/Source/include/queue.h"
+ 1136              		.file 9 "Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h"
+ 1137              		.file 10 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 1138              		.file 11 "Inc/Hal_inc/hal_log.h"
+ 1139              		.file 12 "Inc/Lib_inc/thread_pool.h"
+ 1140              		.file 13 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ 1141              		.file 14 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ 1142              		.file 15 "<built-in>"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 33
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 thread_pool.c
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:17     .rodata.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:24     .text.threadpool_get_task_index:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:29     .text.threadpool_get_task_index:00000000 threadpool_get_task_index
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:86     .text.threadpool_get_task_index:00000024 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:91     .text.pool_add_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:96     .text.pool_add_task:00000000 pool_add_task
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:232    .text.pool_add_task:00000064 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:237    .rodata.ThreadPool_Task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:244    .text.ThreadPool_Task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:250    .text.ThreadPool_Task:00000000 ThreadPool_Task
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:449    .text.ThreadPool_Task:000000c4 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:458    .rodata.timer_create_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:462    .text.timer_create_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:468    .text.timer_create_task:00000000 timer_create_task
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:609    .text.timer_create_task:000000a8 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:623    .text.pool_task_tim_callback:00000000 pool_task_tim_callback
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:618    .text.pool_task_tim_callback:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:686    .text.pool_task_tim_callback:0000003c $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:693    .rodata.thread_pool_init.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:697    .text.thread_pool_init:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:703    .text.thread_pool_init:00000000 thread_pool_init
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:850    .text.thread_pool_init:00000094 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:859    .text.thread_pool_destroy:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:865    .text.thread_pool_destroy:00000000 thread_pool_destroy
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:965    .text.thread_pool_destroy:00000058 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:970    .text.add_task_into_pool:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:976    .text.add_task_into_pool:00000000 add_task_into_pool
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1016   .text.add_task_into_pool:00000020 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1021   .text.add_TimerTask_into_pool:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1027   .text.add_TimerTask_into_pool:00000000 add_TimerTask_into_pool
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1080   .text.add_TimerTask_into_pool:0000004c $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1119   .bss.interval_msg_list:00000000 interval_msg_list
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1105   .bss.Interval_xQueue:00000000 Interval_xQueue
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1112   .bss.gw_thread_pool:00000000 gw_thread_pool
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1089   .rodata:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1101   .bss.Interval_xQueue:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1108   .bss.gw_thread_pool:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1115   .bss.interval_msg_list:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1122   .bss.pool_time_handle:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccqYmY7C.s:1126   .bss.pool_time_handle:00000000 pool_time_handle
+
+UNDEFINED SYMBOLS
+malloc
+osMutexWait
+osMutexRelease
+xTaskGetCurrentTaskHandle
+printf
+free
+osSemaphoreWait
+log_level
+xTimerCreate
+xTaskGetTickCount
+xTimerGenericCommand
+pvTimerGetTimerID
+xQueueGenericSend
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccqYmY7C.s 			page 34
+
+
+puts
+xQueueCreateMutex
+osThreadCreate
+osSemaphoreCreate
+xQueueGenericCreate
+vTaskDelete
+osSemaphoreRelease

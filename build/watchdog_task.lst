@@ -1,0 +1,117 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccANpX6c.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"watchdog_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.watchdog_task,"ax",%progbits
+  20              		.align	1
+  21              		.global	watchdog_task
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	watchdog_task:
+  27              	.LFB138:
+  28              		.file 1 "Src/Task/watchdog_task.c"
+   1:Src/Task/watchdog_task.c **** #include "FreeRTOS.h"
+   2:Src/Task/watchdog_task.c **** #include "task.h"
+   3:Src/Task/watchdog_task.c **** #include "cmsis_os.h"
+   4:Src/Task/watchdog_task.c **** #include "hal_log.h"
+   5:Src/Task/watchdog_task.c **** #include "iwdg.h"
+   6:Src/Task/watchdog_task.c **** #include "watchdog_task.h"
+   7:Src/Task/watchdog_task.c **** #include "ddi_led.h"
+   8:Src/Task/watchdog_task.c **** 
+   9:Src/Task/watchdog_task.c **** extern void soft_wdg_feed_dog(void);
+  10:Src/Task/watchdog_task.c **** 
+  11:Src/Task/watchdog_task.c **** volatile static bool feed_dog = true;
+  12:Src/Task/watchdog_task.c **** 
+  13:Src/Task/watchdog_task.c **** /** @brief LED任务
+  14:Src/Task/watchdog_task.c ****   * @param 
+  15:Src/Task/watchdog_task.c ****   * @retval
+  16:Src/Task/watchdog_task.c ****   */
+  17:Src/Task/watchdog_task.c **** void watchdog_task(void const * argument)
+  18:Src/Task/watchdog_task.c **** {
+  29              		.loc 1 18 1 view -0
+  30              		.cfi_startproc
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              	.LVL0:
+  35              		.loc 1 18 1 is_stmt 0 view .LVU1
+  36 0000 08B5     		push	{r3, lr}
+  37              	.LCFI0:
+  38              		.cfi_def_cfa_offset 8
+  39              		.cfi_offset 3, -8
+  40              		.cfi_offset 14, -4
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccANpX6c.s 			page 2
+
+
+  41              	.LVL1:
+  42              	.L2:
+  19:Src/Task/watchdog_task.c **** 	while(1)
+  43              		.loc 1 19 2 is_stmt 1 discriminator 1 view .LVU2
+  20:Src/Task/watchdog_task.c **** 	{
+  21:Src/Task/watchdog_task.c **** 		soft_wdg_feed_dog();
+  44              		.loc 1 21 3 discriminator 1 view .LVU3
+  45 0002 FFF7FEFF 		bl	soft_wdg_feed_dog
+  46              	.LVL2:
+  22:Src/Task/watchdog_task.c **** 		LED_RED_TOGGLE();
+  47              		.loc 1 22 3 discriminator 1 view .LVU4
+  48 0006 0821     		movs	r1, #8
+  49 0008 0348     		ldr	r0, .L4
+  50 000a FFF7FEFF 		bl	HAL_GPIO_TogglePin
+  51              	.LVL3:
+  23:Src/Task/watchdog_task.c **** 
+  24:Src/Task/watchdog_task.c **** 		osDelay(1000);
+  52              		.loc 1 24 3 discriminator 1 view .LVU5
+  53 000e 4FF47A70 		mov	r0, #1000
+  54 0012 FFF7FEFF 		bl	osDelay
+  55              	.LVL4:
+  19:Src/Task/watchdog_task.c **** 	{
+  56              		.loc 1 19 7 discriminator 1 view .LVU6
+  57 0016 F4E7     		b	.L2
+  58              	.L5:
+  59              		.align	2
+  60              	.L4:
+  61 0018 00100240 		.word	1073876992
+  62              		.cfi_endproc
+  63              	.LFE138:
+  65              		.section	.data.feed_dog,"aw"
+  68              	feed_dog:
+  69 0000 01       		.byte	1
+  70              		.text
+  71              	.Letext0:
+  72              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+  73              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+  74              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+  75              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+  76              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccANpX6c.s 			page 3
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 watchdog_task.c
+C:\Users\User\AppData\Local\Temp\ccANpX6c.s:20     .text.watchdog_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccANpX6c.s:26     .text.watchdog_task:00000000 watchdog_task
+C:\Users\User\AppData\Local\Temp\ccANpX6c.s:61     .text.watchdog_task:00000018 $d
+C:\Users\User\AppData\Local\Temp\ccANpX6c.s:68     .data.feed_dog:00000000 feed_dog
+
+UNDEFINED SYMBOLS
+soft_wdg_feed_dog
+HAL_GPIO_TogglePin
+osDelay

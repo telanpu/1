@@ -1,0 +1,254 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccX5eBix.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"rf_recv_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.rodata.rf_recv_task.str1.4,"aMS",%progbits,1
+  20              		.align	2
+  21              	.LC0:
+  22 0000 25733A20 		.ascii	"%s: RF RECV %d date:%s\015\012\000"
+  22      52462052 
+  22      45435620 
+  22      25642064 
+  22      6174653A 
+  23              		.section	.text.rf_recv_task,"ax",%progbits
+  24              		.align	1
+  25              		.global	rf_recv_task
+  26              		.syntax unified
+  27              		.thumb
+  28              		.thumb_func
+  30              	rf_recv_task:
+  31              	.LVL0:
+  32              	.LFB138:
+  33              		.file 1 "Src/Task/rf_recv_task.c"
+   1:Src/Task/rf_recv_task.c **** #include "FreeRTOS.h"
+   2:Src/Task/rf_recv_task.c **** #include "task.h"
+   3:Src/Task/rf_recv_task.c **** #include "cmsis_os.h"
+   4:Src/Task/rf_recv_task.c **** #include "rf_recv_task.h"
+   5:Src/Task/rf_recv_task.c **** #include "ddi_uart.h"
+   6:Src/Task/rf_recv_task.c **** #include "hal_log.h"
+   7:Src/Task/rf_recv_task.c **** #include <stdio.h>
+   8:Src/Task/rf_recv_task.c **** #include <string.h>
+   9:Src/Task/rf_recv_task.c **** #include <stdlib.h>
+  10:Src/Task/rf_recv_task.c **** #include "ringbuf.h"
+  11:Src/Task/rf_recv_task.c **** #include "project_conf.h"
+  12:Src/Task/rf_recv_task.c **** 
+  13:Src/Task/rf_recv_task.c **** #define MAX_RF_BUF		128
+  14:Src/Task/rf_recv_task.c **** 
+  15:Src/Task/rf_recv_task.c **** extern ringbuf_t* P_rf_buf;
+  16:Src/Task/rf_recv_task.c **** 
+  17:Src/Task/rf_recv_task.c **** extern SemaphoreHandle_t Rf_CountSem_Handle;
+  18:Src/Task/rf_recv_task.c **** 
+  19:Src/Task/rf_recv_task.c **** void rf_recv_task(void const * argument)
+  20:Src/Task/rf_recv_task.c **** {
+  34              		.loc 1 20 1 view -0
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccX5eBix.s 			page 2
+
+
+  35              		.cfi_startproc
+  36              		@ args = 0, pretend = 0, frame = 136
+  37              		@ frame_needed = 0, uses_anonymous_args = 0
+  38              		.loc 1 20 1 is_stmt 0 view .LVU1
+  39 0000 10B5     		push	{r4, lr}
+  40              	.LCFI0:
+  41              		.cfi_def_cfa_offset 8
+  42              		.cfi_offset 4, -8
+  43              		.cfi_offset 14, -4
+  44 0002 A2B0     		sub	sp, sp, #136
+  45              	.LCFI1:
+  46              		.cfi_def_cfa_offset 144
+  21:Src/Task/rf_recv_task.c **** 	uint8_t rx_date_buf[MAX_RF_BUF] = {0};
+  47              		.loc 1 21 2 is_stmt 1 view .LVU2
+  48              		.loc 1 21 10 is_stmt 0 view .LVU3
+  49 0004 0024     		movs	r4, #0
+  50 0006 0294     		str	r4, [sp, #8]
+  51 0008 7C22     		movs	r2, #124
+  52 000a 2146     		mov	r1, r4
+  53 000c 03A8     		add	r0, sp, #12
+  54              	.LVL1:
+  55              		.loc 1 21 10 view .LVU4
+  56 000e FFF7FEFF 		bl	memset
+  57              	.LVL2:
+  22:Src/Task/rf_recv_task.c **** 	rf_uart_init();
+  58              		.loc 1 22 2 is_stmt 1 view .LVU5
+  59 0012 FFF7FEFF 		bl	rf_uart_init
+  60              	.LVL3:
+  23:Src/Task/rf_recv_task.c **** 	
+  24:Src/Task/rf_recv_task.c **** 	osSemaphoreDef(myBinarySemRF);
+  61              		.loc 1 24 2 view .LVU6
+  62 0016 0094     		str	r4, [sp]
+  63 0018 0194     		str	r4, [sp, #4]
+  25:Src/Task/rf_recv_task.c ****     Rf_CountSem_Handle = osSemaphoreCreate(osSemaphore(myBinarySemRF),SEM_COUNT_RF);
+  64              		.loc 1 25 5 view .LVU7
+  65              		.loc 1 25 26 is_stmt 0 view .LVU8
+  66 001a 0121     		movs	r1, #1
+  67 001c 6846     		mov	r0, sp
+  68 001e FFF7FEFF 		bl	osSemaphoreCreate
+  69              	.LVL4:
+  70              		.loc 1 25 24 view .LVU9
+  71 0022 124B     		ldr	r3, .L5
+  72 0024 1860     		str	r0, [r3]
+  73 0026 04E0     		b	.L3
+  74              	.L2:
+  75              	.LBB2:
+  26:Src/Task/rf_recv_task.c **** 
+  27:Src/Task/rf_recv_task.c **** 	while(1)
+  28:Src/Task/rf_recv_task.c **** 	{
+  29:Src/Task/rf_recv_task.c **** 		osSemaphoreWait(Rf_CountSem_Handle,osWaitForever);
+  30:Src/Task/rf_recv_task.c **** 		
+  31:Src/Task/rf_recv_task.c **** 		if (ringbuf_elements(P_rf_buf) > 0)
+  32:Src/Task/rf_recv_task.c **** 		{
+  33:Src/Task/rf_recv_task.c **** 			uint16_t len = ringbuf_read(P_rf_buf, rx_date_buf);
+  34:Src/Task/rf_recv_task.c **** 			LOG(INFO,"%s: RF RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+  76              		.loc 1 34 4 is_stmt 1 discriminator 3 view .LVU10
+  77              	.LBE2:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccX5eBix.s 			page 3
+
+
+  35:Src/Task/rf_recv_task.c **** 			#if 0
+  36:Src/Task/rf_recv_task.c **** 			osDelay(500);
+  37:Src/Task/rf_recv_task.c **** 			for(int i=0;i<len;i++)
+  38:Src/Task/rf_recv_task.c **** 			{
+  39:Src/Task/rf_recv_task.c **** 				PRINT_DEBUG("%02x ",rx_date_buf[i]);
+  40:Src/Task/rf_recv_task.c **** 			}
+  41:Src/Task/rf_recv_task.c **** 			PRINT_DEBUG("\r\n");
+  42:Src/Task/rf_recv_task.c **** 			#endif
+  43:Src/Task/rf_recv_task.c **** 		}
+  44:Src/Task/rf_recv_task.c **** 		memset(rx_date_buf, 0, sizeof(rx_date_buf));
+  78              		.loc 1 44 3 discriminator 3 view .LVU11
+  79 0028 8022     		movs	r2, #128
+  80 002a 0021     		movs	r1, #0
+  81 002c 02A8     		add	r0, sp, #8
+  82 002e FFF7FEFF 		bl	memset
+  83              	.LVL5:
+  27:Src/Task/rf_recv_task.c **** 	{
+  84              		.loc 1 27 7 discriminator 3 view .LVU12
+  85              	.L3:
+  27:Src/Task/rf_recv_task.c **** 	{
+  86              		.loc 1 27 2 view .LVU13
+  29:Src/Task/rf_recv_task.c **** 		
+  87              		.loc 1 29 3 view .LVU14
+  88 0032 4FF0FF31 		mov	r1, #-1
+  89 0036 0D4B     		ldr	r3, .L5
+  90 0038 1868     		ldr	r0, [r3]
+  91 003a FFF7FEFF 		bl	osSemaphoreWait
+  92              	.LVL6:
+  31:Src/Task/rf_recv_task.c **** 		{
+  93              		.loc 1 31 3 view .LVU15
+  31:Src/Task/rf_recv_task.c **** 		{
+  94              		.loc 1 31 7 is_stmt 0 view .LVU16
+  95 003e 0C4B     		ldr	r3, .L5+4
+  96 0040 1868     		ldr	r0, [r3]
+  97 0042 FFF7FEFF 		bl	ringbuf_elements
+  98              	.LVL7:
+  31:Src/Task/rf_recv_task.c **** 		{
+  99              		.loc 1 31 6 view .LVU17
+ 100 0046 0028     		cmp	r0, #0
+ 101 0048 EED0     		beq	.L2
+ 102              	.LBB3:
+  33:Src/Task/rf_recv_task.c **** 			LOG(INFO,"%s: RF RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 103              		.loc 1 33 4 is_stmt 1 view .LVU18
+  33:Src/Task/rf_recv_task.c **** 			LOG(INFO,"%s: RF RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 104              		.loc 1 33 19 is_stmt 0 view .LVU19
+ 105 004a 02A9     		add	r1, sp, #8
+ 106 004c 084B     		ldr	r3, .L5+4
+ 107 004e 1868     		ldr	r0, [r3]
+ 108 0050 FFF7FEFF 		bl	ringbuf_read
+ 109              	.LVL8:
+  34:Src/Task/rf_recv_task.c **** 			#if 0
+ 110              		.loc 1 34 4 is_stmt 1 view .LVU20
+  34:Src/Task/rf_recv_task.c **** 			#if 0
+ 111              		.loc 1 34 4 view .LVU21
+ 112 0054 074B     		ldr	r3, .L5+8
+ 113 0056 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 114 0058 022B     		cmp	r3, #2
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccX5eBix.s 			page 4
+
+
+ 115 005a E5D9     		bls	.L2
+  34:Src/Task/rf_recv_task.c **** 			#if 0
+ 116              		.loc 1 34 4 discriminator 1 view .LVU22
+ 117 005c 02AB     		add	r3, sp, #8
+ 118 005e 82B2     		uxth	r2, r0
+ 119 0060 0549     		ldr	r1, .L5+12
+ 120 0062 0648     		ldr	r0, .L5+16
+ 121              	.LVL9:
+  34:Src/Task/rf_recv_task.c **** 			#if 0
+ 122              		.loc 1 34 4 is_stmt 0 discriminator 1 view .LVU23
+ 123 0064 FFF7FEFF 		bl	printf
+ 124              	.LVL10:
+  34:Src/Task/rf_recv_task.c **** 			#if 0
+ 125              		.loc 1 34 4 discriminator 1 view .LVU24
+ 126 0068 DEE7     		b	.L2
+ 127              	.L6:
+ 128 006a 00BF     		.align	2
+ 129              	.L5:
+ 130 006c 00000000 		.word	Rf_CountSem_Handle
+ 131 0070 00000000 		.word	P_rf_buf
+ 132 0074 00000000 		.word	log_level
+ 133 0078 00000000 		.word	.LANCHOR0
+ 134 007c 00000000 		.word	.LC0
+ 135              	.LBE3:
+ 136              		.cfi_endproc
+ 137              	.LFE138:
+ 139              		.section	.rodata.__func__.0,"a"
+ 140              		.align	2
+ 141              		.set	.LANCHOR0,. + 0
+ 144              	__func__.0:
+ 145 0000 72665F72 		.ascii	"rf_recv_task\000"
+ 145      6563765F 
+ 145      7461736B 
+ 145      00
+ 146              		.text
+ 147              	.Letext0:
+ 148              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 149              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 150              		.file 4 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+ 151              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 152              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/queue.h"
+ 153              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h"
+ 154              		.file 8 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 155              		.file 9 "Inc/Lib_inc/ringbuf.h"
+ 156              		.file 10 "Inc/Hal_inc/hal_log.h"
+ 157              		.file 11 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ 158              		.file 12 "Inc/Ddi_inc/ddi_uart.h"
+ 159              		.file 13 "<built-in>"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccX5eBix.s 			page 5
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 rf_recv_task.c
+C:\Users\User\AppData\Local\Temp\ccX5eBix.s:20     .rodata.rf_recv_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccX5eBix.s:24     .text.rf_recv_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccX5eBix.s:30     .text.rf_recv_task:00000000 rf_recv_task
+C:\Users\User\AppData\Local\Temp\ccX5eBix.s:130    .text.rf_recv_task:0000006c $d
+C:\Users\User\AppData\Local\Temp\ccX5eBix.s:140    .rodata.__func__.0:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccX5eBix.s:144    .rodata.__func__.0:00000000 __func__.0
+
+UNDEFINED SYMBOLS
+memset
+rf_uart_init
+osSemaphoreCreate
+osSemaphoreWait
+ringbuf_elements
+ringbuf_read
+printf
+Rf_CountSem_Handle
+P_rf_buf
+log_level

@@ -1,0 +1,269 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccdkoaCe.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"uartdebug_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.rodata.uart_debug_task.str1.4,"aMS",%progbits,1
+  20              		.align	2
+  21              	.LC0:
+  22 0000 25733A20 		.ascii	"%s: USART1 RECV %d date:%s\015\012\000"
+  22      55534152 
+  22      54312052 
+  22      45435620 
+  22      25642064 
+  23              		.section	.text.uart_debug_task,"ax",%progbits
+  24              		.align	1
+  25              		.global	uart_debug_task
+  26              		.syntax unified
+  27              		.thumb
+  28              		.thumb_func
+  30              	uart_debug_task:
+  31              	.LVL0:
+  32              	.LFB138:
+  33              		.file 1 "Src/Task/uartdebug_task.c"
+   1:Src/Task/uartdebug_task.c **** #include "FreeRTOS.h"
+   2:Src/Task/uartdebug_task.c **** #include "task.h"
+   3:Src/Task/uartdebug_task.c **** #include "cmsis_os.h"
+   4:Src/Task/uartdebug_task.c **** #include "uartdebug_task.h"
+   5:Src/Task/uartdebug_task.c **** #include "ddi_uart.h"
+   6:Src/Task/uartdebug_task.c **** #include "hal_log.h"
+   7:Src/Task/uartdebug_task.c **** #include <stdio.h>
+   8:Src/Task/uartdebug_task.c **** #include <string.h>
+   9:Src/Task/uartdebug_task.c **** #include <stdlib.h>
+  10:Src/Task/uartdebug_task.c **** #include "ringbuf.h"
+  11:Src/Task/uartdebug_task.c **** #include "project_conf.h"
+  12:Src/Task/uartdebug_task.c **** 
+  13:Src/Task/uartdebug_task.c **** extern ringbuf_t* p_debug_buf;
+  14:Src/Task/uartdebug_task.c **** extern SemaphoreHandle_t Debug_CountSem_Handle;
+  15:Src/Task/uartdebug_task.c **** 
+  16:Src/Task/uartdebug_task.c **** void uart_debug_task(void const * argument)
+  17:Src/Task/uartdebug_task.c **** {
+  34              		.loc 1 17 1 view -0
+  35              		.cfi_startproc
+  36              		@ args = 0, pretend = 0, frame = 136
+  37              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccdkoaCe.s 			page 2
+
+
+  38              		.loc 1 17 1 is_stmt 0 view .LVU1
+  39 0000 10B5     		push	{r4, lr}
+  40              	.LCFI0:
+  41              		.cfi_def_cfa_offset 8
+  42              		.cfi_offset 4, -8
+  43              		.cfi_offset 14, -4
+  44 0002 A2B0     		sub	sp, sp, #136
+  45              	.LCFI1:
+  46              		.cfi_def_cfa_offset 144
+  18:Src/Task/uartdebug_task.c **** 	#define AT_CMD_RECEIVE_BUF		128
+  19:Src/Task/uartdebug_task.c **** 	uint8_t rx_date_buf[AT_CMD_RECEIVE_BUF] = {0};
+  47              		.loc 1 19 2 is_stmt 1 view .LVU2
+  48              		.loc 1 19 10 is_stmt 0 view .LVU3
+  49 0004 0024     		movs	r4, #0
+  50 0006 0294     		str	r4, [sp, #8]
+  51 0008 7C22     		movs	r2, #124
+  52 000a 2146     		mov	r1, r4
+  53 000c 03A8     		add	r0, sp, #12
+  54              	.LVL1:
+  55              		.loc 1 19 10 view .LVU4
+  56 000e FFF7FEFF 		bl	memset
+  57              	.LVL2:
+  20:Src/Task/uartdebug_task.c **** 	debug_uart_init();
+  58              		.loc 1 20 2 is_stmt 1 view .LVU5
+  59 0012 FFF7FEFF 		bl	debug_uart_init
+  60              	.LVL3:
+  21:Src/Task/uartdebug_task.c **** 	
+  22:Src/Task/uartdebug_task.c **** 	osSemaphoreDef(myBinarySemDebugUart);
+  61              		.loc 1 22 2 view .LVU6
+  62 0016 0094     		str	r4, [sp]
+  63 0018 0194     		str	r4, [sp, #4]
+  23:Src/Task/uartdebug_task.c ****     Debug_CountSem_Handle = osSemaphoreCreate(osSemaphore(myBinarySemDebugUart),SEM_COUNT_DEBUG);
+  64              		.loc 1 23 5 view .LVU7
+  65              		.loc 1 23 29 is_stmt 0 view .LVU8
+  66 001a 0121     		movs	r1, #1
+  67 001c 6846     		mov	r0, sp
+  68 001e FFF7FEFF 		bl	osSemaphoreCreate
+  69              	.LVL4:
+  70              		.loc 1 23 27 view .LVU9
+  71 0022 144B     		ldr	r3, .L6
+  72 0024 1860     		str	r0, [r3]
+  73 0026 08E0     		b	.L4
+  74              	.LVL5:
+  75              	.L3:
+  76              	.LBB2:
+  24:Src/Task/uartdebug_task.c **** 
+  25:Src/Task/uartdebug_task.c **** 	while(1)
+  26:Src/Task/uartdebug_task.c **** 	{
+  27:Src/Task/uartdebug_task.c **** 		osSemaphoreWait(Debug_CountSem_Handle,osWaitForever);
+  28:Src/Task/uartdebug_task.c **** 		if (ringbuf_elements(p_debug_buf) > 0)
+  29:Src/Task/uartdebug_task.c **** 		{
+  30:Src/Task/uartdebug_task.c **** 			uint16_t len = ringbuf_read(p_debug_buf, rx_date_buf);
+  31:Src/Task/uartdebug_task.c **** 			LOG(INFO,"%s: USART1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+  77              		.loc 1 31 4 is_stmt 1 discriminator 3 view .LVU10
+  32:Src/Task/uartdebug_task.c **** 			#if 0
+  33:Src/Task/uartdebug_task.c **** 			osDelay(500);
+  34:Src/Task/uartdebug_task.c **** 			for(int i=0;i<len;i++)
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccdkoaCe.s 			page 3
+
+
+  35:Src/Task/uartdebug_task.c **** 			{
+  36:Src/Task/uartdebug_task.c **** 				PRINT_DEBUG("%02x ",rx_date_buf[i]);
+  37:Src/Task/uartdebug_task.c **** 			}
+  38:Src/Task/uartdebug_task.c **** 			PRINT_DEBUG("\r\n");
+  39:Src/Task/uartdebug_task.c **** 			#endif
+  40:Src/Task/uartdebug_task.c **** 			if(strncmp((char *)rx_date_buf, "AT", strlen("AT")) == 0)//AT指令
+  78              		.loc 1 40 4 discriminator 3 view .LVU11
+  41:Src/Task/uartdebug_task.c **** 			{
+  42:Src/Task/uartdebug_task.c **** 				//handle_at_command(rx_date_buf, len);
+  43:Src/Task/uartdebug_task.c **** 			}	
+  79              		.loc 1 43 4 discriminator 3 view .LVU12
+  44:Src/Task/uartdebug_task.c **** 			debug_uart_send(rx_date_buf, len);
+  80              		.loc 1 44 4 discriminator 3 view .LVU13
+  81 0028 2146     		mov	r1, r4
+  82 002a 02A8     		add	r0, sp, #8
+  83 002c FFF7FEFF 		bl	debug_uart_send
+  84              	.LVL6:
+  85              	.L2:
+  86              		.loc 1 44 4 is_stmt 0 discriminator 3 view .LVU14
+  87              	.LBE2:
+  45:Src/Task/uartdebug_task.c **** 		}
+  46:Src/Task/uartdebug_task.c **** 		memset(rx_date_buf, 0, sizeof(rx_date_buf));
+  88              		.loc 1 46 3 is_stmt 1 view .LVU15
+  89 0030 8022     		movs	r2, #128
+  90 0032 0021     		movs	r1, #0
+  91 0034 02A8     		add	r0, sp, #8
+  92 0036 FFF7FEFF 		bl	memset
+  93              	.LVL7:
+  25:Src/Task/uartdebug_task.c **** 	{
+  94              		.loc 1 25 7 view .LVU16
+  95              	.L4:
+  25:Src/Task/uartdebug_task.c **** 	{
+  96              		.loc 1 25 2 view .LVU17
+  27:Src/Task/uartdebug_task.c **** 		if (ringbuf_elements(p_debug_buf) > 0)
+  97              		.loc 1 27 3 view .LVU18
+  98 003a 4FF0FF31 		mov	r1, #-1
+  99 003e 0D4B     		ldr	r3, .L6
+ 100 0040 1868     		ldr	r0, [r3]
+ 101 0042 FFF7FEFF 		bl	osSemaphoreWait
+ 102              	.LVL8:
+  28:Src/Task/uartdebug_task.c **** 		{
+ 103              		.loc 1 28 3 view .LVU19
+  28:Src/Task/uartdebug_task.c **** 		{
+ 104              		.loc 1 28 7 is_stmt 0 view .LVU20
+ 105 0046 0C4B     		ldr	r3, .L6+4
+ 106 0048 1868     		ldr	r0, [r3]
+ 107 004a FFF7FEFF 		bl	ringbuf_elements
+ 108              	.LVL9:
+  28:Src/Task/uartdebug_task.c **** 		{
+ 109              		.loc 1 28 6 view .LVU21
+ 110 004e 0028     		cmp	r0, #0
+ 111 0050 EED0     		beq	.L2
+ 112              	.LBB3:
+  30:Src/Task/uartdebug_task.c **** 			LOG(INFO,"%s: USART1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 113              		.loc 1 30 4 is_stmt 1 view .LVU22
+  30:Src/Task/uartdebug_task.c **** 			LOG(INFO,"%s: USART1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 114              		.loc 1 30 19 is_stmt 0 view .LVU23
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccdkoaCe.s 			page 4
+
+
+ 115 0052 02A9     		add	r1, sp, #8
+ 116 0054 084B     		ldr	r3, .L6+4
+ 117 0056 1868     		ldr	r0, [r3]
+ 118 0058 FFF7FEFF 		bl	ringbuf_read
+ 119              	.LVL10:
+  30:Src/Task/uartdebug_task.c **** 			LOG(INFO,"%s: USART1 RECV %d date:%s\r\n", __func__, len, rx_date_buf);
+ 120              		.loc 1 30 13 view .LVU24
+ 121 005c 84B2     		uxth	r4, r0
+ 122              	.LVL11:
+  31:Src/Task/uartdebug_task.c **** 			#if 0
+ 123              		.loc 1 31 4 is_stmt 1 view .LVU25
+  31:Src/Task/uartdebug_task.c **** 			#if 0
+ 124              		.loc 1 31 4 view .LVU26
+ 125 005e 074B     		ldr	r3, .L6+8
+ 126 0060 1B78     		ldrb	r3, [r3]	@ zero_extendqisi2
+ 127 0062 022B     		cmp	r3, #2
+ 128 0064 E0D9     		bls	.L3
+  31:Src/Task/uartdebug_task.c **** 			#if 0
+ 129              		.loc 1 31 4 discriminator 1 view .LVU27
+ 130 0066 02AB     		add	r3, sp, #8
+ 131 0068 2246     		mov	r2, r4
+ 132 006a 0549     		ldr	r1, .L6+12
+ 133 006c 0548     		ldr	r0, .L6+16
+ 134 006e FFF7FEFF 		bl	printf
+ 135              	.LVL12:
+ 136 0072 D9E7     		b	.L3
+ 137              	.L7:
+ 138              		.align	2
+ 139              	.L6:
+ 140 0074 00000000 		.word	Debug_CountSem_Handle
+ 141 0078 00000000 		.word	p_debug_buf
+ 142 007c 00000000 		.word	log_level
+ 143 0080 00000000 		.word	.LANCHOR0
+ 144 0084 00000000 		.word	.LC0
+ 145              	.LBE3:
+ 146              		.cfi_endproc
+ 147              	.LFE138:
+ 149              		.section	.rodata.__func__.0,"a"
+ 150              		.align	2
+ 151              		.set	.LANCHOR0,. + 0
+ 154              	__func__.0:
+ 155 0000 75617274 		.ascii	"uart_debug_task\000"
+ 155      5F646562 
+ 155      75675F74 
+ 155      61736B00 
+ 156              		.text
+ 157              	.Letext0:
+ 158              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 159              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 160              		.file 4 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+ 161              		.file 5 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 162              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/queue.h"
+ 163              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h"
+ 164              		.file 8 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 165              		.file 9 "Inc/Lib_inc/ringbuf.h"
+ 166              		.file 10 "Inc/Hal_inc/hal_log.h"
+ 167              		.file 11 "Inc/Ddi_inc/ddi_uart.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccdkoaCe.s 			page 5
+
+
+ 168              		.file 12 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ 169              		.file 13 "<built-in>"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccdkoaCe.s 			page 6
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 uartdebug_task.c
+C:\Users\User\AppData\Local\Temp\ccdkoaCe.s:20     .rodata.uart_debug_task.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccdkoaCe.s:24     .text.uart_debug_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccdkoaCe.s:30     .text.uart_debug_task:00000000 uart_debug_task
+C:\Users\User\AppData\Local\Temp\ccdkoaCe.s:140    .text.uart_debug_task:00000074 $d
+C:\Users\User\AppData\Local\Temp\ccdkoaCe.s:150    .rodata.__func__.0:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccdkoaCe.s:154    .rodata.__func__.0:00000000 __func__.0
+
+UNDEFINED SYMBOLS
+memset
+debug_uart_init
+osSemaphoreCreate
+debug_uart_send
+osSemaphoreWait
+ringbuf_elements
+ringbuf_read
+printf
+Debug_CountSem_Handle
+p_debug_buf
+log_level

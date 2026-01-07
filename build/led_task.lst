@@ -1,0 +1,176 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccrJ1yyW.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"led_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.led_task,"ax",%progbits
+  20              		.align	1
+  21              		.global	led_task
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	led_task:
+  27              	.LFB138:
+  28              		.file 1 "Src/Task/led_task.c"
+   1:Src/Task/led_task.c **** #include "stm32f4xx_hal.h"
+   2:Src/Task/led_task.c **** #include "FreeRTOS.h"
+   3:Src/Task/led_task.c **** #include "task.h"
+   4:Src/Task/led_task.c **** #include "cmsis_os.h"
+   5:Src/Task/led_task.c **** #include "led_task.h"
+   6:Src/Task/led_task.c **** #include "hal_log.h"
+   7:Src/Task/led_task.c **** #include "ddi_led.h"
+   8:Src/Task/led_task.c **** 
+   9:Src/Task/led_task.c **** void led_task(void const * argument)
+  10:Src/Task/led_task.c **** {
+  29              		.loc 1 10 1 view -0
+  30              		.cfi_startproc
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              	.LVL0:
+  35              		.loc 1 10 1 is_stmt 0 view .LVU1
+  36 0000 08B5     		push	{r3, lr}
+  37              	.LCFI0:
+  38              		.cfi_def_cfa_offset 8
+  39              		.cfi_offset 3, -8
+  40              		.cfi_offset 14, -4
+  41              	.LVL1:
+  42              	.L2:
+  11:Src/Task/led_task.c **** 	while (1)
+  43              		.loc 1 11 2 is_stmt 1 discriminator 1 view .LVU2
+  12:Src/Task/led_task.c **** 	{
+  13:Src/Task/led_task.c **** 		LED_GREEN_ON();
+  44              		.loc 1 13 3 discriminator 1 view .LVU3
+  45 0002 1D4C     		ldr	r4, .L4
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccrJ1yyW.s 			page 2
+
+
+  46 0004 0022     		movs	r2, #0
+  47 0006 2021     		movs	r1, #32
+  48 0008 2046     		mov	r0, r4
+  49 000a FFF7FEFF 		bl	HAL_GPIO_WritePin
+  50              	.LVL2:
+  14:Src/Task/led_task.c **** 		osDelay(600);
+  51              		.loc 1 14 3 discriminator 1 view .LVU4
+  52 000e 4FF41670 		mov	r0, #600
+  53 0012 FFF7FEFF 		bl	osDelay
+  54              	.LVL3:
+  15:Src/Task/led_task.c **** 		LED_GREEN_OFF();
+  55              		.loc 1 15 3 discriminator 1 view .LVU5
+  56 0016 0122     		movs	r2, #1
+  57 0018 2021     		movs	r1, #32
+  58 001a 2046     		mov	r0, r4
+  59 001c FFF7FEFF 		bl	HAL_GPIO_WritePin
+  60              	.LVL4:
+  16:Src/Task/led_task.c **** 		osDelay(200);
+  61              		.loc 1 16 3 discriminator 1 view .LVU6
+  62 0020 C820     		movs	r0, #200
+  63 0022 FFF7FEFF 		bl	osDelay
+  64              	.LVL5:
+  17:Src/Task/led_task.c **** 		LED_GREEN_ON();
+  65              		.loc 1 17 3 discriminator 1 view .LVU7
+  66 0026 0022     		movs	r2, #0
+  67 0028 2021     		movs	r1, #32
+  68 002a 2046     		mov	r0, r4
+  69 002c FFF7FEFF 		bl	HAL_GPIO_WritePin
+  70              	.LVL6:
+  18:Src/Task/led_task.c **** 		osDelay(200);
+  71              		.loc 1 18 3 discriminator 1 view .LVU8
+  72 0030 C820     		movs	r0, #200
+  73 0032 FFF7FEFF 		bl	osDelay
+  74              	.LVL7:
+  19:Src/Task/led_task.c **** 		LED_GREEN_OFF();
+  75              		.loc 1 19 3 discriminator 1 view .LVU9
+  76 0036 0122     		movs	r2, #1
+  77 0038 2021     		movs	r1, #32
+  78 003a 2046     		mov	r0, r4
+  79 003c FFF7FEFF 		bl	HAL_GPIO_WritePin
+  80              	.LVL8:
+  20:Src/Task/led_task.c **** 		osDelay(200);
+  81              		.loc 1 20 3 discriminator 1 view .LVU10
+  82 0040 C820     		movs	r0, #200
+  83 0042 FFF7FEFF 		bl	osDelay
+  84              	.LVL9:
+  21:Src/Task/led_task.c **** 		LED_GREEN_ON();
+  85              		.loc 1 21 3 discriminator 1 view .LVU11
+  86 0046 0022     		movs	r2, #0
+  87 0048 2021     		movs	r1, #32
+  88 004a 2046     		mov	r0, r4
+  89 004c FFF7FEFF 		bl	HAL_GPIO_WritePin
+  90              	.LVL10:
+  22:Src/Task/led_task.c **** 		osDelay(200);
+  91              		.loc 1 22 3 discriminator 1 view .LVU12
+  92 0050 C820     		movs	r0, #200
+  93 0052 FFF7FEFF 		bl	osDelay
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccrJ1yyW.s 			page 3
+
+
+  94              	.LVL11:
+  23:Src/Task/led_task.c **** 		LED_GREEN_OFF();
+  95              		.loc 1 23 3 discriminator 1 view .LVU13
+  96 0056 0122     		movs	r2, #1
+  97 0058 2021     		movs	r1, #32
+  98 005a 2046     		mov	r0, r4
+  99 005c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 100              	.LVL12:
+  24:Src/Task/led_task.c **** 		osDelay(200);
+ 101              		.loc 1 24 3 discriminator 1 view .LVU14
+ 102 0060 C820     		movs	r0, #200
+ 103 0062 FFF7FEFF 		bl	osDelay
+ 104              	.LVL13:
+  25:Src/Task/led_task.c **** 		LED_GREEN_ON();
+ 105              		.loc 1 25 3 discriminator 1 view .LVU15
+ 106 0066 0022     		movs	r2, #0
+ 107 0068 2021     		movs	r1, #32
+ 108 006a 2046     		mov	r0, r4
+ 109 006c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 110              	.LVL14:
+  26:Src/Task/led_task.c **** 		osDelay(200);
+ 111              		.loc 1 26 3 discriminator 1 view .LVU16
+ 112 0070 C820     		movs	r0, #200
+ 113 0072 FFF7FEFF 		bl	osDelay
+ 114              	.LVL15:
+  11:Src/Task/led_task.c **** 	{
+ 115              		.loc 1 11 8 discriminator 1 view .LVU17
+ 116 0076 C4E7     		b	.L2
+ 117              	.L5:
+ 118              		.align	2
+ 119              	.L4:
+ 120 0078 00100240 		.word	1073876992
+ 121              		.cfi_endproc
+ 122              	.LFE138:
+ 124              		.text
+ 125              	.Letext0:
+ 126              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 127              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 128              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 129              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 130              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccrJ1yyW.s 			page 4
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 led_task.c
+C:\Users\User\AppData\Local\Temp\ccrJ1yyW.s:20     .text.led_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccrJ1yyW.s:26     .text.led_task:00000000 led_task
+C:\Users\User\AppData\Local\Temp\ccrJ1yyW.s:120    .text.led_task:00000078 $d
+
+UNDEFINED SYMBOLS
+HAL_GPIO_WritePin
+osDelay

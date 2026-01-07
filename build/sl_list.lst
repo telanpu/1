@@ -1,0 +1,971 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"sl_list.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.sl_list_init,"ax",%progbits
+  20              		.align	1
+  21              		.global	sl_list_init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	sl_list_init:
+  27              	.LVL0:
+  28              	.LFB0:
+  29              		.file 1 "Src/Lib/sl_list.c"
+   1:Src/Lib/sl_list.c **** /*
+   2:Src/Lib/sl_list.c ****  * Copyright (c) 2004, Swedish Institute of Computer Science.
+   3:Src/Lib/sl_list.c ****  * All rights reserved.
+   4:Src/Lib/sl_list.c ****  *
+   5:Src/Lib/sl_list.c ****  * Redistribution and use in source and binary forms, with or without
+   6:Src/Lib/sl_list.c ****  * modification, are permitted provided that the following conditions
+   7:Src/Lib/sl_list.c ****  * are met:
+   8:Src/Lib/sl_list.c ****  * 1. Redistributions of source code must retain the above copyright
+   9:Src/Lib/sl_list.c ****  *    notice, this sl_list of conditions and the following disclaimer.
+  10:Src/Lib/sl_list.c ****  * 2. Redistributions in binary form must reproduce the above copyright
+  11:Src/Lib/sl_list.c ****  *    notice, this sl_list of conditions and the following disclaimer in the
+  12:Src/Lib/sl_list.c ****  *    documentation and/or other materials provided with the distribution.
+  13:Src/Lib/sl_list.c ****  * 3. Neither the name of the Institute nor the names of its contributors
+  14:Src/Lib/sl_list.c ****  *    may be used to endorse or promote products derived from this software
+  15:Src/Lib/sl_list.c ****  *    without specific prior written permission.
+  16:Src/Lib/sl_list.c ****  *
+  17:Src/Lib/sl_list.c ****  * THIS SOFTWARE IS PROVIDED BY THE INSTITUTE AND CONTRIBUTORS ``AS IS'' AND
+  18:Src/Lib/sl_list.c ****  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  19:Src/Lib/sl_list.c ****  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+  20:Src/Lib/sl_list.c ****  * ARE DISCLAIMED.  IN NO EVENT SHALL THE INSTITUTE OR CONTRIBUTORS BE LIABLE
+  21:Src/Lib/sl_list.c ****  * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  22:Src/Lib/sl_list.c ****  * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+  23:Src/Lib/sl_list.c ****  * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+  24:Src/Lib/sl_list.c ****  * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+  25:Src/Lib/sl_list.c ****  * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+  26:Src/Lib/sl_list.c ****  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+  27:Src/Lib/sl_list.c ****  * SUCH DAMAGE.
+  28:Src/Lib/sl_list.c ****  *
+  29:Src/Lib/sl_list.c ****  * This file is part of the Contiki operating system.
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 2
+
+
+  30:Src/Lib/sl_list.c ****  *
+  31:Src/Lib/sl_list.c ****  * Author: Adam Dunkels <adam@sics.se>
+  32:Src/Lib/sl_list.c ****  *
+  33:Src/Lib/sl_list.c ****  */
+  34:Src/Lib/sl_list.c **** 
+  35:Src/Lib/sl_list.c **** /**
+  36:Src/Lib/sl_list.c ****  * \file
+  37:Src/Lib/sl_list.c ****  * Linked sl_list library implementation.
+  38:Src/Lib/sl_list.c ****  *
+  39:Src/Lib/sl_list.c ****  * \author Adam Dunkels <adam@sics.se>
+  40:Src/Lib/sl_list.c ****  *
+  41:Src/Lib/sl_list.c ****  */
+  42:Src/Lib/sl_list.c **** 
+  43:Src/Lib/sl_list.c **** /**
+  44:Src/Lib/sl_list.c ****  * \addtogroup sl_list
+  45:Src/Lib/sl_list.c ****  * @{
+  46:Src/Lib/sl_list.c ****  */
+  47:Src/Lib/sl_list.c **** 
+  48:Src/Lib/sl_list.c **** #include "sl_list.h"
+  49:Src/Lib/sl_list.c **** 
+  50:Src/Lib/sl_list.c **** #define NULL 0
+  51:Src/Lib/sl_list.c **** 
+  52:Src/Lib/sl_list.c **** struct sl_list {
+  53:Src/Lib/sl_list.c ****   struct sl_list *next;
+  54:Src/Lib/sl_list.c **** };
+  55:Src/Lib/sl_list.c **** 
+  56:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+  57:Src/Lib/sl_list.c **** /**
+  58:Src/Lib/sl_list.c ****  * Initialize a sl_list.
+  59:Src/Lib/sl_list.c ****  *
+  60:Src/Lib/sl_list.c ****  * This function initalizes a sl_list. The sl_list will be empty after this
+  61:Src/Lib/sl_list.c ****  * function has been called.
+  62:Src/Lib/sl_list.c ****  *
+  63:Src/Lib/sl_list.c ****  * \param sl_list The sl_list to be initialized.
+  64:Src/Lib/sl_list.c ****  */
+  65:Src/Lib/sl_list.c **** void
+  66:Src/Lib/sl_list.c **** sl_list_init(sl_list_t sl_list)
+  67:Src/Lib/sl_list.c **** {
+  30              		.loc 1 67 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+  68:Src/Lib/sl_list.c ****   *sl_list = NULL;
+  35              		.loc 1 68 3 view .LVU1
+  36              		.loc 1 68 12 is_stmt 0 view .LVU2
+  37 0000 0023     		movs	r3, #0
+  38 0002 0360     		str	r3, [r0]
+  69:Src/Lib/sl_list.c **** }
+  39              		.loc 1 69 1 view .LVU3
+  40 0004 7047     		bx	lr
+  41              		.cfi_endproc
+  42              	.LFE0:
+  44              		.section	.text.sl_list_head,"ax",%progbits
+  45              		.align	1
+  46              		.global	sl_list_head
+  47              		.syntax unified
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 3
+
+
+  48              		.thumb
+  49              		.thumb_func
+  51              	sl_list_head:
+  52              	.LVL1:
+  53              	.LFB1:
+  70:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+  71:Src/Lib/sl_list.c **** /**
+  72:Src/Lib/sl_list.c ****  * Get a pointer to the first element of a sl_list.
+  73:Src/Lib/sl_list.c ****  *
+  74:Src/Lib/sl_list.c ****  * This function returns a pointer to the first element of the
+  75:Src/Lib/sl_list.c ****  * sl_list. The element will \b not be removed from the sl_list.
+  76:Src/Lib/sl_list.c ****  *
+  77:Src/Lib/sl_list.c ****  * \param sl_list The sl_list.
+  78:Src/Lib/sl_list.c ****  * \return A pointer to the first element on the sl_list.
+  79:Src/Lib/sl_list.c ****  *
+  80:Src/Lib/sl_list.c ****  * \sa sl_list_tail()
+  81:Src/Lib/sl_list.c ****  */
+  82:Src/Lib/sl_list.c **** void *
+  83:Src/Lib/sl_list.c **** sl_list_head(sl_list_t sl_list)
+  84:Src/Lib/sl_list.c **** {
+  54              		.loc 1 84 1 is_stmt 1 view -0
+  55              		.cfi_startproc
+  56              		@ args = 0, pretend = 0, frame = 0
+  57              		@ frame_needed = 0, uses_anonymous_args = 0
+  58              		@ link register save eliminated.
+  85:Src/Lib/sl_list.c ****   return *sl_list;
+  59              		.loc 1 85 3 view .LVU5
+  86:Src/Lib/sl_list.c **** }
+  60              		.loc 1 86 1 is_stmt 0 view .LVU6
+  61 0000 0068     		ldr	r0, [r0]
+  62              	.LVL2:
+  63              		.loc 1 86 1 view .LVU7
+  64 0002 7047     		bx	lr
+  65              		.cfi_endproc
+  66              	.LFE1:
+  68              		.section	.text.sl_list_copy,"ax",%progbits
+  69              		.align	1
+  70              		.global	sl_list_copy
+  71              		.syntax unified
+  72              		.thumb
+  73              		.thumb_func
+  75              	sl_list_copy:
+  76              	.LVL3:
+  77              	.LFB2:
+  87:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+  88:Src/Lib/sl_list.c **** /**
+  89:Src/Lib/sl_list.c ****  * Duplicate a sl_list.
+  90:Src/Lib/sl_list.c ****  *
+  91:Src/Lib/sl_list.c ****  * This function duplicates a sl_list by copying the sl_list reference, but
+  92:Src/Lib/sl_list.c ****  * not the elements.
+  93:Src/Lib/sl_list.c ****  *
+  94:Src/Lib/sl_list.c ****  * \note This function does \b not copy the elements of the sl_list, but
+  95:Src/Lib/sl_list.c ****  * merely duplicates the pointer to the first element of the sl_list.
+  96:Src/Lib/sl_list.c ****  *
+  97:Src/Lib/sl_list.c ****  * \param dest The destination sl_list.
+  98:Src/Lib/sl_list.c ****  * \param src The source sl_list.
+  99:Src/Lib/sl_list.c ****  */
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 4
+
+
+ 100:Src/Lib/sl_list.c **** void
+ 101:Src/Lib/sl_list.c **** sl_list_copy(sl_list_t dest, sl_list_t src)
+ 102:Src/Lib/sl_list.c **** {
+  78              		.loc 1 102 1 is_stmt 1 view -0
+  79              		.cfi_startproc
+  80              		@ args = 0, pretend = 0, frame = 0
+  81              		@ frame_needed = 0, uses_anonymous_args = 0
+  82              		@ link register save eliminated.
+ 103:Src/Lib/sl_list.c ****   *dest = *src;
+  83              		.loc 1 103 3 view .LVU9
+  84              		.loc 1 103 11 is_stmt 0 view .LVU10
+  85 0000 0B68     		ldr	r3, [r1]
+  86              		.loc 1 103 9 view .LVU11
+  87 0002 0360     		str	r3, [r0]
+ 104:Src/Lib/sl_list.c **** }
+  88              		.loc 1 104 1 view .LVU12
+  89 0004 7047     		bx	lr
+  90              		.cfi_endproc
+  91              	.LFE2:
+  93              		.section	.text.sl_list_tail,"ax",%progbits
+  94              		.align	1
+  95              		.global	sl_list_tail
+  96              		.syntax unified
+  97              		.thumb
+  98              		.thumb_func
+ 100              	sl_list_tail:
+ 101              	.LVL4:
+ 102              	.LFB3:
+ 105:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 106:Src/Lib/sl_list.c **** /**
+ 107:Src/Lib/sl_list.c ****  * Get the tail of a sl_list.
+ 108:Src/Lib/sl_list.c ****  *
+ 109:Src/Lib/sl_list.c ****  * This function returns a pointer to the elements following the first
+ 110:Src/Lib/sl_list.c ****  * element of a sl_list. No elements are removed by this function.
+ 111:Src/Lib/sl_list.c ****  *
+ 112:Src/Lib/sl_list.c ****  * \param sl_list The sl_list
+ 113:Src/Lib/sl_list.c ****  * \return A pointer to the element after the first element on the sl_list.
+ 114:Src/Lib/sl_list.c ****  *
+ 115:Src/Lib/sl_list.c ****  * \sa sl_list_head()
+ 116:Src/Lib/sl_list.c ****  */
+ 117:Src/Lib/sl_list.c **** void *
+ 118:Src/Lib/sl_list.c **** sl_list_tail(sl_list_t sl_list)
+ 119:Src/Lib/sl_list.c **** {
+ 103              		.loc 1 119 1 is_stmt 1 view -0
+ 104              		.cfi_startproc
+ 105              		@ args = 0, pretend = 0, frame = 0
+ 106              		@ frame_needed = 0, uses_anonymous_args = 0
+ 107              		@ link register save eliminated.
+ 120:Src/Lib/sl_list.c ****   struct sl_list *l;
+ 108              		.loc 1 120 3 view .LVU14
+ 121:Src/Lib/sl_list.c ****   
+ 122:Src/Lib/sl_list.c ****   if(*sl_list == NULL) {
+ 109              		.loc 1 122 3 view .LVU15
+ 110              		.loc 1 122 6 is_stmt 0 view .LVU16
+ 111 0000 0368     		ldr	r3, [r0]
+ 112              		.loc 1 122 5 view .LVU17
+ 113 0002 23B1     		cbz	r3, .L7
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 5
+
+
+ 114              	.LVL5:
+ 115              	.L6:
+ 123:Src/Lib/sl_list.c ****     return NULL;
+ 124:Src/Lib/sl_list.c ****   }
+ 125:Src/Lib/sl_list.c ****   
+ 126:Src/Lib/sl_list.c ****   for(l = *sl_list; l->next != NULL; l = l->next);
+ 116              		.loc 1 126 21 is_stmt 1 discriminator 1 view .LVU18
+ 117 0004 1846     		mov	r0, r3
+ 118              		.loc 1 126 22 is_stmt 0 discriminator 1 view .LVU19
+ 119 0006 1B68     		ldr	r3, [r3]
+ 120              	.LVL6:
+ 121              		.loc 1 126 3 discriminator 1 view .LVU20
+ 122 0008 002B     		cmp	r3, #0
+ 123 000a FBD1     		bne	.L6
+ 124 000c 7047     		bx	lr
+ 125              	.LVL7:
+ 126              	.L7:
+ 123:Src/Lib/sl_list.c ****     return NULL;
+ 127              		.loc 1 123 12 view .LVU21
+ 128 000e 1846     		mov	r0, r3
+ 129              	.LVL8:
+ 127:Src/Lib/sl_list.c ****   
+ 128:Src/Lib/sl_list.c ****   return l;
+ 129:Src/Lib/sl_list.c **** }
+ 130              		.loc 1 129 1 view .LVU22
+ 131 0010 7047     		bx	lr
+ 132              		.cfi_endproc
+ 133              	.LFE3:
+ 135              		.section	.text.sl_list_chop,"ax",%progbits
+ 136              		.align	1
+ 137              		.global	sl_list_chop
+ 138              		.syntax unified
+ 139              		.thumb
+ 140              		.thumb_func
+ 142              	sl_list_chop:
+ 143              	.LVL9:
+ 144              	.LFB6:
+ 130:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 131:Src/Lib/sl_list.c **** /**
+ 132:Src/Lib/sl_list.c ****  * Add an item at the end of a sl_list.
+ 133:Src/Lib/sl_list.c ****  *
+ 134:Src/Lib/sl_list.c ****  * This function adds an item to the end of the sl_list.
+ 135:Src/Lib/sl_list.c ****  *
+ 136:Src/Lib/sl_list.c ****  * \param sl_list The sl_list.
+ 137:Src/Lib/sl_list.c ****  * \param item A pointer to the item to be added.
+ 138:Src/Lib/sl_list.c ****  *
+ 139:Src/Lib/sl_list.c ****  * \sa sl_list_push()
+ 140:Src/Lib/sl_list.c ****  *
+ 141:Src/Lib/sl_list.c ****  */
+ 142:Src/Lib/sl_list.c **** void
+ 143:Src/Lib/sl_list.c **** sl_list_add(sl_list_t sl_list, void *item)
+ 144:Src/Lib/sl_list.c **** {
+ 145:Src/Lib/sl_list.c ****   struct sl_list *l;
+ 146:Src/Lib/sl_list.c **** 
+ 147:Src/Lib/sl_list.c ****   /* Make sure not to add the same element twice */
+ 148:Src/Lib/sl_list.c ****   sl_list_remove(sl_list, item);
+ 149:Src/Lib/sl_list.c **** 
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 6
+
+
+ 150:Src/Lib/sl_list.c ****   ((struct sl_list *)item)->next = NULL;
+ 151:Src/Lib/sl_list.c ****   
+ 152:Src/Lib/sl_list.c ****   l = sl_list_tail(sl_list);
+ 153:Src/Lib/sl_list.c **** 
+ 154:Src/Lib/sl_list.c ****   if(l == NULL) {
+ 155:Src/Lib/sl_list.c ****     *sl_list = item;
+ 156:Src/Lib/sl_list.c ****   } else {
+ 157:Src/Lib/sl_list.c ****     l->next = item;
+ 158:Src/Lib/sl_list.c ****   }
+ 159:Src/Lib/sl_list.c **** }
+ 160:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 161:Src/Lib/sl_list.c **** /**
+ 162:Src/Lib/sl_list.c ****  * Add an item to the start of the sl_list.
+ 163:Src/Lib/sl_list.c ****  */
+ 164:Src/Lib/sl_list.c **** void
+ 165:Src/Lib/sl_list.c **** sl_list_push(sl_list_t sl_list, void *item)
+ 166:Src/Lib/sl_list.c **** {
+ 167:Src/Lib/sl_list.c ****   /*  struct sl_list *l;*/
+ 168:Src/Lib/sl_list.c **** 
+ 169:Src/Lib/sl_list.c ****   /* Make sure not to add the same element twice */
+ 170:Src/Lib/sl_list.c ****   sl_list_remove(sl_list, item);
+ 171:Src/Lib/sl_list.c **** 
+ 172:Src/Lib/sl_list.c ****   ((struct sl_list *)item)->next = *sl_list;
+ 173:Src/Lib/sl_list.c ****   *sl_list = item;
+ 174:Src/Lib/sl_list.c **** }
+ 175:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 176:Src/Lib/sl_list.c **** /**
+ 177:Src/Lib/sl_list.c ****  * Remove the last object on the sl_list.
+ 178:Src/Lib/sl_list.c ****  *
+ 179:Src/Lib/sl_list.c ****  * This function removes the last object on the sl_list and returns it.
+ 180:Src/Lib/sl_list.c ****  *
+ 181:Src/Lib/sl_list.c ****  * \param sl_list The sl_list
+ 182:Src/Lib/sl_list.c ****  * \return The removed object
+ 183:Src/Lib/sl_list.c ****  *
+ 184:Src/Lib/sl_list.c ****  */
+ 185:Src/Lib/sl_list.c **** void *
+ 186:Src/Lib/sl_list.c **** sl_list_chop(sl_list_t sl_list)
+ 187:Src/Lib/sl_list.c **** {
+ 145              		.loc 1 187 1 is_stmt 1 view -0
+ 146              		.cfi_startproc
+ 147              		@ args = 0, pretend = 0, frame = 0
+ 148              		@ frame_needed = 0, uses_anonymous_args = 0
+ 149              		@ link register save eliminated.
+ 150              		.loc 1 187 1 is_stmt 0 view .LVU24
+ 151 0000 0346     		mov	r3, r0
+ 188:Src/Lib/sl_list.c ****   struct sl_list *l, *r;
+ 152              		.loc 1 188 3 is_stmt 1 view .LVU25
+ 189:Src/Lib/sl_list.c ****   
+ 190:Src/Lib/sl_list.c ****   if(*sl_list == NULL) {
+ 153              		.loc 1 190 3 view .LVU26
+ 154              		.loc 1 190 6 is_stmt 0 view .LVU27
+ 155 0002 0068     		ldr	r0, [r0]
+ 156              	.LVL10:
+ 157              		.loc 1 190 5 view .LVU28
+ 158 0004 38B1     		cbz	r0, .L8
+ 191:Src/Lib/sl_list.c ****     return NULL;
+ 192:Src/Lib/sl_list.c ****   }
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 7
+
+
+ 193:Src/Lib/sl_list.c ****   if(((struct sl_list *)*sl_list)->next == NULL) {
+ 159              		.loc 1 193 3 is_stmt 1 view .LVU29
+ 160              		.loc 1 193 34 is_stmt 0 view .LVU30
+ 161 0006 0268     		ldr	r2, [r0]
+ 162              		.loc 1 193 5 view .LVU31
+ 163 0008 32B1     		cbz	r2, .L11
+ 164              	.LVL11:
+ 165              	.L10:
+ 194:Src/Lib/sl_list.c ****     l = *sl_list;
+ 195:Src/Lib/sl_list.c ****     *sl_list = NULL;
+ 196:Src/Lib/sl_list.c ****     return l;
+ 197:Src/Lib/sl_list.c ****   }
+ 198:Src/Lib/sl_list.c ****   
+ 199:Src/Lib/sl_list.c ****   for(l = *sl_list; l->next->next != NULL; l = l->next);
+ 166              		.loc 1 199 21 is_stmt 1 discriminator 1 view .LVU32
+ 167 000a 0246     		mov	r2, r0
+ 168              		.loc 1 199 22 is_stmt 0 discriminator 1 view .LVU33
+ 169 000c 0068     		ldr	r0, [r0]
+ 170              	.LVL12:
+ 171              		.loc 1 199 28 discriminator 1 view .LVU34
+ 172 000e 0368     		ldr	r3, [r0]
+ 173              		.loc 1 199 3 discriminator 1 view .LVU35
+ 174 0010 002B     		cmp	r3, #0
+ 175 0012 FAD1     		bne	.L10
+ 200:Src/Lib/sl_list.c **** 
+ 201:Src/Lib/sl_list.c ****   r = l->next;
+ 176              		.loc 1 201 3 is_stmt 1 view .LVU36
+ 177              	.LVL13:
+ 202:Src/Lib/sl_list.c ****   l->next = NULL;
+ 178              		.loc 1 202 3 view .LVU37
+ 179              		.loc 1 202 11 is_stmt 0 view .LVU38
+ 180 0014 1360     		str	r3, [r2]
+ 203:Src/Lib/sl_list.c ****   
+ 204:Src/Lib/sl_list.c ****   return r;
+ 181              		.loc 1 204 3 is_stmt 1 view .LVU39
+ 182              	.LVL14:
+ 183              	.L8:
+ 205:Src/Lib/sl_list.c **** }
+ 184              		.loc 1 205 1 is_stmt 0 view .LVU40
+ 185 0016 7047     		bx	lr
+ 186              	.LVL15:
+ 187              	.L11:
+ 194:Src/Lib/sl_list.c ****     *sl_list = NULL;
+ 188              		.loc 1 194 5 is_stmt 1 view .LVU41
+ 195:Src/Lib/sl_list.c ****     return l;
+ 189              		.loc 1 195 5 view .LVU42
+ 195:Src/Lib/sl_list.c ****     return l;
+ 190              		.loc 1 195 14 is_stmt 0 view .LVU43
+ 191 0018 1A60     		str	r2, [r3]
+ 196:Src/Lib/sl_list.c ****   }
+ 192              		.loc 1 196 5 is_stmt 1 view .LVU44
+ 196:Src/Lib/sl_list.c ****   }
+ 193              		.loc 1 196 12 is_stmt 0 view .LVU45
+ 194 001a 7047     		bx	lr
+ 195              		.cfi_endproc
+ 196              	.LFE6:
+ 198              		.section	.text.sl_list_pop,"ax",%progbits
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 8
+
+
+ 199              		.align	1
+ 200              		.global	sl_list_pop
+ 201              		.syntax unified
+ 202              		.thumb
+ 203              		.thumb_func
+ 205              	sl_list_pop:
+ 206              	.LVL16:
+ 207              	.LFB7:
+ 206:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 207:Src/Lib/sl_list.c **** /**
+ 208:Src/Lib/sl_list.c ****  * Remove the first object on a sl_list.
+ 209:Src/Lib/sl_list.c ****  *
+ 210:Src/Lib/sl_list.c ****  * This function removes the first object on the sl_list and returns a
+ 211:Src/Lib/sl_list.c ****  * pointer to it.
+ 212:Src/Lib/sl_list.c ****  *
+ 213:Src/Lib/sl_list.c ****  * \param sl_list The sl_list.
+ 214:Src/Lib/sl_list.c ****  * \return Pointer to the removed element of sl_list.
+ 215:Src/Lib/sl_list.c ****  */
+ 216:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 217:Src/Lib/sl_list.c **** void *
+ 218:Src/Lib/sl_list.c **** sl_list_pop(sl_list_t sl_list)
+ 219:Src/Lib/sl_list.c **** {
+ 208              		.loc 1 219 1 is_stmt 1 view -0
+ 209              		.cfi_startproc
+ 210              		@ args = 0, pretend = 0, frame = 0
+ 211              		@ frame_needed = 0, uses_anonymous_args = 0
+ 212              		@ link register save eliminated.
+ 213              		.loc 1 219 1 is_stmt 0 view .LVU47
+ 214 0000 0346     		mov	r3, r0
+ 220:Src/Lib/sl_list.c ****   struct sl_list *l;
+ 215              		.loc 1 220 3 is_stmt 1 view .LVU48
+ 221:Src/Lib/sl_list.c ****   l = *sl_list;
+ 216              		.loc 1 221 3 view .LVU49
+ 217              		.loc 1 221 5 is_stmt 0 view .LVU50
+ 218 0002 0068     		ldr	r0, [r0]
+ 219              	.LVL17:
+ 222:Src/Lib/sl_list.c ****   if(*sl_list != NULL) {
+ 220              		.loc 1 222 3 is_stmt 1 view .LVU51
+ 221              		.loc 1 222 5 is_stmt 0 view .LVU52
+ 222 0004 08B1     		cbz	r0, .L12
+ 223:Src/Lib/sl_list.c ****     *sl_list = ((struct sl_list *)*sl_list)->next;
+ 223              		.loc 1 223 5 is_stmt 1 view .LVU53
+ 224              		.loc 1 223 44 is_stmt 0 view .LVU54
+ 225 0006 0268     		ldr	r2, [r0]
+ 226              		.loc 1 223 14 view .LVU55
+ 227 0008 1A60     		str	r2, [r3]
+ 224:Src/Lib/sl_list.c ****   }
+ 225:Src/Lib/sl_list.c **** 
+ 226:Src/Lib/sl_list.c ****   return l;
+ 228              		.loc 1 226 3 is_stmt 1 view .LVU56
+ 229              	.L12:
+ 227:Src/Lib/sl_list.c **** }
+ 230              		.loc 1 227 1 is_stmt 0 view .LVU57
+ 231 000a 7047     		bx	lr
+ 232              		.cfi_endproc
+ 233              	.LFE7:
+ 235              		.section	.text.sl_list_remove,"ax",%progbits
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 9
+
+
+ 236              		.align	1
+ 237              		.global	sl_list_remove
+ 238              		.syntax unified
+ 239              		.thumb
+ 240              		.thumb_func
+ 242              	sl_list_remove:
+ 243              	.LVL18:
+ 244              	.LFB8:
+ 228:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 229:Src/Lib/sl_list.c **** /**
+ 230:Src/Lib/sl_list.c ****  * Remove a specific element from a sl_list.
+ 231:Src/Lib/sl_list.c ****  *
+ 232:Src/Lib/sl_list.c ****  * This function removes a specified element from the sl_list.
+ 233:Src/Lib/sl_list.c ****  *
+ 234:Src/Lib/sl_list.c ****  * \param sl_list The sl_list.
+ 235:Src/Lib/sl_list.c ****  * \param item The item that is to be removed from the sl_list.
+ 236:Src/Lib/sl_list.c ****  *
+ 237:Src/Lib/sl_list.c ****  */
+ 238:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 239:Src/Lib/sl_list.c **** void
+ 240:Src/Lib/sl_list.c **** sl_list_remove(sl_list_t sl_list, void *item)
+ 241:Src/Lib/sl_list.c **** {
+ 245              		.loc 1 241 1 is_stmt 1 view -0
+ 246              		.cfi_startproc
+ 247              		@ args = 0, pretend = 0, frame = 0
+ 248              		@ frame_needed = 0, uses_anonymous_args = 0
+ 249              		@ link register save eliminated.
+ 242:Src/Lib/sl_list.c ****   struct sl_list *l, *r;
+ 250              		.loc 1 242 3 view .LVU59
+ 243:Src/Lib/sl_list.c ****   
+ 244:Src/Lib/sl_list.c ****   if(*sl_list == NULL) {
+ 251              		.loc 1 244 3 view .LVU60
+ 252              		.loc 1 244 6 is_stmt 0 view .LVU61
+ 253 0000 0368     		ldr	r3, [r0]
+ 254              		.loc 1 244 5 view .LVU62
+ 255 0002 7BB1     		cbz	r3, .L14
+ 245:Src/Lib/sl_list.c ****     return;
+ 246:Src/Lib/sl_list.c ****   }
+ 247:Src/Lib/sl_list.c ****   
+ 248:Src/Lib/sl_list.c ****   r = NULL;
+ 256              		.loc 1 248 5 view .LVU63
+ 257 0004 0022     		movs	r2, #0
+ 258              	.L16:
+ 259              	.LVL19:
+ 249:Src/Lib/sl_list.c ****   for(l = *sl_list; l != NULL; l = l->next) {
+ 260              		.loc 1 249 21 is_stmt 1 discriminator 1 view .LVU64
+ 261              		.loc 1 249 3 is_stmt 0 discriminator 1 view .LVU65
+ 262 0006 6BB1     		cbz	r3, .L14
+ 250:Src/Lib/sl_list.c ****     if(l == item) {
+ 263              		.loc 1 250 5 is_stmt 1 view .LVU66
+ 264              		.loc 1 250 7 is_stmt 0 view .LVU67
+ 265 0008 8B42     		cmp	r3, r1
+ 266 000a 02D0     		beq	.L21
+ 251:Src/Lib/sl_list.c ****       if(r == NULL) {
+ 252:Src/Lib/sl_list.c **** 	/* First on sl_list */
+ 253:Src/Lib/sl_list.c **** 	*sl_list = l->next;
+ 254:Src/Lib/sl_list.c ****       } else {
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 10
+
+
+ 255:Src/Lib/sl_list.c **** 	/* Not first on sl_list */
+ 256:Src/Lib/sl_list.c **** 	r->next = l->next;
+ 257:Src/Lib/sl_list.c ****       }
+ 258:Src/Lib/sl_list.c ****       l->next = NULL;
+ 259:Src/Lib/sl_list.c ****       return;
+ 260:Src/Lib/sl_list.c ****     }
+ 261:Src/Lib/sl_list.c ****     r = l;
+ 267              		.loc 1 261 5 is_stmt 1 discriminator 2 view .LVU68
+ 268              	.LVL20:
+ 249:Src/Lib/sl_list.c ****     if(l == item) {
+ 269              		.loc 1 249 32 discriminator 2 view .LVU69
+ 270              		.loc 1 261 7 is_stmt 0 discriminator 2 view .LVU70
+ 271 000c 1A46     		mov	r2, r3
+ 249:Src/Lib/sl_list.c ****     if(l == item) {
+ 272              		.loc 1 249 34 discriminator 2 view .LVU71
+ 273 000e 1B68     		ldr	r3, [r3]
+ 274              	.LVL21:
+ 249:Src/Lib/sl_list.c ****     if(l == item) {
+ 275              		.loc 1 249 34 discriminator 2 view .LVU72
+ 276 0010 F9E7     		b	.L16
+ 277              	.L21:
+ 251:Src/Lib/sl_list.c ****       if(r == NULL) {
+ 278              		.loc 1 251 7 is_stmt 1 view .LVU73
+ 251:Src/Lib/sl_list.c ****       if(r == NULL) {
+ 279              		.loc 1 251 9 is_stmt 0 view .LVU74
+ 280 0012 22B1     		cbz	r2, .L22
+ 256:Src/Lib/sl_list.c ****       }
+ 281              		.loc 1 256 2 is_stmt 1 view .LVU75
+ 256:Src/Lib/sl_list.c ****       }
+ 282              		.loc 1 256 13 is_stmt 0 view .LVU76
+ 283 0014 1968     		ldr	r1, [r3]
+ 284              	.LVL22:
+ 256:Src/Lib/sl_list.c ****       }
+ 285              		.loc 1 256 10 view .LVU77
+ 286 0016 1160     		str	r1, [r2]
+ 287              	.LVL23:
+ 288              	.L19:
+ 258:Src/Lib/sl_list.c ****       return;
+ 289              		.loc 1 258 7 is_stmt 1 view .LVU78
+ 258:Src/Lib/sl_list.c ****       return;
+ 290              		.loc 1 258 15 is_stmt 0 view .LVU79
+ 291 0018 0022     		movs	r2, #0
+ 292 001a 1A60     		str	r2, [r3]
+ 259:Src/Lib/sl_list.c ****     }
+ 293              		.loc 1 259 7 is_stmt 1 view .LVU80
+ 294 001c 7047     		bx	lr
+ 295              	.LVL24:
+ 296              	.L22:
+ 253:Src/Lib/sl_list.c ****       } else {
+ 297              		.loc 1 253 2 view .LVU81
+ 253:Src/Lib/sl_list.c ****       } else {
+ 298              		.loc 1 253 14 is_stmt 0 view .LVU82
+ 299 001e 1A68     		ldr	r2, [r3]
+ 300              	.LVL25:
+ 253:Src/Lib/sl_list.c ****       } else {
+ 301              		.loc 1 253 11 view .LVU83
+ 302 0020 0260     		str	r2, [r0]
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 11
+
+
+ 303 0022 F9E7     		b	.L19
+ 304              	.LVL26:
+ 305              	.L14:
+ 262:Src/Lib/sl_list.c ****   }
+ 263:Src/Lib/sl_list.c **** }
+ 306              		.loc 1 263 1 view .LVU84
+ 307 0024 7047     		bx	lr
+ 308              		.cfi_endproc
+ 309              	.LFE8:
+ 311              		.section	.text.sl_list_add,"ax",%progbits
+ 312              		.align	1
+ 313              		.global	sl_list_add
+ 314              		.syntax unified
+ 315              		.thumb
+ 316              		.thumb_func
+ 318              	sl_list_add:
+ 319              	.LVL27:
+ 320              	.LFB4:
+ 144:Src/Lib/sl_list.c ****   struct sl_list *l;
+ 321              		.loc 1 144 1 is_stmt 1 view -0
+ 322              		.cfi_startproc
+ 323              		@ args = 0, pretend = 0, frame = 0
+ 324              		@ frame_needed = 0, uses_anonymous_args = 0
+ 144:Src/Lib/sl_list.c ****   struct sl_list *l;
+ 325              		.loc 1 144 1 is_stmt 0 view .LVU86
+ 326 0000 38B5     		push	{r3, r4, r5, lr}
+ 327              	.LCFI0:
+ 328              		.cfi_def_cfa_offset 16
+ 329              		.cfi_offset 3, -16
+ 330              		.cfi_offset 4, -12
+ 331              		.cfi_offset 5, -8
+ 332              		.cfi_offset 14, -4
+ 333 0002 0546     		mov	r5, r0
+ 334 0004 0C46     		mov	r4, r1
+ 145:Src/Lib/sl_list.c **** 
+ 335              		.loc 1 145 3 is_stmt 1 view .LVU87
+ 148:Src/Lib/sl_list.c **** 
+ 336              		.loc 1 148 3 view .LVU88
+ 337 0006 FFF7FEFF 		bl	sl_list_remove
+ 338              	.LVL28:
+ 150:Src/Lib/sl_list.c ****   
+ 339              		.loc 1 150 3 view .LVU89
+ 150:Src/Lib/sl_list.c ****   
+ 340              		.loc 1 150 34 is_stmt 0 view .LVU90
+ 341 000a 0023     		movs	r3, #0
+ 342 000c 2360     		str	r3, [r4]
+ 152:Src/Lib/sl_list.c **** 
+ 343              		.loc 1 152 3 is_stmt 1 view .LVU91
+ 152:Src/Lib/sl_list.c **** 
+ 344              		.loc 1 152 7 is_stmt 0 view .LVU92
+ 345 000e 2846     		mov	r0, r5
+ 346 0010 FFF7FEFF 		bl	sl_list_tail
+ 347              	.LVL29:
+ 154:Src/Lib/sl_list.c ****     *sl_list = item;
+ 348              		.loc 1 154 3 is_stmt 1 view .LVU93
+ 154:Src/Lib/sl_list.c ****     *sl_list = item;
+ 349              		.loc 1 154 5 is_stmt 0 view .LVU94
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 12
+
+
+ 350 0014 08B1     		cbz	r0, .L27
+ 157:Src/Lib/sl_list.c ****   }
+ 351              		.loc 1 157 5 is_stmt 1 view .LVU95
+ 157:Src/Lib/sl_list.c ****   }
+ 352              		.loc 1 157 13 is_stmt 0 view .LVU96
+ 353 0016 0460     		str	r4, [r0]
+ 354              	.L23:
+ 159:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 355              		.loc 1 159 1 view .LVU97
+ 356 0018 38BD     		pop	{r3, r4, r5, pc}
+ 357              	.LVL30:
+ 358              	.L27:
+ 155:Src/Lib/sl_list.c ****   } else {
+ 359              		.loc 1 155 5 is_stmt 1 view .LVU98
+ 155:Src/Lib/sl_list.c ****   } else {
+ 360              		.loc 1 155 14 is_stmt 0 view .LVU99
+ 361 001a 2C60     		str	r4, [r5]
+ 362 001c FCE7     		b	.L23
+ 363              		.cfi_endproc
+ 364              	.LFE4:
+ 366              		.section	.text.sl_list_push,"ax",%progbits
+ 367              		.align	1
+ 368              		.global	sl_list_push
+ 369              		.syntax unified
+ 370              		.thumb
+ 371              		.thumb_func
+ 373              	sl_list_push:
+ 374              	.LVL31:
+ 375              	.LFB5:
+ 166:Src/Lib/sl_list.c ****   /*  struct sl_list *l;*/
+ 376              		.loc 1 166 1 is_stmt 1 view -0
+ 377              		.cfi_startproc
+ 378              		@ args = 0, pretend = 0, frame = 0
+ 379              		@ frame_needed = 0, uses_anonymous_args = 0
+ 166:Src/Lib/sl_list.c ****   /*  struct sl_list *l;*/
+ 380              		.loc 1 166 1 is_stmt 0 view .LVU101
+ 381 0000 38B5     		push	{r3, r4, r5, lr}
+ 382              	.LCFI1:
+ 383              		.cfi_def_cfa_offset 16
+ 384              		.cfi_offset 3, -16
+ 385              		.cfi_offset 4, -12
+ 386              		.cfi_offset 5, -8
+ 387              		.cfi_offset 14, -4
+ 388 0002 0446     		mov	r4, r0
+ 389 0004 0D46     		mov	r5, r1
+ 170:Src/Lib/sl_list.c **** 
+ 390              		.loc 1 170 3 is_stmt 1 view .LVU102
+ 391 0006 FFF7FEFF 		bl	sl_list_remove
+ 392              	.LVL32:
+ 172:Src/Lib/sl_list.c ****   *sl_list = item;
+ 393              		.loc 1 172 3 view .LVU103
+ 172:Src/Lib/sl_list.c ****   *sl_list = item;
+ 394              		.loc 1 172 36 is_stmt 0 view .LVU104
+ 395 000a 2368     		ldr	r3, [r4]
+ 172:Src/Lib/sl_list.c ****   *sl_list = item;
+ 396              		.loc 1 172 34 view .LVU105
+ 397 000c 2B60     		str	r3, [r5]
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 13
+
+
+ 173:Src/Lib/sl_list.c **** }
+ 398              		.loc 1 173 3 is_stmt 1 view .LVU106
+ 173:Src/Lib/sl_list.c **** }
+ 399              		.loc 1 173 12 is_stmt 0 view .LVU107
+ 400 000e 2560     		str	r5, [r4]
+ 174:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 401              		.loc 1 174 1 view .LVU108
+ 402 0010 38BD     		pop	{r3, r4, r5, pc}
+ 174:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 403              		.loc 1 174 1 view .LVU109
+ 404              		.cfi_endproc
+ 405              	.LFE5:
+ 407              		.section	.text.sl_list_length,"ax",%progbits
+ 408              		.align	1
+ 409              		.global	sl_list_length
+ 410              		.syntax unified
+ 411              		.thumb
+ 412              		.thumb_func
+ 414              	sl_list_length:
+ 415              	.LVL33:
+ 416              	.LFB9:
+ 264:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 265:Src/Lib/sl_list.c **** /**
+ 266:Src/Lib/sl_list.c ****  * Get the length of a sl_list.
+ 267:Src/Lib/sl_list.c ****  *
+ 268:Src/Lib/sl_list.c ****  * This function counts the number of elements on a specified sl_list.
+ 269:Src/Lib/sl_list.c ****  *
+ 270:Src/Lib/sl_list.c ****  * \param sl_list The sl_list.
+ 271:Src/Lib/sl_list.c ****  * \return The length of the sl_list.
+ 272:Src/Lib/sl_list.c ****  */
+ 273:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 274:Src/Lib/sl_list.c **** int
+ 275:Src/Lib/sl_list.c **** sl_list_length(sl_list_t sl_list)
+ 276:Src/Lib/sl_list.c **** {
+ 417              		.loc 1 276 1 is_stmt 1 view -0
+ 418              		.cfi_startproc
+ 419              		@ args = 0, pretend = 0, frame = 0
+ 420              		@ frame_needed = 0, uses_anonymous_args = 0
+ 421              		@ link register save eliminated.
+ 277:Src/Lib/sl_list.c ****   struct sl_list *l;
+ 422              		.loc 1 277 3 view .LVU111
+ 278:Src/Lib/sl_list.c ****   int n = 0;
+ 423              		.loc 1 278 3 view .LVU112
+ 279:Src/Lib/sl_list.c **** 
+ 280:Src/Lib/sl_list.c ****   for(l = *sl_list; l != NULL; l = l->next) {
+ 424              		.loc 1 280 3 view .LVU113
+ 425              		.loc 1 280 9 is_stmt 0 view .LVU114
+ 426 0000 0368     		ldr	r3, [r0]
+ 427              	.LVL34:
+ 278:Src/Lib/sl_list.c ****   int n = 0;
+ 428              		.loc 1 278 7 view .LVU115
+ 429 0002 0020     		movs	r0, #0
+ 430              	.LVL35:
+ 431              		.loc 1 280 3 view .LVU116
+ 432 0004 01E0     		b	.L31
+ 433              	.LVL36:
+ 434              	.L32:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 14
+
+
+ 281:Src/Lib/sl_list.c ****     ++n;
+ 435              		.loc 1 281 5 is_stmt 1 discriminator 3 view .LVU117
+ 436 0006 0130     		adds	r0, r0, #1
+ 437              	.LVL37:
+ 280:Src/Lib/sl_list.c ****     ++n;
+ 438              		.loc 1 280 32 discriminator 3 view .LVU118
+ 280:Src/Lib/sl_list.c ****     ++n;
+ 439              		.loc 1 280 34 is_stmt 0 discriminator 3 view .LVU119
+ 440 0008 1B68     		ldr	r3, [r3]
+ 441              	.LVL38:
+ 442              	.L31:
+ 280:Src/Lib/sl_list.c ****     ++n;
+ 443              		.loc 1 280 21 is_stmt 1 discriminator 1 view .LVU120
+ 280:Src/Lib/sl_list.c ****     ++n;
+ 444              		.loc 1 280 3 is_stmt 0 discriminator 1 view .LVU121
+ 445 000a 002B     		cmp	r3, #0
+ 446 000c FBD1     		bne	.L32
+ 282:Src/Lib/sl_list.c ****   }
+ 283:Src/Lib/sl_list.c **** 
+ 284:Src/Lib/sl_list.c ****   return n;
+ 447              		.loc 1 284 3 is_stmt 1 view .LVU122
+ 285:Src/Lib/sl_list.c **** }
+ 448              		.loc 1 285 1 is_stmt 0 view .LVU123
+ 449 000e 7047     		bx	lr
+ 450              		.cfi_endproc
+ 451              	.LFE9:
+ 453              		.section	.text.sl_list_insert,"ax",%progbits
+ 454              		.align	1
+ 455              		.global	sl_list_insert
+ 456              		.syntax unified
+ 457              		.thumb
+ 458              		.thumb_func
+ 460              	sl_list_insert:
+ 461              	.LVL39:
+ 462              	.LFB10:
+ 286:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ 287:Src/Lib/sl_list.c **** /**
+ 288:Src/Lib/sl_list.c ****  * \brief      Insert an item after a specified item on the sl_list
+ 289:Src/Lib/sl_list.c ****  * \param sl_list The sl_list
+ 290:Src/Lib/sl_list.c ****  * \param previtem The item after which the new item should be inserted
+ 291:Src/Lib/sl_list.c ****  * \param newitem  The new item that is to be inserted
+ 292:Src/Lib/sl_list.c ****  * \author     Adam Dunkels
+ 293:Src/Lib/sl_list.c ****  *
+ 294:Src/Lib/sl_list.c ****  *             This function inserts an item right after a specified
+ 295:Src/Lib/sl_list.c ****  *             item on the sl_list. This function is useful when using
+ 296:Src/Lib/sl_list.c ****  *             the sl_list module to ordered sl_lists.
+ 297:Src/Lib/sl_list.c ****  *
+ 298:Src/Lib/sl_list.c ****  *             If previtem is NULL, the new item is placed at the
+ 299:Src/Lib/sl_list.c ****  *             start of the sl_list.
+ 300:Src/Lib/sl_list.c ****  *
+ 301:Src/Lib/sl_list.c ****  */
+ 302:Src/Lib/sl_list.c **** void
+ 303:Src/Lib/sl_list.c **** sl_list_insert(sl_list_t sl_list, void *previtem, void *newitem)
+ 304:Src/Lib/sl_list.c **** {
+ 463              		.loc 1 304 1 is_stmt 1 view -0
+ 464              		.cfi_startproc
+ 465              		@ args = 0, pretend = 0, frame = 0
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 15
+
+
+ 466              		@ frame_needed = 0, uses_anonymous_args = 0
+ 467              		.loc 1 304 1 is_stmt 0 view .LVU125
+ 468 0000 08B5     		push	{r3, lr}
+ 469              	.LCFI2:
+ 470              		.cfi_def_cfa_offset 8
+ 471              		.cfi_offset 3, -8
+ 472              		.cfi_offset 14, -4
+ 305:Src/Lib/sl_list.c ****   if(previtem == NULL) {
+ 473              		.loc 1 305 3 is_stmt 1 view .LVU126
+ 474              		.loc 1 305 5 is_stmt 0 view .LVU127
+ 475 0002 21B1     		cbz	r1, .L37
+ 476 0004 0B46     		mov	r3, r1
+ 306:Src/Lib/sl_list.c ****     sl_list_push(sl_list, newitem);
+ 307:Src/Lib/sl_list.c ****   } else {
+ 308:Src/Lib/sl_list.c ****   
+ 309:Src/Lib/sl_list.c ****     ((struct sl_list *)newitem)->next = ((struct sl_list *)previtem)->next;
+ 477              		.loc 1 309 5 is_stmt 1 view .LVU128
+ 478              		.loc 1 309 69 is_stmt 0 view .LVU129
+ 479 0006 0968     		ldr	r1, [r1]
+ 480              	.LVL40:
+ 481              		.loc 1 309 39 view .LVU130
+ 482 0008 1160     		str	r1, [r2]
+ 310:Src/Lib/sl_list.c ****     ((struct sl_list *)previtem)->next = newitem;
+ 483              		.loc 1 310 5 is_stmt 1 view .LVU131
+ 484              		.loc 1 310 40 is_stmt 0 view .LVU132
+ 485 000a 1A60     		str	r2, [r3]
+ 486              	.LVL41:
+ 487              	.L33:
+ 311:Src/Lib/sl_list.c ****   }
+ 312:Src/Lib/sl_list.c **** }
+ 488              		.loc 1 312 1 view .LVU133
+ 489 000c 08BD     		pop	{r3, pc}
+ 490              	.LVL42:
+ 491              	.L37:
+ 306:Src/Lib/sl_list.c ****   } else {
+ 492              		.loc 1 306 5 is_stmt 1 view .LVU134
+ 493 000e 1146     		mov	r1, r2
+ 494              	.LVL43:
+ 306:Src/Lib/sl_list.c ****   } else {
+ 495              		.loc 1 306 5 is_stmt 0 view .LVU135
+ 496 0010 FFF7FEFF 		bl	sl_list_push
+ 497              	.LVL44:
+ 306:Src/Lib/sl_list.c ****   } else {
+ 498              		.loc 1 306 5 view .LVU136
+ 499 0014 FAE7     		b	.L33
+ 500              		.cfi_endproc
+ 501              	.LFE10:
+ 503              		.section	.text.sl_list_item_next,"ax",%progbits
+ 504              		.align	1
+ 505              		.global	sl_list_item_next
+ 506              		.syntax unified
+ 507              		.thumb
+ 508              		.thumb_func
+ 510              	sl_list_item_next:
+ 511              	.LVL45:
+ 512              	.LFB11:
+ 313:Src/Lib/sl_list.c **** /*---------------------------------------------------------------------------*/
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 16
+
+
+ 314:Src/Lib/sl_list.c **** /**
+ 315:Src/Lib/sl_list.c ****  * \brief      Get the next item following this item
+ 316:Src/Lib/sl_list.c ****  * \param item A sl_list item
+ 317:Src/Lib/sl_list.c ****  * \returns    A next item on the sl_list
+ 318:Src/Lib/sl_list.c ****  *
+ 319:Src/Lib/sl_list.c ****  *             This function takes a sl_list item and returns the next
+ 320:Src/Lib/sl_list.c ****  *             item on the sl_list, or NULL if there are no more items on
+ 321:Src/Lib/sl_list.c ****  *             the sl_list. This function is used when iterating through
+ 322:Src/Lib/sl_list.c ****  *             sl_lists.
+ 323:Src/Lib/sl_list.c ****  */
+ 324:Src/Lib/sl_list.c **** void *
+ 325:Src/Lib/sl_list.c **** sl_list_item_next(void *item)
+ 326:Src/Lib/sl_list.c **** {
+ 513              		.loc 1 326 1 is_stmt 1 view -0
+ 514              		.cfi_startproc
+ 515              		@ args = 0, pretend = 0, frame = 0
+ 516              		@ frame_needed = 0, uses_anonymous_args = 0
+ 517              		@ link register save eliminated.
+ 327:Src/Lib/sl_list.c ****   return item == NULL? NULL: ((struct sl_list *)item)->next;
+ 518              		.loc 1 327 3 view .LVU138
+ 519              		.loc 1 327 28 is_stmt 0 view .LVU139
+ 520 0000 08B1     		cbz	r0, .L40
+ 521              		.loc 1 327 28 discriminator 1 view .LVU140
+ 522 0002 0068     		ldr	r0, [r0]
+ 523              	.LVL46:
+ 524              		.loc 1 327 28 discriminator 1 view .LVU141
+ 525 0004 7047     		bx	lr
+ 526              	.LVL47:
+ 527              	.L40:
+ 328:Src/Lib/sl_list.c **** }
+ 528              		.loc 1 328 1 view .LVU142
+ 529 0006 7047     		bx	lr
+ 530              		.cfi_endproc
+ 531              	.LFE11:
+ 533              		.text
+ 534              	.Letext0:
+ 535              		.file 2 "Inc/Lib_inc/sl_list.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc3XfgjI.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 sl_list.c
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:20     .text.sl_list_init:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:26     .text.sl_list_init:00000000 sl_list_init
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:45     .text.sl_list_head:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:51     .text.sl_list_head:00000000 sl_list_head
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:69     .text.sl_list_copy:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:75     .text.sl_list_copy:00000000 sl_list_copy
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:94     .text.sl_list_tail:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:100    .text.sl_list_tail:00000000 sl_list_tail
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:136    .text.sl_list_chop:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:142    .text.sl_list_chop:00000000 sl_list_chop
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:199    .text.sl_list_pop:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:205    .text.sl_list_pop:00000000 sl_list_pop
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:236    .text.sl_list_remove:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:242    .text.sl_list_remove:00000000 sl_list_remove
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:312    .text.sl_list_add:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:318    .text.sl_list_add:00000000 sl_list_add
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:367    .text.sl_list_push:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:373    .text.sl_list_push:00000000 sl_list_push
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:408    .text.sl_list_length:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:414    .text.sl_list_length:00000000 sl_list_length
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:454    .text.sl_list_insert:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:460    .text.sl_list_insert:00000000 sl_list_insert
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:504    .text.sl_list_item_next:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc3XfgjI.s:510    .text.sl_list_item_next:00000000 sl_list_item_next
+
+NO UNDEFINED SYMBOLS

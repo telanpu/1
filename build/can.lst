@@ -1,0 +1,558 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"can.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.MX_CAN1_Init,"ax",%progbits
+  20              		.align	1
+  21              		.global	MX_CAN1_Init
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	MX_CAN1_Init:
+  27              	.LFB130:
+  28              		.file 1 "Src/can.c"
+   1:Src/can.c     **** /**
+   2:Src/can.c     ****   ******************************************************************************
+   3:Src/can.c     ****   * File Name          : CAN.c
+   4:Src/can.c     ****   * Description        : This file provides code for the configuration
+   5:Src/can.c     ****   *                      of the CAN instances.
+   6:Src/can.c     ****   ******************************************************************************
+   7:Src/can.c     ****   * @attention
+   8:Src/can.c     ****   *
+   9:Src/can.c     ****   * <h2><center>&copy; Copyright (c) 2025 STMicroelectronics.
+  10:Src/can.c     ****   * All rights reserved.</center></h2>
+  11:Src/can.c     ****   *
+  12:Src/can.c     ****   * This software component is licensed by ST under Ultimate Liberty license
+  13:Src/can.c     ****   * SLA0044, the "License"; You may not use this file except in compliance with
+  14:Src/can.c     ****   * the License. You may obtain a copy of the License at:
+  15:Src/can.c     ****   *                             www.st.com/SLA0044
+  16:Src/can.c     ****   *
+  17:Src/can.c     ****   ******************************************************************************
+  18:Src/can.c     ****   */
+  19:Src/can.c     **** 
+  20:Src/can.c     **** /* Includes ------------------------------------------------------------------*/
+  21:Src/can.c     **** #include "can.h"
+  22:Src/can.c     **** 
+  23:Src/can.c     **** /* USER CODE BEGIN 0 */
+  24:Src/can.c     **** 
+  25:Src/can.c     **** /* USER CODE END 0 */
+  26:Src/can.c     **** 
+  27:Src/can.c     **** CAN_HandleTypeDef hcan1;
+  28:Src/can.c     **** 
+  29:Src/can.c     **** /* CAN1 init function */
+  30:Src/can.c     **** void MX_CAN1_Init(void)
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 2
+
+
+  31:Src/can.c     **** {
+  29              		.loc 1 31 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+  32:Src/can.c     **** 
+  33:Src/can.c     ****   hcan1.Instance = CAN1;
+  38              		.loc 1 33 3 view .LVU1
+  39              		.loc 1 33 18 is_stmt 0 view .LVU2
+  40 0002 0E48     		ldr	r0, .L5
+  41 0004 0E4B     		ldr	r3, .L5+4
+  42 0006 0360     		str	r3, [r0]
+  34:Src/can.c     ****   hcan1.Init.Prescaler = 12;
+  43              		.loc 1 34 3 is_stmt 1 view .LVU3
+  44              		.loc 1 34 24 is_stmt 0 view .LVU4
+  45 0008 0C23     		movs	r3, #12
+  46 000a 4360     		str	r3, [r0, #4]
+  35:Src/can.c     ****   hcan1.Init.Mode = CAN_MODE_NORMAL;
+  47              		.loc 1 35 3 is_stmt 1 view .LVU5
+  48              		.loc 1 35 19 is_stmt 0 view .LVU6
+  49 000c 0023     		movs	r3, #0
+  50 000e 8360     		str	r3, [r0, #8]
+  36:Src/can.c     ****   hcan1.Init.SyncJumpWidth = CAN_SJW_1TQ;
+  51              		.loc 1 36 3 is_stmt 1 view .LVU7
+  52              		.loc 1 36 28 is_stmt 0 view .LVU8
+  53 0010 C360     		str	r3, [r0, #12]
+  37:Src/can.c     ****   hcan1.Init.TimeSeg1 = CAN_BS1_4TQ;
+  54              		.loc 1 37 3 is_stmt 1 view .LVU9
+  55              		.loc 1 37 23 is_stmt 0 view .LVU10
+  56 0012 4FF44032 		mov	r2, #196608
+  57 0016 0261     		str	r2, [r0, #16]
+  38:Src/can.c     ****   hcan1.Init.TimeSeg2 = CAN_BS2_2TQ;
+  58              		.loc 1 38 3 is_stmt 1 view .LVU11
+  59              		.loc 1 38 23 is_stmt 0 view .LVU12
+  60 0018 4FF48012 		mov	r2, #1048576
+  61 001c 4261     		str	r2, [r0, #20]
+  39:Src/can.c     ****   hcan1.Init.TimeTriggeredMode = DISABLE;
+  62              		.loc 1 39 3 is_stmt 1 view .LVU13
+  63              		.loc 1 39 32 is_stmt 0 view .LVU14
+  64 001e 0376     		strb	r3, [r0, #24]
+  40:Src/can.c     ****   hcan1.Init.AutoBusOff = ENABLE;
+  65              		.loc 1 40 3 is_stmt 1 view .LVU15
+  66              		.loc 1 40 25 is_stmt 0 view .LVU16
+  67 0020 0122     		movs	r2, #1
+  68 0022 4276     		strb	r2, [r0, #25]
+  41:Src/can.c     ****   hcan1.Init.AutoWakeUp = ENABLE;
+  69              		.loc 1 41 3 is_stmt 1 view .LVU17
+  70              		.loc 1 41 25 is_stmt 0 view .LVU18
+  71 0024 8276     		strb	r2, [r0, #26]
+  42:Src/can.c     ****   hcan1.Init.AutoRetransmission = DISABLE;
+  72              		.loc 1 42 3 is_stmt 1 view .LVU19
+  73              		.loc 1 42 33 is_stmt 0 view .LVU20
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 3
+
+
+  74 0026 C376     		strb	r3, [r0, #27]
+  43:Src/can.c     ****   hcan1.Init.ReceiveFifoLocked = DISABLE;
+  75              		.loc 1 43 3 is_stmt 1 view .LVU21
+  76              		.loc 1 43 32 is_stmt 0 view .LVU22
+  77 0028 0377     		strb	r3, [r0, #28]
+  44:Src/can.c     ****   hcan1.Init.TransmitFifoPriority = DISABLE;
+  78              		.loc 1 44 3 is_stmt 1 view .LVU23
+  79              		.loc 1 44 35 is_stmt 0 view .LVU24
+  80 002a 4377     		strb	r3, [r0, #29]
+  45:Src/can.c     ****   if (HAL_CAN_Init(&hcan1) != HAL_OK)
+  81              		.loc 1 45 3 is_stmt 1 view .LVU25
+  82              		.loc 1 45 7 is_stmt 0 view .LVU26
+  83 002c FFF7FEFF 		bl	HAL_CAN_Init
+  84              	.LVL0:
+  85              		.loc 1 45 6 view .LVU27
+  86 0030 00B9     		cbnz	r0, .L4
+  87              	.L1:
+  46:Src/can.c     ****   {
+  47:Src/can.c     ****     Error_Handler();
+  48:Src/can.c     ****   }
+  49:Src/can.c     **** 
+  50:Src/can.c     **** }
+  88              		.loc 1 50 1 view .LVU28
+  89 0032 08BD     		pop	{r3, pc}
+  90              	.L4:
+  47:Src/can.c     ****   }
+  91              		.loc 1 47 5 is_stmt 1 view .LVU29
+  92 0034 FFF7FEFF 		bl	Error_Handler
+  93              	.LVL1:
+  94              		.loc 1 50 1 is_stmt 0 view .LVU30
+  95 0038 FBE7     		b	.L1
+  96              	.L6:
+  97 003a 00BF     		.align	2
+  98              	.L5:
+  99 003c 00000000 		.word	.LANCHOR0
+ 100 0040 00640040 		.word	1073767424
+ 101              		.cfi_endproc
+ 102              	.LFE130:
+ 104              		.section	.text.HAL_CAN_MspInit,"ax",%progbits
+ 105              		.align	1
+ 106              		.global	HAL_CAN_MspInit
+ 107              		.syntax unified
+ 108              		.thumb
+ 109              		.thumb_func
+ 111              	HAL_CAN_MspInit:
+ 112              	.LVL2:
+ 113              	.LFB131:
+  51:Src/can.c     **** 
+  52:Src/can.c     **** void HAL_CAN_MspInit(CAN_HandleTypeDef* canHandle)
+  53:Src/can.c     **** {
+ 114              		.loc 1 53 1 is_stmt 1 view -0
+ 115              		.cfi_startproc
+ 116              		@ args = 0, pretend = 0, frame = 32
+ 117              		@ frame_needed = 0, uses_anonymous_args = 0
+ 118              		.loc 1 53 1 is_stmt 0 view .LVU32
+ 119 0000 10B5     		push	{r4, lr}
+ 120              	.LCFI1:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 4
+
+
+ 121              		.cfi_def_cfa_offset 8
+ 122              		.cfi_offset 4, -8
+ 123              		.cfi_offset 14, -4
+ 124 0002 88B0     		sub	sp, sp, #32
+ 125              	.LCFI2:
+ 126              		.cfi_def_cfa_offset 40
+  54:Src/can.c     **** 
+  55:Src/can.c     ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 127              		.loc 1 55 3 is_stmt 1 view .LVU33
+ 128              		.loc 1 55 20 is_stmt 0 view .LVU34
+ 129 0004 0023     		movs	r3, #0
+ 130 0006 0393     		str	r3, [sp, #12]
+ 131 0008 0493     		str	r3, [sp, #16]
+ 132 000a 0593     		str	r3, [sp, #20]
+ 133 000c 0693     		str	r3, [sp, #24]
+ 134 000e 0793     		str	r3, [sp, #28]
+  56:Src/can.c     ****   if(canHandle->Instance==CAN1)
+ 135              		.loc 1 56 3 is_stmt 1 view .LVU35
+ 136              		.loc 1 56 15 is_stmt 0 view .LVU36
+ 137 0010 0268     		ldr	r2, [r0]
+ 138              		.loc 1 56 5 view .LVU37
+ 139 0012 254B     		ldr	r3, .L11
+ 140 0014 9A42     		cmp	r2, r3
+ 141 0016 01D0     		beq	.L10
+ 142              	.LVL3:
+ 143              	.L7:
+  57:Src/can.c     ****   {
+  58:Src/can.c     ****   /* USER CODE BEGIN CAN1_MspInit 0 */
+  59:Src/can.c     **** 
+  60:Src/can.c     ****   /* USER CODE END CAN1_MspInit 0 */
+  61:Src/can.c     ****     /* CAN1 clock enable */
+  62:Src/can.c     ****     __HAL_RCC_CAN1_CLK_ENABLE();
+  63:Src/can.c     ****   
+  64:Src/can.c     ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+  65:Src/can.c     ****     /**CAN1 GPIO Configuration    
+  66:Src/can.c     ****     PB8     ------> CAN1_RX
+  67:Src/can.c     ****     PB9     ------> CAN1_TX 
+  68:Src/can.c     ****     */
+  69:Src/can.c     ****     GPIO_InitStruct.Pin = GPIO_PIN_8|GPIO_PIN_9;
+  70:Src/can.c     ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  71:Src/can.c     ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+  72:Src/can.c     ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+  73:Src/can.c     ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN1;
+  74:Src/can.c     ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  75:Src/can.c     **** 
+  76:Src/can.c     ****     /* CAN1 interrupt Init */
+  77:Src/can.c     ****     HAL_NVIC_SetPriority(CAN1_TX_IRQn, 5, 0);
+  78:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_TX_IRQn);
+  79:Src/can.c     ****     HAL_NVIC_SetPriority(CAN1_RX0_IRQn, 5, 0);
+  80:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_RX0_IRQn);
+  81:Src/can.c     ****     HAL_NVIC_SetPriority(CAN1_RX1_IRQn, 5, 0);
+  82:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_RX1_IRQn);
+  83:Src/can.c     ****     HAL_NVIC_SetPriority(CAN1_SCE_IRQn, 5, 0);
+  84:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_SCE_IRQn);
+  85:Src/can.c     ****   /* USER CODE BEGIN CAN1_MspInit 1 */
+  86:Src/can.c     **** 
+  87:Src/can.c     ****   /* USER CODE END CAN1_MspInit 1 */
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 5
+
+
+  88:Src/can.c     ****   }
+  89:Src/can.c     **** }
+ 144              		.loc 1 89 1 view .LVU38
+ 145 0018 08B0     		add	sp, sp, #32
+ 146              	.LCFI3:
+ 147              		.cfi_remember_state
+ 148              		.cfi_def_cfa_offset 8
+ 149              		@ sp needed
+ 150 001a 10BD     		pop	{r4, pc}
+ 151              	.LVL4:
+ 152              	.L10:
+ 153              	.LCFI4:
+ 154              		.cfi_restore_state
+  62:Src/can.c     ****   
+ 155              		.loc 1 62 5 is_stmt 1 view .LVU39
+ 156              	.LBB2:
+  62:Src/can.c     ****   
+ 157              		.loc 1 62 5 view .LVU40
+ 158 001c 0024     		movs	r4, #0
+ 159 001e 0194     		str	r4, [sp, #4]
+  62:Src/can.c     ****   
+ 160              		.loc 1 62 5 view .LVU41
+ 161 0020 03F5EA33 		add	r3, r3, #119808
+ 162 0024 1A6C     		ldr	r2, [r3, #64]
+ 163 0026 42F00072 		orr	r2, r2, #33554432
+ 164 002a 1A64     		str	r2, [r3, #64]
+  62:Src/can.c     ****   
+ 165              		.loc 1 62 5 view .LVU42
+ 166 002c 1A6C     		ldr	r2, [r3, #64]
+ 167 002e 02F00072 		and	r2, r2, #33554432
+ 168 0032 0192     		str	r2, [sp, #4]
+  62:Src/can.c     ****   
+ 169              		.loc 1 62 5 view .LVU43
+ 170 0034 019A     		ldr	r2, [sp, #4]
+ 171              	.LBE2:
+  62:Src/can.c     ****   
+ 172              		.loc 1 62 5 view .LVU44
+  64:Src/can.c     ****     /**CAN1 GPIO Configuration    
+ 173              		.loc 1 64 5 view .LVU45
+ 174              	.LBB3:
+  64:Src/can.c     ****     /**CAN1 GPIO Configuration    
+ 175              		.loc 1 64 5 view .LVU46
+ 176 0036 0294     		str	r4, [sp, #8]
+  64:Src/can.c     ****     /**CAN1 GPIO Configuration    
+ 177              		.loc 1 64 5 view .LVU47
+ 178 0038 1A6B     		ldr	r2, [r3, #48]
+ 179 003a 42F00202 		orr	r2, r2, #2
+ 180 003e 1A63     		str	r2, [r3, #48]
+  64:Src/can.c     ****     /**CAN1 GPIO Configuration    
+ 181              		.loc 1 64 5 view .LVU48
+ 182 0040 1B6B     		ldr	r3, [r3, #48]
+ 183 0042 03F00203 		and	r3, r3, #2
+ 184 0046 0293     		str	r3, [sp, #8]
+  64:Src/can.c     ****     /**CAN1 GPIO Configuration    
+ 185              		.loc 1 64 5 view .LVU49
+ 186 0048 029B     		ldr	r3, [sp, #8]
+ 187              	.LBE3:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 6
+
+
+  64:Src/can.c     ****     /**CAN1 GPIO Configuration    
+ 188              		.loc 1 64 5 view .LVU50
+  69:Src/can.c     ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 189              		.loc 1 69 5 view .LVU51
+  69:Src/can.c     ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 190              		.loc 1 69 25 is_stmt 0 view .LVU52
+ 191 004a 4FF44073 		mov	r3, #768
+ 192 004e 0393     		str	r3, [sp, #12]
+  70:Src/can.c     ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 193              		.loc 1 70 5 is_stmt 1 view .LVU53
+  70:Src/can.c     ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 194              		.loc 1 70 26 is_stmt 0 view .LVU54
+ 195 0050 0223     		movs	r3, #2
+ 196 0052 0493     		str	r3, [sp, #16]
+  71:Src/can.c     ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 197              		.loc 1 71 5 is_stmt 1 view .LVU55
+  72:Src/can.c     ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN1;
+ 198              		.loc 1 72 5 view .LVU56
+  72:Src/can.c     ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN1;
+ 199              		.loc 1 72 27 is_stmt 0 view .LVU57
+ 200 0054 0323     		movs	r3, #3
+ 201 0056 0693     		str	r3, [sp, #24]
+  73:Src/can.c     ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 202              		.loc 1 73 5 is_stmt 1 view .LVU58
+  73:Src/can.c     ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 203              		.loc 1 73 31 is_stmt 0 view .LVU59
+ 204 0058 0923     		movs	r3, #9
+ 205 005a 0793     		str	r3, [sp, #28]
+  74:Src/can.c     **** 
+ 206              		.loc 1 74 5 is_stmt 1 view .LVU60
+ 207 005c 03A9     		add	r1, sp, #12
+ 208 005e 1348     		ldr	r0, .L11+4
+ 209              	.LVL5:
+  74:Src/can.c     **** 
+ 210              		.loc 1 74 5 is_stmt 0 view .LVU61
+ 211 0060 FFF7FEFF 		bl	HAL_GPIO_Init
+ 212              	.LVL6:
+  77:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_TX_IRQn);
+ 213              		.loc 1 77 5 is_stmt 1 view .LVU62
+ 214 0064 2246     		mov	r2, r4
+ 215 0066 0521     		movs	r1, #5
+ 216 0068 1320     		movs	r0, #19
+ 217 006a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 218              	.LVL7:
+  78:Src/can.c     ****     HAL_NVIC_SetPriority(CAN1_RX0_IRQn, 5, 0);
+ 219              		.loc 1 78 5 view .LVU63
+ 220 006e 1320     		movs	r0, #19
+ 221 0070 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 222              	.LVL8:
+  79:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_RX0_IRQn);
+ 223              		.loc 1 79 5 view .LVU64
+ 224 0074 2246     		mov	r2, r4
+ 225 0076 0521     		movs	r1, #5
+ 226 0078 1420     		movs	r0, #20
+ 227 007a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 228              	.LVL9:
+  80:Src/can.c     ****     HAL_NVIC_SetPriority(CAN1_RX1_IRQn, 5, 0);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 7
+
+
+ 229              		.loc 1 80 5 view .LVU65
+ 230 007e 1420     		movs	r0, #20
+ 231 0080 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 232              	.LVL10:
+  81:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_RX1_IRQn);
+ 233              		.loc 1 81 5 view .LVU66
+ 234 0084 2246     		mov	r2, r4
+ 235 0086 0521     		movs	r1, #5
+ 236 0088 1520     		movs	r0, #21
+ 237 008a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 238              	.LVL11:
+  82:Src/can.c     ****     HAL_NVIC_SetPriority(CAN1_SCE_IRQn, 5, 0);
+ 239              		.loc 1 82 5 view .LVU67
+ 240 008e 1520     		movs	r0, #21
+ 241 0090 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 242              	.LVL12:
+  83:Src/can.c     ****     HAL_NVIC_EnableIRQ(CAN1_SCE_IRQn);
+ 243              		.loc 1 83 5 view .LVU68
+ 244 0094 2246     		mov	r2, r4
+ 245 0096 0521     		movs	r1, #5
+ 246 0098 1620     		movs	r0, #22
+ 247 009a FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 248              	.LVL13:
+  84:Src/can.c     ****   /* USER CODE BEGIN CAN1_MspInit 1 */
+ 249              		.loc 1 84 5 view .LVU69
+ 250 009e 1620     		movs	r0, #22
+ 251 00a0 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 252              	.LVL14:
+ 253              		.loc 1 89 1 is_stmt 0 view .LVU70
+ 254 00a4 B8E7     		b	.L7
+ 255              	.L12:
+ 256 00a6 00BF     		.align	2
+ 257              	.L11:
+ 258 00a8 00640040 		.word	1073767424
+ 259 00ac 00040240 		.word	1073873920
+ 260              		.cfi_endproc
+ 261              	.LFE131:
+ 263              		.section	.text.HAL_CAN_MspDeInit,"ax",%progbits
+ 264              		.align	1
+ 265              		.global	HAL_CAN_MspDeInit
+ 266              		.syntax unified
+ 267              		.thumb
+ 268              		.thumb_func
+ 270              	HAL_CAN_MspDeInit:
+ 271              	.LVL15:
+ 272              	.LFB132:
+  90:Src/can.c     **** 
+  91:Src/can.c     **** void HAL_CAN_MspDeInit(CAN_HandleTypeDef* canHandle)
+  92:Src/can.c     **** {
+ 273              		.loc 1 92 1 is_stmt 1 view -0
+ 274              		.cfi_startproc
+ 275              		@ args = 0, pretend = 0, frame = 0
+ 276              		@ frame_needed = 0, uses_anonymous_args = 0
+ 277              		.loc 1 92 1 is_stmt 0 view .LVU72
+ 278 0000 08B5     		push	{r3, lr}
+ 279              	.LCFI5:
+ 280              		.cfi_def_cfa_offset 8
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 8
+
+
+ 281              		.cfi_offset 3, -8
+ 282              		.cfi_offset 14, -4
+  93:Src/can.c     **** 
+  94:Src/can.c     ****   if(canHandle->Instance==CAN1)
+ 283              		.loc 1 94 3 is_stmt 1 view .LVU73
+ 284              		.loc 1 94 15 is_stmt 0 view .LVU74
+ 285 0002 0268     		ldr	r2, [r0]
+ 286              		.loc 1 94 5 view .LVU75
+ 287 0004 0D4B     		ldr	r3, .L17
+ 288 0006 9A42     		cmp	r2, r3
+ 289 0008 00D0     		beq	.L16
+ 290              	.LVL16:
+ 291              	.L13:
+  95:Src/can.c     ****   {
+  96:Src/can.c     ****   /* USER CODE BEGIN CAN1_MspDeInit 0 */
+  97:Src/can.c     **** 
+  98:Src/can.c     ****   /* USER CODE END CAN1_MspDeInit 0 */
+  99:Src/can.c     ****     /* Peripheral clock disable */
+ 100:Src/can.c     ****     __HAL_RCC_CAN1_CLK_DISABLE();
+ 101:Src/can.c     ****   
+ 102:Src/can.c     ****     /**CAN1 GPIO Configuration    
+ 103:Src/can.c     ****     PB8     ------> CAN1_RX
+ 104:Src/can.c     ****     PB9     ------> CAN1_TX 
+ 105:Src/can.c     ****     */
+ 106:Src/can.c     ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_8|GPIO_PIN_9);
+ 107:Src/can.c     **** 
+ 108:Src/can.c     ****     /* CAN1 interrupt Deinit */
+ 109:Src/can.c     ****     HAL_NVIC_DisableIRQ(CAN1_TX_IRQn);
+ 110:Src/can.c     ****     HAL_NVIC_DisableIRQ(CAN1_RX0_IRQn);
+ 111:Src/can.c     ****     HAL_NVIC_DisableIRQ(CAN1_RX1_IRQn);
+ 112:Src/can.c     ****     HAL_NVIC_DisableIRQ(CAN1_SCE_IRQn);
+ 113:Src/can.c     ****   /* USER CODE BEGIN CAN1_MspDeInit 1 */
+ 114:Src/can.c     **** 
+ 115:Src/can.c     ****   /* USER CODE END CAN1_MspDeInit 1 */
+ 116:Src/can.c     ****   }
+ 117:Src/can.c     **** } 
+ 292              		.loc 1 117 1 view .LVU76
+ 293 000a 08BD     		pop	{r3, pc}
+ 294              	.LVL17:
+ 295              	.L16:
+ 100:Src/can.c     ****   
+ 296              		.loc 1 100 5 is_stmt 1 view .LVU77
+ 297 000c 0C4A     		ldr	r2, .L17+4
+ 298 000e 136C     		ldr	r3, [r2, #64]
+ 299 0010 23F00073 		bic	r3, r3, #33554432
+ 300 0014 1364     		str	r3, [r2, #64]
+ 106:Src/can.c     **** 
+ 301              		.loc 1 106 5 view .LVU78
+ 302 0016 4FF44071 		mov	r1, #768
+ 303 001a 0A48     		ldr	r0, .L17+8
+ 304              	.LVL18:
+ 106:Src/can.c     **** 
+ 305              		.loc 1 106 5 is_stmt 0 view .LVU79
+ 306 001c FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 307              	.LVL19:
+ 109:Src/can.c     ****     HAL_NVIC_DisableIRQ(CAN1_RX0_IRQn);
+ 308              		.loc 1 109 5 is_stmt 1 view .LVU80
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 9
+
+
+ 309 0020 1320     		movs	r0, #19
+ 310 0022 FFF7FEFF 		bl	HAL_NVIC_DisableIRQ
+ 311              	.LVL20:
+ 110:Src/can.c     ****     HAL_NVIC_DisableIRQ(CAN1_RX1_IRQn);
+ 312              		.loc 1 110 5 view .LVU81
+ 313 0026 1420     		movs	r0, #20
+ 314 0028 FFF7FEFF 		bl	HAL_NVIC_DisableIRQ
+ 315              	.LVL21:
+ 111:Src/can.c     ****     HAL_NVIC_DisableIRQ(CAN1_SCE_IRQn);
+ 316              		.loc 1 111 5 view .LVU82
+ 317 002c 1520     		movs	r0, #21
+ 318 002e FFF7FEFF 		bl	HAL_NVIC_DisableIRQ
+ 319              	.LVL22:
+ 112:Src/can.c     ****   /* USER CODE BEGIN CAN1_MspDeInit 1 */
+ 320              		.loc 1 112 5 view .LVU83
+ 321 0032 1620     		movs	r0, #22
+ 322 0034 FFF7FEFF 		bl	HAL_NVIC_DisableIRQ
+ 323              	.LVL23:
+ 324              		.loc 1 117 1 is_stmt 0 view .LVU84
+ 325 0038 E7E7     		b	.L13
+ 326              	.L18:
+ 327 003a 00BF     		.align	2
+ 328              	.L17:
+ 329 003c 00640040 		.word	1073767424
+ 330 0040 00380240 		.word	1073887232
+ 331 0044 00040240 		.word	1073873920
+ 332              		.cfi_endproc
+ 333              	.LFE132:
+ 335              		.global	hcan1
+ 336              		.section	.bss.hcan1,"aw",%nobits
+ 337              		.align	2
+ 338              		.set	.LANCHOR0,. + 0
+ 341              	hcan1:
+ 342 0000 00000000 		.space	40
+ 342      00000000 
+ 342      00000000 
+ 342      00000000 
+ 342      00000000 
+ 343              		.text
+ 344              	.Letext0:
+ 345              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 346              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 347              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 348              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 349              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 350              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 351              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
+ 352              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h"
+ 353              		.file 10 "Inc/main.h"
+ 354              		.file 11 "Inc/can.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccBE38Df.s 			page 10
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 can.c
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:20     .text.MX_CAN1_Init:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:26     .text.MX_CAN1_Init:00000000 MX_CAN1_Init
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:99     .text.MX_CAN1_Init:0000003c $d
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:105    .text.HAL_CAN_MspInit:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:111    .text.HAL_CAN_MspInit:00000000 HAL_CAN_MspInit
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:258    .text.HAL_CAN_MspInit:000000a8 $d
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:264    .text.HAL_CAN_MspDeInit:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:270    .text.HAL_CAN_MspDeInit:00000000 HAL_CAN_MspDeInit
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:329    .text.HAL_CAN_MspDeInit:0000003c $d
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:341    .bss.hcan1:00000000 hcan1
+C:\Users\User\AppData\Local\Temp\ccBE38Df.s:337    .bss.hcan1:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_CAN_Init
+Error_Handler
+HAL_GPIO_Init
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ
+HAL_GPIO_DeInit
+HAL_NVIC_DisableIRQ

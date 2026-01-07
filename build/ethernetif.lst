@@ -1,0 +1,2423 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"ethernetif.c"
+  16              		.section	.rodata.str1.4,"aMS",%progbits,1
+  17              		.align	2
+  18              	.LC0:
+  19 0000 45746849 		.ascii	"EthIf\000"
+  19      6600
+  20              		.text
+  21              	.Ltext0:
+  22              		.cfi_sections	.debug_frame
+  23              		.section	.text.low_level_input,"ax",%progbits
+  24              		.align	1
+  25              		.syntax unified
+  26              		.thumb
+  27              		.thumb_func
+  29              	low_level_input:
+  30              	.LVL0:
+  31              	.LFB165:
+  32              		.file 1 "Src/ethernetif.c"
+   1:Src/ethernetif.c **** /**
+   2:Src/ethernetif.c ****   ******************************************************************************
+   3:Src/ethernetif.c ****   * File Name          : ethernetif.c
+   4:Src/ethernetif.c ****   * Description        : This file provides code for the configuration
+   5:Src/ethernetif.c ****   *                      of the ethernetif.c MiddleWare.
+   6:Src/ethernetif.c ****   ******************************************************************************
+   7:Src/ethernetif.c ****   * @attention
+   8:Src/ethernetif.c ****   *
+   9:Src/ethernetif.c ****   * <h2><center>&copy; Copyright (c) 2025 STMicroelectronics.
+  10:Src/ethernetif.c ****   * All rights reserved.</center></h2>
+  11:Src/ethernetif.c ****   *
+  12:Src/ethernetif.c ****   * This software component is licensed by ST under Ultimate Liberty license
+  13:Src/ethernetif.c ****   * SLA0044, the "License"; You may not use this file except in compliance with
+  14:Src/ethernetif.c ****   * the License. You may obtain a copy of the License at:
+  15:Src/ethernetif.c ****   *                             www.st.com/SLA0044
+  16:Src/ethernetif.c ****   *
+  17:Src/ethernetif.c ****   ******************************************************************************
+  18:Src/ethernetif.c ****   */
+  19:Src/ethernetif.c **** 
+  20:Src/ethernetif.c **** /* Includes ------------------------------------------------------------------*/
+  21:Src/ethernetif.c **** #include "main.h"
+  22:Src/ethernetif.c **** #include "lwip/opt.h"
+  23:Src/ethernetif.c **** 
+  24:Src/ethernetif.c **** #include "lwip/timeouts.h"
+  25:Src/ethernetif.c **** #include "netif/ethernet.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 2
+
+
+  26:Src/ethernetif.c **** #include "netif/etharp.h"
+  27:Src/ethernetif.c **** #include "lwip/ethip6.h"
+  28:Src/ethernetif.c **** #include "ethernetif.h"
+  29:Src/ethernetif.c **** #include <string.h>
+  30:Src/ethernetif.c **** #include "cmsis_os.h"
+  31:Src/ethernetif.c **** /* Within 'USER CODE' section, code will be kept by default at each generation */
+  32:Src/ethernetif.c **** /* USER CODE BEGIN 0 */
+  33:Src/ethernetif.c **** 
+  34:Src/ethernetif.c **** /* USER CODE END 0 */
+  35:Src/ethernetif.c **** 
+  36:Src/ethernetif.c **** /* Private define ------------------------------------------------------------*/
+  37:Src/ethernetif.c **** /* The time to block waiting for input. */
+  38:Src/ethernetif.c **** #define TIME_WAITING_FOR_INPUT ( portMAX_DELAY )
+  39:Src/ethernetif.c **** /* Stack size of the interface thread */
+  40:Src/ethernetif.c **** #define INTERFACE_THREAD_STACK_SIZE ( 350 )
+  41:Src/ethernetif.c **** /* Network interface name */
+  42:Src/ethernetif.c **** #define IFNAME0 's'
+  43:Src/ethernetif.c **** #define IFNAME1 't'
+  44:Src/ethernetif.c **** 
+  45:Src/ethernetif.c **** /* USER CODE BEGIN 1 */
+  46:Src/ethernetif.c **** 
+  47:Src/ethernetif.c **** /* USER CODE END 1 */
+  48:Src/ethernetif.c **** 
+  49:Src/ethernetif.c **** /* Private variables ---------------------------------------------------------*/
+  50:Src/ethernetif.c **** #if defined ( __ICCARM__ ) /*!< IAR Compiler */
+  51:Src/ethernetif.c ****   #pragma data_alignment=4   
+  52:Src/ethernetif.c **** #endif
+  53:Src/ethernetif.c **** __ALIGN_BEGIN ETH_DMADescTypeDef  DMARxDscrTab[ETH_RXBUFNB] __ALIGN_END;/* Ethernet Rx MA Descripto
+  54:Src/ethernetif.c **** 
+  55:Src/ethernetif.c **** #if defined ( __ICCARM__ ) /*!< IAR Compiler */
+  56:Src/ethernetif.c ****   #pragma data_alignment=4   
+  57:Src/ethernetif.c **** #endif
+  58:Src/ethernetif.c **** __ALIGN_BEGIN ETH_DMADescTypeDef  DMATxDscrTab[ETH_TXBUFNB] __ALIGN_END;/* Ethernet Tx DMA Descript
+  59:Src/ethernetif.c **** 
+  60:Src/ethernetif.c **** #if defined ( __ICCARM__ ) /*!< IAR Compiler */
+  61:Src/ethernetif.c ****   #pragma data_alignment=4   
+  62:Src/ethernetif.c **** #endif
+  63:Src/ethernetif.c **** __ALIGN_BEGIN uint8_t Rx_Buff[ETH_RXBUFNB][ETH_RX_BUF_SIZE] __ALIGN_END; /* Ethernet Receive Buffer
+  64:Src/ethernetif.c **** 
+  65:Src/ethernetif.c **** #if defined ( __ICCARM__ ) /*!< IAR Compiler */
+  66:Src/ethernetif.c ****   #pragma data_alignment=4   
+  67:Src/ethernetif.c **** #endif
+  68:Src/ethernetif.c **** __ALIGN_BEGIN uint8_t Tx_Buff[ETH_TXBUFNB][ETH_TX_BUF_SIZE] __ALIGN_END; /* Ethernet Transmit Buffe
+  69:Src/ethernetif.c **** 
+  70:Src/ethernetif.c **** /* USER CODE BEGIN 2 */
+  71:Src/ethernetif.c **** 
+  72:Src/ethernetif.c **** /* USER CODE END 2 */
+  73:Src/ethernetif.c **** 
+  74:Src/ethernetif.c **** /* Semaphore to signal incoming packets */
+  75:Src/ethernetif.c **** osSemaphoreId s_xSemaphore = NULL;
+  76:Src/ethernetif.c **** /* Global Ethernet handle */
+  77:Src/ethernetif.c **** ETH_HandleTypeDef heth;
+  78:Src/ethernetif.c **** 
+  79:Src/ethernetif.c **** /* USER CODE BEGIN 3 */
+  80:Src/ethernetif.c **** 
+  81:Src/ethernetif.c **** /* USER CODE END 3 */
+  82:Src/ethernetif.c **** 
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 3
+
+
+  83:Src/ethernetif.c **** /* Private functions ---------------------------------------------------------*/
+  84:Src/ethernetif.c **** 
+  85:Src/ethernetif.c **** void HAL_ETH_MspInit(ETH_HandleTypeDef* ethHandle)
+  86:Src/ethernetif.c **** {
+  87:Src/ethernetif.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+  88:Src/ethernetif.c ****   if(ethHandle->Instance==ETH)
+  89:Src/ethernetif.c ****   {
+  90:Src/ethernetif.c ****   /* USER CODE BEGIN ETH_MspInit 0 */
+  91:Src/ethernetif.c **** 
+  92:Src/ethernetif.c ****   /* USER CODE END ETH_MspInit 0 */
+  93:Src/ethernetif.c ****     /* Enable Peripheral clock */
+  94:Src/ethernetif.c ****     __HAL_RCC_ETH_CLK_ENABLE();
+  95:Src/ethernetif.c ****   
+  96:Src/ethernetif.c ****     __HAL_RCC_GPIOC_CLK_ENABLE();
+  97:Src/ethernetif.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+  98:Src/ethernetif.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+  99:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 100:Src/ethernetif.c ****     PC1     ------> ETH_MDC
+ 101:Src/ethernetif.c ****     PA1     ------> ETH_REF_CLK
+ 102:Src/ethernetif.c ****     PA2     ------> ETH_MDIO
+ 103:Src/ethernetif.c ****     PA7     ------> ETH_CRS_DV
+ 104:Src/ethernetif.c ****     PC4     ------> ETH_RXD0
+ 105:Src/ethernetif.c ****     PC5     ------> ETH_RXD1
+ 106:Src/ethernetif.c ****     PB11     ------> ETH_TX_EN
+ 107:Src/ethernetif.c ****     PB12     ------> ETH_TXD0
+ 108:Src/ethernetif.c ****     PB13     ------> ETH_TXD1 
+ 109:Src/ethernetif.c ****     */
+ 110:Src/ethernetif.c ****     GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_4|GPIO_PIN_5;
+ 111:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 112:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 113:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 114:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 115:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+ 116:Src/ethernetif.c **** 
+ 117:Src/ethernetif.c ****     GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_7;
+ 118:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 119:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 120:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 121:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 122:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 123:Src/ethernetif.c **** 
+ 124:Src/ethernetif.c ****     GPIO_InitStruct.Pin = GPIO_PIN_11|GPIO_PIN_12|GPIO_PIN_13;
+ 125:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 126:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 127:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 128:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 129:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 130:Src/ethernetif.c **** 
+ 131:Src/ethernetif.c ****     /* Peripheral interrupt init */
+ 132:Src/ethernetif.c ****     HAL_NVIC_SetPriority(ETH_IRQn, 5, 0);
+ 133:Src/ethernetif.c ****     HAL_NVIC_EnableIRQ(ETH_IRQn);
+ 134:Src/ethernetif.c ****   /* USER CODE BEGIN ETH_MspInit 1 */
+ 135:Src/ethernetif.c **** 
+ 136:Src/ethernetif.c ****   /* USER CODE END ETH_MspInit 1 */
+ 137:Src/ethernetif.c ****   }
+ 138:Src/ethernetif.c **** }
+ 139:Src/ethernetif.c **** 
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 4
+
+
+ 140:Src/ethernetif.c **** void HAL_ETH_MspDeInit(ETH_HandleTypeDef* ethHandle)
+ 141:Src/ethernetif.c **** {
+ 142:Src/ethernetif.c ****   if(ethHandle->Instance==ETH)
+ 143:Src/ethernetif.c ****   {
+ 144:Src/ethernetif.c ****   /* USER CODE BEGIN ETH_MspDeInit 0 */
+ 145:Src/ethernetif.c **** 
+ 146:Src/ethernetif.c ****   /* USER CODE END ETH_MspDeInit 0 */
+ 147:Src/ethernetif.c ****     /* Peripheral clock disable */
+ 148:Src/ethernetif.c ****     __HAL_RCC_ETH_CLK_DISABLE();
+ 149:Src/ethernetif.c ****   
+ 150:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 151:Src/ethernetif.c ****     PC1     ------> ETH_MDC
+ 152:Src/ethernetif.c ****     PA1     ------> ETH_REF_CLK
+ 153:Src/ethernetif.c ****     PA2     ------> ETH_MDIO
+ 154:Src/ethernetif.c ****     PA7     ------> ETH_CRS_DV
+ 155:Src/ethernetif.c ****     PC4     ------> ETH_RXD0
+ 156:Src/ethernetif.c ****     PC5     ------> ETH_RXD1
+ 157:Src/ethernetif.c ****     PB11     ------> ETH_TX_EN
+ 158:Src/ethernetif.c ****     PB12     ------> ETH_TXD0
+ 159:Src/ethernetif.c ****     PB13     ------> ETH_TXD1 
+ 160:Src/ethernetif.c ****     */
+ 161:Src/ethernetif.c ****     HAL_GPIO_DeInit(GPIOC, GPIO_PIN_1|GPIO_PIN_4|GPIO_PIN_5);
+ 162:Src/ethernetif.c **** 
+ 163:Src/ethernetif.c ****     HAL_GPIO_DeInit(GPIOA, GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_7);
+ 164:Src/ethernetif.c **** 
+ 165:Src/ethernetif.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_11|GPIO_PIN_12|GPIO_PIN_13);
+ 166:Src/ethernetif.c **** 
+ 167:Src/ethernetif.c ****     /* Peripheral interrupt Deinit*/
+ 168:Src/ethernetif.c ****     HAL_NVIC_DisableIRQ(ETH_IRQn);
+ 169:Src/ethernetif.c **** 
+ 170:Src/ethernetif.c ****   /* USER CODE BEGIN ETH_MspDeInit 1 */
+ 171:Src/ethernetif.c **** 
+ 172:Src/ethernetif.c ****   /* USER CODE END ETH_MspDeInit 1 */
+ 173:Src/ethernetif.c ****   }
+ 174:Src/ethernetif.c **** }
+ 175:Src/ethernetif.c **** 
+ 176:Src/ethernetif.c **** /**
+ 177:Src/ethernetif.c ****   * @brief  Ethernet Rx Transfer completed callback
+ 178:Src/ethernetif.c ****   * @param  heth: ETH handle
+ 179:Src/ethernetif.c ****   * @retval None
+ 180:Src/ethernetif.c ****   */
+ 181:Src/ethernetif.c **** void HAL_ETH_RxCpltCallback(ETH_HandleTypeDef *heth)
+ 182:Src/ethernetif.c **** {
+ 183:Src/ethernetif.c ****   osSemaphoreRelease(s_xSemaphore);
+ 184:Src/ethernetif.c **** }
+ 185:Src/ethernetif.c **** 
+ 186:Src/ethernetif.c **** /* USER CODE BEGIN 4 */
+ 187:Src/ethernetif.c **** 
+ 188:Src/ethernetif.c **** /* USER CODE END 4 */
+ 189:Src/ethernetif.c **** 
+ 190:Src/ethernetif.c **** /*******************************************************************************
+ 191:Src/ethernetif.c ****                        LL Driver Interface ( LwIP stack --> ETH) 
+ 192:Src/ethernetif.c **** *******************************************************************************/
+ 193:Src/ethernetif.c **** /**
+ 194:Src/ethernetif.c ****  * In this function, the hardware should be initialized.
+ 195:Src/ethernetif.c ****  * Called from ethernetif_init().
+ 196:Src/ethernetif.c ****  *
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 5
+
+
+ 197:Src/ethernetif.c ****  * @param netif the already initialized lwip network interface structure
+ 198:Src/ethernetif.c ****  *        for this ethernetif
+ 199:Src/ethernetif.c ****  */
+ 200:Src/ethernetif.c **** static void low_level_init(struct netif *netif)
+ 201:Src/ethernetif.c **** { 
+ 202:Src/ethernetif.c ****   HAL_StatusTypeDef hal_eth_init_status;
+ 203:Src/ethernetif.c ****   
+ 204:Src/ethernetif.c **** /* Init ETH */
+ 205:Src/ethernetif.c **** 
+ 206:Src/ethernetif.c ****    uint8_t MACAddr[6] ;
+ 207:Src/ethernetif.c ****   heth.Instance = ETH;
+ 208:Src/ethernetif.c ****   heth.Init.AutoNegotiation = ETH_AUTONEGOTIATION_ENABLE;
+ 209:Src/ethernetif.c ****   heth.Init.PhyAddress = PHY_USER_NAME_PHY_ADDRESS;
+ 210:Src/ethernetif.c ****   MACAddr[0] = 0x00;
+ 211:Src/ethernetif.c ****   MACAddr[1] = 0x80;
+ 212:Src/ethernetif.c ****   MACAddr[2] = 0xE1;
+ 213:Src/ethernetif.c ****   MACAddr[3] = 0x00;
+ 214:Src/ethernetif.c ****   MACAddr[4] = 0x00;
+ 215:Src/ethernetif.c ****   MACAddr[5] = 0x00;
+ 216:Src/ethernetif.c ****   heth.Init.MACAddr = &MACAddr[0];
+ 217:Src/ethernetif.c ****   heth.Init.RxMode = ETH_RXINTERRUPT_MODE;
+ 218:Src/ethernetif.c ****   heth.Init.ChecksumMode = ETH_CHECKSUM_BY_HARDWARE;
+ 219:Src/ethernetif.c ****   heth.Init.MediaInterface = ETH_MEDIA_INTERFACE_RMII;
+ 220:Src/ethernetif.c **** 
+ 221:Src/ethernetif.c ****   /* USER CODE BEGIN MACADDRESS */
+ 222:Src/ethernetif.c ****     
+ 223:Src/ethernetif.c ****   /* USER CODE END MACADDRESS */
+ 224:Src/ethernetif.c **** 
+ 225:Src/ethernetif.c ****   hal_eth_init_status = HAL_ETH_Init(&heth);
+ 226:Src/ethernetif.c **** 
+ 227:Src/ethernetif.c ****   if (hal_eth_init_status == HAL_OK)
+ 228:Src/ethernetif.c ****   {
+ 229:Src/ethernetif.c ****     /* Set netif link flag */  
+ 230:Src/ethernetif.c ****     netif->flags |= NETIF_FLAG_LINK_UP;
+ 231:Src/ethernetif.c ****   }
+ 232:Src/ethernetif.c ****   /* Initialize Tx Descriptors list: Chain Mode */
+ 233:Src/ethernetif.c ****   HAL_ETH_DMATxDescListInit(&heth, DMATxDscrTab, &Tx_Buff[0][0], ETH_TXBUFNB);
+ 234:Src/ethernetif.c ****      
+ 235:Src/ethernetif.c ****   /* Initialize Rx Descriptors list: Chain Mode  */
+ 236:Src/ethernetif.c ****   HAL_ETH_DMARxDescListInit(&heth, DMARxDscrTab, &Rx_Buff[0][0], ETH_RXBUFNB);
+ 237:Src/ethernetif.c ****  
+ 238:Src/ethernetif.c **** #if LWIP_ARP || LWIP_ETHERNET 
+ 239:Src/ethernetif.c **** 
+ 240:Src/ethernetif.c ****   /* set MAC hardware address length */
+ 241:Src/ethernetif.c ****   netif->hwaddr_len = ETH_HWADDR_LEN;
+ 242:Src/ethernetif.c ****   
+ 243:Src/ethernetif.c ****   /* set MAC hardware address */
+ 244:Src/ethernetif.c ****   netif->hwaddr[0] =  heth.Init.MACAddr[0];
+ 245:Src/ethernetif.c ****   netif->hwaddr[1] =  heth.Init.MACAddr[1];
+ 246:Src/ethernetif.c ****   netif->hwaddr[2] =  heth.Init.MACAddr[2];
+ 247:Src/ethernetif.c ****   netif->hwaddr[3] =  heth.Init.MACAddr[3];
+ 248:Src/ethernetif.c ****   netif->hwaddr[4] =  heth.Init.MACAddr[4];
+ 249:Src/ethernetif.c ****   netif->hwaddr[5] =  heth.Init.MACAddr[5];
+ 250:Src/ethernetif.c ****   
+ 251:Src/ethernetif.c ****   /* maximum transfer unit */
+ 252:Src/ethernetif.c ****   netif->mtu = 1500;
+ 253:Src/ethernetif.c ****   
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 6
+
+
+ 254:Src/ethernetif.c ****   /* Accept broadcast address and ARP traffic */
+ 255:Src/ethernetif.c ****   /* don't set NETIF_FLAG_ETHARP if this device is not an ethernet one */
+ 256:Src/ethernetif.c ****   #if LWIP_ARP
+ 257:Src/ethernetif.c ****     netif->flags |= NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP;
+ 258:Src/ethernetif.c ****   #else 
+ 259:Src/ethernetif.c ****     netif->flags |= NETIF_FLAG_BROADCAST;
+ 260:Src/ethernetif.c ****   #endif /* LWIP_ARP */
+ 261:Src/ethernetif.c ****   
+ 262:Src/ethernetif.c **** /* create a binary semaphore used for informing ethernetif of frame reception */
+ 263:Src/ethernetif.c ****   osSemaphoreDef(SEM);
+ 264:Src/ethernetif.c ****   s_xSemaphore = osSemaphoreCreate(osSemaphore(SEM), 1);
+ 265:Src/ethernetif.c **** 
+ 266:Src/ethernetif.c **** /* create the task that handles the ETH_MAC */
+ 267:Src/ethernetif.c ****   osThreadDef(EthIf, ethernetif_input, osPriorityRealtime, 0, INTERFACE_THREAD_STACK_SIZE);
+ 268:Src/ethernetif.c ****   osThreadCreate (osThread(EthIf), netif);
+ 269:Src/ethernetif.c ****   /* Enable MAC and DMA transmission and reception */
+ 270:Src/ethernetif.c ****   HAL_ETH_Start(&heth);
+ 271:Src/ethernetif.c **** 
+ 272:Src/ethernetif.c **** /* USER CODE BEGIN PHY_PRE_CONFIG */ 
+ 273:Src/ethernetif.c ****     
+ 274:Src/ethernetif.c **** /* USER CODE END PHY_PRE_CONFIG */
+ 275:Src/ethernetif.c ****   
+ 276:Src/ethernetif.c **** 
+ 277:Src/ethernetif.c **** /* USER CODE BEGIN PHY_POST_CONFIG */ 
+ 278:Src/ethernetif.c ****     
+ 279:Src/ethernetif.c **** /* USER CODE END PHY_POST_CONFIG */
+ 280:Src/ethernetif.c **** 
+ 281:Src/ethernetif.c **** #endif /* LWIP_ARP || LWIP_ETHERNET */
+ 282:Src/ethernetif.c **** 
+ 283:Src/ethernetif.c **** /* USER CODE BEGIN LOW_LEVEL_INIT */ 
+ 284:Src/ethernetif.c ****     
+ 285:Src/ethernetif.c **** /* USER CODE END LOW_LEVEL_INIT */
+ 286:Src/ethernetif.c **** }
+ 287:Src/ethernetif.c **** 
+ 288:Src/ethernetif.c **** /**
+ 289:Src/ethernetif.c ****  * This function should do the actual transmission of the packet. The packet is
+ 290:Src/ethernetif.c ****  * contained in the pbuf that is passed to the function. This pbuf
+ 291:Src/ethernetif.c ****  * might be chained.
+ 292:Src/ethernetif.c ****  *
+ 293:Src/ethernetif.c ****  * @param netif the lwip network interface structure for this ethernetif
+ 294:Src/ethernetif.c ****  * @param p the MAC packet to send (e.g. IP packet including MAC addresses and type)
+ 295:Src/ethernetif.c ****  * @return ERR_OK if the packet could be sent
+ 296:Src/ethernetif.c ****  *         an err_t value if the packet couldn't be sent
+ 297:Src/ethernetif.c ****  *
+ 298:Src/ethernetif.c ****  * @note Returning ERR_MEM here if a DMA queue of your MAC is full can lead to
+ 299:Src/ethernetif.c ****  *       strange results. You might consider waiting for space in the DMA queue
+ 300:Src/ethernetif.c ****  *       to become availale since the stack doesn't retry to send a packet
+ 301:Src/ethernetif.c ****  *       dropped because of memory failure (except for the TCP timers).
+ 302:Src/ethernetif.c ****  */
+ 303:Src/ethernetif.c **** 
+ 304:Src/ethernetif.c **** static err_t low_level_output(struct netif *netif, struct pbuf *p)
+ 305:Src/ethernetif.c **** {
+ 306:Src/ethernetif.c ****   err_t errval;
+ 307:Src/ethernetif.c ****   struct pbuf *q;
+ 308:Src/ethernetif.c ****   uint8_t *buffer = (uint8_t *)(heth.TxDesc->Buffer1Addr);
+ 309:Src/ethernetif.c ****   __IO ETH_DMADescTypeDef *DmaTxDesc;
+ 310:Src/ethernetif.c ****   uint32_t framelength = 0;
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 7
+
+
+ 311:Src/ethernetif.c ****   uint32_t bufferoffset = 0;
+ 312:Src/ethernetif.c ****   uint32_t byteslefttocopy = 0;
+ 313:Src/ethernetif.c ****   uint32_t payloadoffset = 0;
+ 314:Src/ethernetif.c ****   DmaTxDesc = heth.TxDesc;
+ 315:Src/ethernetif.c ****   bufferoffset = 0;
+ 316:Src/ethernetif.c ****   
+ 317:Src/ethernetif.c ****   /* copy frame from pbufs to driver buffers */
+ 318:Src/ethernetif.c ****   for(q = p; q != NULL; q = q->next)
+ 319:Src/ethernetif.c ****     {
+ 320:Src/ethernetif.c ****       /* Is this buffer available? If not, goto error */
+ 321:Src/ethernetif.c ****       if((DmaTxDesc->Status & ETH_DMATXDESC_OWN) != (uint32_t)RESET)
+ 322:Src/ethernetif.c ****       {
+ 323:Src/ethernetif.c ****         errval = ERR_USE;
+ 324:Src/ethernetif.c ****         goto error;
+ 325:Src/ethernetif.c ****       }
+ 326:Src/ethernetif.c ****     
+ 327:Src/ethernetif.c ****       /* Get bytes in current lwIP buffer */
+ 328:Src/ethernetif.c ****       byteslefttocopy = q->len;
+ 329:Src/ethernetif.c ****       payloadoffset = 0;
+ 330:Src/ethernetif.c ****     
+ 331:Src/ethernetif.c ****       /* Check if the length of data to copy is bigger than Tx buffer size*/
+ 332:Src/ethernetif.c ****       while( (byteslefttocopy + bufferoffset) > ETH_TX_BUF_SIZE )
+ 333:Src/ethernetif.c ****       {
+ 334:Src/ethernetif.c ****         /* Copy data to Tx buffer*/
+ 335:Src/ethernetif.c ****         memcpy( (uint8_t*)((uint8_t*)buffer + bufferoffset), (uint8_t*)((uint8_t*)q->payload + payl
+ 336:Src/ethernetif.c ****       
+ 337:Src/ethernetif.c ****         /* Point to next descriptor */
+ 338:Src/ethernetif.c ****         DmaTxDesc = (ETH_DMADescTypeDef *)(DmaTxDesc->Buffer2NextDescAddr);
+ 339:Src/ethernetif.c ****       
+ 340:Src/ethernetif.c ****         /* Check if the buffer is available */
+ 341:Src/ethernetif.c ****         if((DmaTxDesc->Status & ETH_DMATXDESC_OWN) != (uint32_t)RESET)
+ 342:Src/ethernetif.c ****         {
+ 343:Src/ethernetif.c ****           errval = ERR_USE;
+ 344:Src/ethernetif.c ****           goto error;
+ 345:Src/ethernetif.c ****         }
+ 346:Src/ethernetif.c ****       
+ 347:Src/ethernetif.c ****         buffer = (uint8_t *)(DmaTxDesc->Buffer1Addr);
+ 348:Src/ethernetif.c ****       
+ 349:Src/ethernetif.c ****         byteslefttocopy = byteslefttocopy - (ETH_TX_BUF_SIZE - bufferoffset);
+ 350:Src/ethernetif.c ****         payloadoffset = payloadoffset + (ETH_TX_BUF_SIZE - bufferoffset);
+ 351:Src/ethernetif.c ****         framelength = framelength + (ETH_TX_BUF_SIZE - bufferoffset);
+ 352:Src/ethernetif.c ****         bufferoffset = 0;
+ 353:Src/ethernetif.c ****       }
+ 354:Src/ethernetif.c ****     
+ 355:Src/ethernetif.c ****       /* Copy the remaining bytes */
+ 356:Src/ethernetif.c ****       memcpy( (uint8_t*)((uint8_t*)buffer + bufferoffset), (uint8_t*)((uint8_t*)q->payload + payloa
+ 357:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 358:Src/ethernetif.c ****       framelength = framelength + byteslefttocopy;
+ 359:Src/ethernetif.c ****     }
+ 360:Src/ethernetif.c ****   
+ 361:Src/ethernetif.c ****   /* Prepare transmit descriptors to give to DMA */ 
+ 362:Src/ethernetif.c ****   HAL_ETH_TransmitFrame(&heth, framelength);
+ 363:Src/ethernetif.c ****   
+ 364:Src/ethernetif.c ****   errval = ERR_OK;
+ 365:Src/ethernetif.c ****   
+ 366:Src/ethernetif.c **** error:
+ 367:Src/ethernetif.c ****   
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 8
+
+
+ 368:Src/ethernetif.c ****   /* When Transmit Underflow flag is set, clear it and issue a Transmit Poll Demand to resume trans
+ 369:Src/ethernetif.c ****   if ((heth.Instance->DMASR & ETH_DMASR_TUS) != (uint32_t)RESET)
+ 370:Src/ethernetif.c ****   {
+ 371:Src/ethernetif.c ****     /* Clear TUS ETHERNET DMA flag */
+ 372:Src/ethernetif.c ****     heth.Instance->DMASR = ETH_DMASR_TUS;
+ 373:Src/ethernetif.c **** 
+ 374:Src/ethernetif.c ****     /* Resume DMA transmission*/
+ 375:Src/ethernetif.c ****     heth.Instance->DMATPDR = 0;
+ 376:Src/ethernetif.c ****   }
+ 377:Src/ethernetif.c ****   return errval;
+ 378:Src/ethernetif.c **** }
+ 379:Src/ethernetif.c **** 
+ 380:Src/ethernetif.c **** /**
+ 381:Src/ethernetif.c ****  * Should allocate a pbuf and transfer the bytes of the incoming
+ 382:Src/ethernetif.c ****  * packet from the interface into the pbuf.
+ 383:Src/ethernetif.c ****  *
+ 384:Src/ethernetif.c ****  * @param netif the lwip network interface structure for this ethernetif
+ 385:Src/ethernetif.c ****  * @return a pbuf filled with the received packet (including MAC header)
+ 386:Src/ethernetif.c ****  *         NULL on memory error
+ 387:Src/ethernetif.c ****    */
+ 388:Src/ethernetif.c **** static struct pbuf * low_level_input(struct netif *netif)
+ 389:Src/ethernetif.c **** {
+  33              		.loc 1 389 1 view -0
+  34              		.cfi_startproc
+  35              		@ args = 0, pretend = 0, frame = 0
+  36              		@ frame_needed = 0, uses_anonymous_args = 0
+  37              		.loc 1 389 1 is_stmt 0 view .LVU1
+  38 0000 2DE9F047 		push	{r4, r5, r6, r7, r8, r9, r10, lr}
+  39              	.LCFI0:
+  40              		.cfi_def_cfa_offset 32
+  41              		.cfi_offset 4, -32
+  42              		.cfi_offset 5, -28
+  43              		.cfi_offset 6, -24
+  44              		.cfi_offset 7, -20
+  45              		.cfi_offset 8, -16
+  46              		.cfi_offset 9, -12
+  47              		.cfi_offset 10, -8
+  48              		.cfi_offset 14, -4
+ 390:Src/ethernetif.c ****   struct pbuf *p = NULL;
+  49              		.loc 1 390 3 is_stmt 1 view .LVU2
+  50              	.LVL1:
+ 391:Src/ethernetif.c ****   struct pbuf *q = NULL;
+  51              		.loc 1 391 3 view .LVU3
+ 392:Src/ethernetif.c ****   uint16_t len = 0;
+  52              		.loc 1 392 3 view .LVU4
+ 393:Src/ethernetif.c ****   uint8_t *buffer;
+  53              		.loc 1 393 3 view .LVU5
+ 394:Src/ethernetif.c ****   __IO ETH_DMADescTypeDef *dmarxdesc;
+  54              		.loc 1 394 3 view .LVU6
+ 395:Src/ethernetif.c ****   uint32_t bufferoffset = 0;
+  55              		.loc 1 395 3 view .LVU7
+ 396:Src/ethernetif.c ****   uint32_t payloadoffset = 0;
+  56              		.loc 1 396 3 view .LVU8
+ 397:Src/ethernetif.c ****   uint32_t byteslefttocopy = 0;
+  57              		.loc 1 397 3 view .LVU9
+ 398:Src/ethernetif.c ****   uint32_t i=0;
+  58              		.loc 1 398 3 view .LVU10
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 9
+
+
+ 399:Src/ethernetif.c ****   
+ 400:Src/ethernetif.c **** 
+ 401:Src/ethernetif.c ****   /* get received frame */
+ 402:Src/ethernetif.c ****   if (HAL_ETH_GetReceivedFrame_IT(&heth) != HAL_OK)
+  59              		.loc 1 402 3 view .LVU11
+  60              		.loc 1 402 7 is_stmt 0 view .LVU12
+  61 0004 3248     		ldr	r0, .L14
+  62              	.LVL2:
+  63              		.loc 1 402 7 view .LVU13
+  64 0006 FFF7FEFF 		bl	HAL_ETH_GetReceivedFrame_IT
+  65              	.LVL3:
+  66              		.loc 1 402 6 view .LVU14
+  67 000a 0028     		cmp	r0, #0
+  68 000c 5CD1     		bne	.L10
+ 403:Src/ethernetif.c ****     return NULL;
+ 404:Src/ethernetif.c ****   
+ 405:Src/ethernetif.c ****   /* Obtain the size of the packet and put it into the "len" variable. */
+ 406:Src/ethernetif.c ****   len = heth.RxFrameInfos.length;
+  69              		.loc 1 406 3 is_stmt 1 view .LVU15
+  70              		.loc 1 406 26 is_stmt 0 view .LVU16
+  71 000e 304B     		ldr	r3, .L14
+  72              		.loc 1 406 7 view .LVU17
+  73 0010 998F     		ldrh	r1, [r3, #60]
+  74              	.LVL4:
+ 407:Src/ethernetif.c ****   buffer = (uint8_t *)heth.RxFrameInfos.buffer;
+  75              		.loc 1 407 3 is_stmt 1 view .LVU18
+  76              		.loc 1 407 40 is_stmt 0 view .LVU19
+  77 0012 D3F84080 		ldr	r8, [r3, #64]
+  78              	.LVL5:
+ 408:Src/ethernetif.c ****   
+ 409:Src/ethernetif.c ****   if (len > 0)
+  79              		.loc 1 409 3 is_stmt 1 view .LVU20
+  80              		.loc 1 409 6 is_stmt 0 view .LVU21
+  81 0016 29B9     		cbnz	r1, .L13
+ 390:Src/ethernetif.c ****   struct pbuf *q = NULL;
+  82              		.loc 1 390 16 view .LVU22
+  83 0018 4FF0000A 		mov	r10, #0
+  84              	.LVL6:
+  85              	.L3:
+ 410:Src/ethernetif.c ****   {
+ 411:Src/ethernetif.c ****     /* We allocate a pbuf chain of pbufs from the Lwip buffer pool */
+ 412:Src/ethernetif.c ****     p = pbuf_alloc(PBUF_RAW, len, PBUF_POOL);
+ 413:Src/ethernetif.c ****   }
+ 414:Src/ethernetif.c ****   
+ 415:Src/ethernetif.c ****   if (p != NULL)
+ 416:Src/ethernetif.c ****   {
+ 417:Src/ethernetif.c ****     dmarxdesc = heth.RxFrameInfos.FSRxDesc;
+ 418:Src/ethernetif.c ****     bufferoffset = 0;
+ 419:Src/ethernetif.c ****     for(q = p; q != NULL; q = q->next)
+ 420:Src/ethernetif.c ****     {
+ 421:Src/ethernetif.c ****       byteslefttocopy = q->len;
+ 422:Src/ethernetif.c ****       payloadoffset = 0;
+ 423:Src/ethernetif.c ****       
+ 424:Src/ethernetif.c ****       /* Check if the length of bytes to copy in current pbuf is bigger than Rx buffer size*/
+ 425:Src/ethernetif.c ****       while( (byteslefttocopy + bufferoffset) > ETH_RX_BUF_SIZE )
+ 426:Src/ethernetif.c ****       {
+ 427:Src/ethernetif.c ****         /* Copy data to pbuf */
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 10
+
+
+ 428:Src/ethernetif.c ****         memcpy( (uint8_t*)((uint8_t*)q->payload + payloadoffset), (uint8_t*)((uint8_t*)buffer + buf
+ 429:Src/ethernetif.c ****         
+ 430:Src/ethernetif.c ****         /* Point to next descriptor */
+ 431:Src/ethernetif.c ****         dmarxdesc = (ETH_DMADescTypeDef *)(dmarxdesc->Buffer2NextDescAddr);
+ 432:Src/ethernetif.c ****         buffer = (uint8_t *)(dmarxdesc->Buffer1Addr);
+ 433:Src/ethernetif.c ****         
+ 434:Src/ethernetif.c ****         byteslefttocopy = byteslefttocopy - (ETH_RX_BUF_SIZE - bufferoffset);
+ 435:Src/ethernetif.c ****         payloadoffset = payloadoffset + (ETH_RX_BUF_SIZE - bufferoffset);
+ 436:Src/ethernetif.c ****         bufferoffset = 0;
+ 437:Src/ethernetif.c ****       }
+ 438:Src/ethernetif.c ****       /* Copy remaining data in pbuf */
+ 439:Src/ethernetif.c ****       memcpy( (uint8_t*)((uint8_t*)q->payload + payloadoffset), (uint8_t*)((uint8_t*)buffer + buffe
+ 440:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 441:Src/ethernetif.c ****     }
+ 442:Src/ethernetif.c ****   }  
+ 443:Src/ethernetif.c ****   
+ 444:Src/ethernetif.c ****     /* Release descriptors to DMA */
+ 445:Src/ethernetif.c ****     /* Point to first descriptor */
+ 446:Src/ethernetif.c ****     dmarxdesc = heth.RxFrameInfos.FSRxDesc;
+  86              		.loc 1 446 5 is_stmt 1 view .LVU23
+  87              		.loc 1 446 15 is_stmt 0 view .LVU24
+  88 001c 2C4B     		ldr	r3, .L14
+  89 001e 1B6B     		ldr	r3, [r3, #48]
+  90              	.LVL7:
+ 447:Src/ethernetif.c ****     /* Set Own bit in Rx descriptors: gives the buffers back to DMA */
+ 448:Src/ethernetif.c ****     for (i=0; i< heth.RxFrameInfos.SegCount; i++)
+  91              		.loc 1 448 5 is_stmt 1 view .LVU25
+  92              		.loc 1 448 11 is_stmt 0 view .LVU26
+  93 0020 0021     		movs	r1, #0
+  94              		.loc 1 448 5 view .LVU27
+  95 0022 3AE0     		b	.L8
+  96              	.LVL8:
+  97              	.L13:
+ 412:Src/ethernetif.c ****   }
+  98              		.loc 1 412 5 is_stmt 1 view .LVU28
+ 412:Src/ethernetif.c ****   }
+  99              		.loc 1 412 9 is_stmt 0 view .LVU29
+ 100 0024 0322     		movs	r2, #3
+ 101 0026 0420     		movs	r0, #4
+ 102 0028 FFF7FEFF 		bl	pbuf_alloc
+ 103              	.LVL9:
+ 415:Src/ethernetif.c ****   {
+ 104              		.loc 1 415 3 is_stmt 1 view .LVU30
+ 415:Src/ethernetif.c ****   {
+ 105              		.loc 1 415 6 is_stmt 0 view .LVU31
+ 106 002c 8246     		mov	r10, r0
+ 107 002e 0028     		cmp	r0, #0
+ 108 0030 F4D0     		beq	.L3
+ 417:Src/ethernetif.c ****     bufferoffset = 0;
+ 109              		.loc 1 417 5 is_stmt 1 view .LVU32
+ 417:Src/ethernetif.c ****     bufferoffset = 0;
+ 110              		.loc 1 417 15 is_stmt 0 view .LVU33
+ 111 0032 274B     		ldr	r3, .L14
+ 112 0034 1F6B     		ldr	r7, [r3, #48]
+ 113              	.LVL10:
+ 418:Src/ethernetif.c ****     for(q = p; q != NULL; q = q->next)
+ 114              		.loc 1 418 5 is_stmt 1 view .LVU34
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 11
+
+
+ 419:Src/ethernetif.c ****     {
+ 115              		.loc 1 419 5 view .LVU35
+ 412:Src/ethernetif.c ****   }
+ 116              		.loc 1 412 9 is_stmt 0 view .LVU36
+ 117 0036 8146     		mov	r9, r0
+ 418:Src/ethernetif.c ****     for(q = p; q != NULL; q = q->next)
+ 118              		.loc 1 418 18 view .LVU37
+ 119 0038 0024     		movs	r4, #0
+ 419:Src/ethernetif.c ****     {
+ 120              		.loc 1 419 5 view .LVU38
+ 121 003a 21E0     		b	.L4
+ 122              	.LVL11:
+ 123              	.L6:
+ 428:Src/ethernetif.c ****         
+ 124              		.loc 1 428 9 is_stmt 1 view .LVU39
+ 428:Src/ethernetif.c ****         
+ 125              		.loc 1 428 39 is_stmt 0 view .LVU40
+ 126 003c D9F80400 		ldr	r0, [r9, #4]
+ 428:Src/ethernetif.c ****         
+ 127              		.loc 1 428 9 view .LVU41
+ 128 0040 C4F5BE62 		rsb	r2, r4, #1520
+ 129              	.LVL12:
+ 428:Src/ethernetif.c ****         
+ 130              		.loc 1 428 9 view .LVU42
+ 131 0044 0432     		adds	r2, r2, #4
+ 132 0046 08EB0401 		add	r1, r8, r4
+ 133 004a 3044     		add	r0, r0, r6
+ 134 004c FFF7FEFF 		bl	memcpy
+ 135              	.LVL13:
+ 431:Src/ethernetif.c ****         buffer = (uint8_t *)(dmarxdesc->Buffer1Addr);
+ 136              		.loc 1 431 9 is_stmt 1 view .LVU43
+ 431:Src/ethernetif.c ****         buffer = (uint8_t *)(dmarxdesc->Buffer1Addr);
+ 137              		.loc 1 431 53 is_stmt 0 view .LVU44
+ 138 0050 FF68     		ldr	r7, [r7, #12]
+ 139              	.LVL14:
+ 432:Src/ethernetif.c ****         
+ 140              		.loc 1 432 9 is_stmt 1 view .LVU45
+ 432:Src/ethernetif.c ****         
+ 141              		.loc 1 432 39 is_stmt 0 view .LVU46
+ 142 0052 D7F80880 		ldr	r8, [r7, #8]
+ 143              	.LVL15:
+ 434:Src/ethernetif.c ****         payloadoffset = payloadoffset + (ETH_RX_BUF_SIZE - bufferoffset);
+ 144              		.loc 1 434 9 is_stmt 1 view .LVU47
+ 434:Src/ethernetif.c ****         payloadoffset = payloadoffset + (ETH_RX_BUF_SIZE - bufferoffset);
+ 145              		.loc 1 434 25 is_stmt 0 view .LVU48
+ 146 0056 A5F2F452 		subw	r2, r5, #1524
+ 147              	.LVL16:
+ 435:Src/ethernetif.c ****         bufferoffset = 0;
+ 148              		.loc 1 435 9 is_stmt 1 view .LVU49
+ 435:Src/ethernetif.c ****         bufferoffset = 0;
+ 149              		.loc 1 435 39 is_stmt 0 view .LVU50
+ 150 005a 361B     		subs	r6, r6, r4
+ 151              	.LVL17:
+ 435:Src/ethernetif.c ****         bufferoffset = 0;
+ 152              		.loc 1 435 23 view .LVU51
+ 153 005c 06F2F456 		addw	r6, r6, #1524
+ 154              	.LVL18:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 12
+
+
+ 436:Src/ethernetif.c ****       }
+ 155              		.loc 1 436 9 is_stmt 1 view .LVU52
+ 436:Src/ethernetif.c ****       }
+ 156              		.loc 1 436 22 is_stmt 0 view .LVU53
+ 157 0060 0024     		movs	r4, #0
+ 158              	.LVL19:
+ 159              	.L5:
+ 425:Src/ethernetif.c ****       {
+ 160              		.loc 1 425 12 is_stmt 1 view .LVU54
+ 425:Src/ethernetif.c ****       {
+ 161              		.loc 1 425 31 is_stmt 0 view .LVU55
+ 162 0062 A518     		adds	r5, r4, r2
+ 425:Src/ethernetif.c ****       {
+ 163              		.loc 1 425 12 view .LVU56
+ 164 0064 40F2F453 		movw	r3, #1524
+ 165 0068 9D42     		cmp	r5, r3
+ 166 006a E7D8     		bhi	.L6
+ 439:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 167              		.loc 1 439 7 is_stmt 1 discriminator 2 view .LVU57
+ 439:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 168              		.loc 1 439 37 is_stmt 0 discriminator 2 view .LVU58
+ 169 006c D9F80400 		ldr	r0, [r9, #4]
+ 439:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 170              		.loc 1 439 7 discriminator 2 view .LVU59
+ 171 0070 08EB0401 		add	r1, r8, r4
+ 172 0074 3044     		add	r0, r0, r6
+ 173 0076 FFF7FEFF 		bl	memcpy
+ 174              	.LVL20:
+ 440:Src/ethernetif.c ****     }
+ 175              		.loc 1 440 7 is_stmt 1 discriminator 2 view .LVU60
+ 419:Src/ethernetif.c ****     {
+ 176              		.loc 1 419 27 discriminator 2 view .LVU61
+ 419:Src/ethernetif.c ****     {
+ 177              		.loc 1 419 29 is_stmt 0 discriminator 2 view .LVU62
+ 178 007a D9F80090 		ldr	r9, [r9]
+ 179              	.LVL21:
+ 440:Src/ethernetif.c ****     }
+ 180              		.loc 1 440 20 discriminator 2 view .LVU63
+ 181 007e 2C46     		mov	r4, r5
+ 182              	.LVL22:
+ 183              	.L4:
+ 419:Src/ethernetif.c ****     {
+ 184              		.loc 1 419 16 is_stmt 1 discriminator 1 view .LVU64
+ 419:Src/ethernetif.c ****     {
+ 185              		.loc 1 419 5 is_stmt 0 discriminator 1 view .LVU65
+ 186 0080 B9F1000F 		cmp	r9, #0
+ 187 0084 CAD0     		beq	.L3
+ 421:Src/ethernetif.c ****       payloadoffset = 0;
+ 188              		.loc 1 421 7 is_stmt 1 view .LVU66
+ 421:Src/ethernetif.c ****       payloadoffset = 0;
+ 189              		.loc 1 421 26 is_stmt 0 view .LVU67
+ 190 0086 B9F80A20 		ldrh	r2, [r9, #10]
+ 191              	.LVL23:
+ 422:Src/ethernetif.c ****       
+ 192              		.loc 1 422 7 is_stmt 1 view .LVU68
+ 425:Src/ethernetif.c ****       {
+ 193              		.loc 1 425 7 view .LVU69
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 13
+
+
+ 422:Src/ethernetif.c ****       
+ 194              		.loc 1 422 21 is_stmt 0 view .LVU70
+ 195 008a 0026     		movs	r6, #0
+ 425:Src/ethernetif.c ****       {
+ 196              		.loc 1 425 12 view .LVU71
+ 197 008c E9E7     		b	.L5
+ 198              	.LVL24:
+ 199              	.L9:
+ 449:Src/ethernetif.c ****     {  
+ 450:Src/ethernetif.c ****       dmarxdesc->Status |= ETH_DMARXDESC_OWN;
+ 200              		.loc 1 450 7 is_stmt 1 discriminator 3 view .LVU72
+ 201              		.loc 1 450 25 is_stmt 0 discriminator 3 view .LVU73
+ 202 008e 1A68     		ldr	r2, [r3]
+ 203 0090 42F00042 		orr	r2, r2, #-2147483648
+ 204 0094 1A60     		str	r2, [r3]
+ 451:Src/ethernetif.c ****       dmarxdesc = (ETH_DMADescTypeDef *)(dmarxdesc->Buffer2NextDescAddr);
+ 205              		.loc 1 451 7 is_stmt 1 discriminator 3 view .LVU74
+ 206              		.loc 1 451 51 is_stmt 0 discriminator 3 view .LVU75
+ 207 0096 DB68     		ldr	r3, [r3, #12]
+ 208              	.LVL25:
+ 448:Src/ethernetif.c ****     {  
+ 209              		.loc 1 448 46 is_stmt 1 discriminator 3 view .LVU76
+ 448:Src/ethernetif.c ****     {  
+ 210              		.loc 1 448 47 is_stmt 0 discriminator 3 view .LVU77
+ 211 0098 0131     		adds	r1, r1, #1
+ 212              	.LVL26:
+ 213              	.L8:
+ 448:Src/ethernetif.c ****     {  
+ 214              		.loc 1 448 15 is_stmt 1 discriminator 1 view .LVU78
+ 448:Src/ethernetif.c ****     {  
+ 215              		.loc 1 448 35 is_stmt 0 discriminator 1 view .LVU79
+ 216 009a 0D4A     		ldr	r2, .L14
+ 217 009c 926B     		ldr	r2, [r2, #56]
+ 448:Src/ethernetif.c ****     {  
+ 218              		.loc 1 448 5 discriminator 1 view .LVU80
+ 219 009e 8A42     		cmp	r2, r1
+ 220 00a0 F5D8     		bhi	.L9
+ 452:Src/ethernetif.c ****     }
+ 453:Src/ethernetif.c ****     
+ 454:Src/ethernetif.c ****     /* Clear Segment_Count */
+ 455:Src/ethernetif.c ****     heth.RxFrameInfos.SegCount =0;  
+ 221              		.loc 1 455 5 is_stmt 1 view .LVU81
+ 222              		.loc 1 455 32 is_stmt 0 view .LVU82
+ 223 00a2 0B4B     		ldr	r3, .L14
+ 224              	.LVL27:
+ 225              		.loc 1 455 32 view .LVU83
+ 226 00a4 0022     		movs	r2, #0
+ 227 00a6 9A63     		str	r2, [r3, #56]
+ 456:Src/ethernetif.c ****   
+ 457:Src/ethernetif.c ****   /* When Rx Buffer unavailable flag is set: clear it and resume reception */
+ 458:Src/ethernetif.c ****   if ((heth.Instance->DMASR & ETH_DMASR_RBUS) != (uint32_t)RESET)  
+ 228              		.loc 1 458 3 is_stmt 1 view .LVU84
+ 229              		.loc 1 458 12 is_stmt 0 view .LVU85
+ 230 00a8 1B68     		ldr	r3, [r3]
+ 231              		.loc 1 458 21 view .LVU86
+ 232 00aa 03F58052 		add	r2, r3, #4096
+ 233 00ae 5269     		ldr	r2, [r2, #20]
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 14
+
+
+ 234              		.loc 1 458 6 view .LVU87
+ 235 00b0 12F0800F 		tst	r2, #128
+ 236 00b4 05D0     		beq	.L1
+ 459:Src/ethernetif.c ****   {
+ 460:Src/ethernetif.c ****     /* Clear RBUS ETHERNET DMA flag */
+ 461:Src/ethernetif.c ****     heth.Instance->DMASR = ETH_DMASR_RBUS;
+ 237              		.loc 1 461 5 is_stmt 1 view .LVU88
+ 238              		.loc 1 461 26 is_stmt 0 view .LVU89
+ 239 00b6 03F58053 		add	r3, r3, #4096
+ 240 00ba 8022     		movs	r2, #128
+ 241 00bc 5A61     		str	r2, [r3, #20]
+ 462:Src/ethernetif.c ****     /* Resume DMA reception */
+ 463:Src/ethernetif.c ****     heth.Instance->DMARPDR = 0;
+ 242              		.loc 1 463 5 is_stmt 1 view .LVU90
+ 243              		.loc 1 463 28 is_stmt 0 view .LVU91
+ 244 00be 0022     		movs	r2, #0
+ 245 00c0 9A60     		str	r2, [r3, #8]
+ 246              	.LVL28:
+ 247              	.L1:
+ 464:Src/ethernetif.c ****   }
+ 465:Src/ethernetif.c ****   return p;
+ 466:Src/ethernetif.c **** }
+ 248              		.loc 1 466 1 view .LVU92
+ 249 00c2 5046     		mov	r0, r10
+ 250 00c4 BDE8F087 		pop	{r4, r5, r6, r7, r8, r9, r10, pc}
+ 251              	.LVL29:
+ 252              	.L10:
+ 403:Src/ethernetif.c ****   
+ 253              		.loc 1 403 12 view .LVU93
+ 254 00c8 4FF0000A 		mov	r10, #0
+ 255 00cc F9E7     		b	.L1
+ 256              	.L15:
+ 257 00ce 00BF     		.align	2
+ 258              	.L14:
+ 259 00d0 00000000 		.word	.LANCHOR0
+ 260              		.cfi_endproc
+ 261              	.LFE165:
+ 263              		.section	.text.ethernetif_input,"ax",%progbits
+ 264              		.align	1
+ 265              		.global	ethernetif_input
+ 266              		.syntax unified
+ 267              		.thumb
+ 268              		.thumb_func
+ 270              	ethernetif_input:
+ 271              	.LVL30:
+ 272              	.LFB166:
+ 467:Src/ethernetif.c **** 
+ 468:Src/ethernetif.c **** /**
+ 469:Src/ethernetif.c ****  * This function should be called when a packet is ready to be read
+ 470:Src/ethernetif.c ****  * from the interface. It uses the function low_level_input() that
+ 471:Src/ethernetif.c ****  * should handle the actual reception of bytes from the network
+ 472:Src/ethernetif.c ****  * interface. Then the type of the received packet is determined and
+ 473:Src/ethernetif.c ****  * the appropriate input function is called.
+ 474:Src/ethernetif.c ****  *
+ 475:Src/ethernetif.c ****  * @param netif the lwip network interface structure for this ethernetif
+ 476:Src/ethernetif.c ****  */
+ 477:Src/ethernetif.c **** void ethernetif_input(void const * argument)
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 15
+
+
+ 478:Src/ethernetif.c **** {
+ 273              		.loc 1 478 1 is_stmt 1 view -0
+ 274              		.cfi_startproc
+ 275              		@ args = 0, pretend = 0, frame = 0
+ 276              		@ frame_needed = 0, uses_anonymous_args = 0
+ 277              		.loc 1 478 1 is_stmt 0 view .LVU95
+ 278 0000 38B5     		push	{r3, r4, r5, lr}
+ 279              	.LCFI1:
+ 280              		.cfi_def_cfa_offset 16
+ 281              		.cfi_offset 3, -16
+ 282              		.cfi_offset 4, -12
+ 283              		.cfi_offset 5, -8
+ 284              		.cfi_offset 14, -4
+ 285 0002 0546     		mov	r5, r0
+ 479:Src/ethernetif.c ****   struct pbuf *p;
+ 286              		.loc 1 479 3 is_stmt 1 view .LVU96
+ 480:Src/ethernetif.c ****   struct netif *netif = (struct netif *) argument;
+ 287              		.loc 1 480 3 view .LVU97
+ 288              	.LVL31:
+ 289              	.L17:
+ 481:Src/ethernetif.c ****   
+ 482:Src/ethernetif.c ****   for( ;; )
+ 290              		.loc 1 482 3 view .LVU98
+ 483:Src/ethernetif.c ****   {
+ 484:Src/ethernetif.c ****     if (osSemaphoreWait(s_xSemaphore, TIME_WAITING_FOR_INPUT) == osOK)
+ 291              		.loc 1 484 5 view .LVU99
+ 292              		.loc 1 484 9 is_stmt 0 view .LVU100
+ 293 0004 4FF0FF31 		mov	r1, #-1
+ 294 0008 0B4B     		ldr	r3, .L22
+ 295 000a 1868     		ldr	r0, [r3]
+ 296 000c FFF7FEFF 		bl	osSemaphoreWait
+ 297              	.LVL32:
+ 298              		.loc 1 484 8 view .LVU101
+ 299 0010 0028     		cmp	r0, #0
+ 300 0012 F7D1     		bne	.L17
+ 301 0014 01E0     		b	.L19
+ 302              	.LVL33:
+ 303              	.L18:
+ 485:Src/ethernetif.c ****     {
+ 486:Src/ethernetif.c ****       do
+ 487:Src/ethernetif.c ****       {   
+ 488:Src/ethernetif.c ****         p = low_level_input( netif );
+ 489:Src/ethernetif.c ****         if   (p != NULL)
+ 490:Src/ethernetif.c ****         {
+ 491:Src/ethernetif.c ****           if (netif->input( p, netif) != ERR_OK )
+ 492:Src/ethernetif.c ****           {
+ 493:Src/ethernetif.c ****             pbuf_free(p);
+ 494:Src/ethernetif.c ****           }
+ 495:Src/ethernetif.c ****         }
+ 496:Src/ethernetif.c ****       } while(p!=NULL);
+ 304              		.loc 1 496 14 is_stmt 1 view .LVU102
+ 305              		.loc 1 496 7 is_stmt 0 view .LVU103
+ 306 0016 002C     		cmp	r4, #0
+ 307 0018 F4D0     		beq	.L17
+ 308              	.LVL34:
+ 309              	.L19:
+ 486:Src/ethernetif.c ****       {   
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 16
+
+
+ 310              		.loc 1 486 7 is_stmt 1 view .LVU104
+ 488:Src/ethernetif.c ****         if   (p != NULL)
+ 311              		.loc 1 488 9 view .LVU105
+ 488:Src/ethernetif.c ****         if   (p != NULL)
+ 312              		.loc 1 488 13 is_stmt 0 view .LVU106
+ 313 001a 2846     		mov	r0, r5
+ 314 001c FFF7FEFF 		bl	low_level_input
+ 315              	.LVL35:
+ 489:Src/ethernetif.c ****         {
+ 316              		.loc 1 489 9 is_stmt 1 view .LVU107
+ 489:Src/ethernetif.c ****         {
+ 317              		.loc 1 489 14 is_stmt 0 view .LVU108
+ 318 0020 0446     		mov	r4, r0
+ 319 0022 0028     		cmp	r0, #0
+ 320 0024 F7D0     		beq	.L18
+ 491:Src/ethernetif.c ****           {
+ 321              		.loc 1 491 11 is_stmt 1 view .LVU109
+ 491:Src/ethernetif.c ****           {
+ 322              		.loc 1 491 20 is_stmt 0 view .LVU110
+ 323 0026 2B69     		ldr	r3, [r5, #16]
+ 491:Src/ethernetif.c ****           {
+ 324              		.loc 1 491 15 view .LVU111
+ 325 0028 2946     		mov	r1, r5
+ 326 002a 9847     		blx	r3
+ 327              	.LVL36:
+ 491:Src/ethernetif.c ****           {
+ 328              		.loc 1 491 14 view .LVU112
+ 329 002c 0028     		cmp	r0, #0
+ 330 002e F2D0     		beq	.L18
+ 493:Src/ethernetif.c ****           }
+ 331              		.loc 1 493 13 is_stmt 1 view .LVU113
+ 332 0030 2046     		mov	r0, r4
+ 333 0032 FFF7FEFF 		bl	pbuf_free
+ 334              	.LVL37:
+ 335 0036 EEE7     		b	.L18
+ 336              	.L23:
+ 337              		.align	2
+ 338              	.L22:
+ 339 0038 00000000 		.word	.LANCHOR1
+ 340              		.cfi_endproc
+ 341              	.LFE166:
+ 343              		.section	.text.low_level_output,"ax",%progbits
+ 344              		.align	1
+ 345              		.syntax unified
+ 346              		.thumb
+ 347              		.thumb_func
+ 349              	low_level_output:
+ 350              	.LVL38:
+ 351              	.LFB164:
+ 305:Src/ethernetif.c ****   err_t errval;
+ 352              		.loc 1 305 1 view -0
+ 353              		.cfi_startproc
+ 354              		@ args = 0, pretend = 0, frame = 0
+ 355              		@ frame_needed = 0, uses_anonymous_args = 0
+ 305:Src/ethernetif.c ****   err_t errval;
+ 356              		.loc 1 305 1 is_stmt 0 view .LVU115
+ 357 0000 2DE9F84F 		push	{r3, r4, r5, r6, r7, r8, r9, r10, fp, lr}
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 17
+
+
+ 358              	.LCFI2:
+ 359              		.cfi_def_cfa_offset 40
+ 360              		.cfi_offset 3, -40
+ 361              		.cfi_offset 4, -36
+ 362              		.cfi_offset 5, -32
+ 363              		.cfi_offset 6, -28
+ 364              		.cfi_offset 7, -24
+ 365              		.cfi_offset 8, -20
+ 366              		.cfi_offset 9, -16
+ 367              		.cfi_offset 10, -12
+ 368              		.cfi_offset 11, -8
+ 369              		.cfi_offset 14, -4
+ 370 0004 8B46     		mov	fp, r1
+ 306:Src/ethernetif.c ****   struct pbuf *q;
+ 371              		.loc 1 306 3 is_stmt 1 view .LVU116
+ 307:Src/ethernetif.c ****   uint8_t *buffer = (uint8_t *)(heth.TxDesc->Buffer1Addr);
+ 372              		.loc 1 307 3 view .LVU117
+ 308:Src/ethernetif.c ****   __IO ETH_DMADescTypeDef *DmaTxDesc;
+ 373              		.loc 1 308 3 view .LVU118
+ 308:Src/ethernetif.c ****   __IO ETH_DMADescTypeDef *DmaTxDesc;
+ 374              		.loc 1 308 37 is_stmt 0 view .LVU119
+ 375 0006 2B4B     		ldr	r3, .L36
+ 376 0008 DE6A     		ldr	r6, [r3, #44]
+ 308:Src/ethernetif.c ****   __IO ETH_DMADescTypeDef *DmaTxDesc;
+ 377              		.loc 1 308 44 view .LVU120
+ 378 000a D6F808A0 		ldr	r10, [r6, #8]
+ 379              	.LVL39:
+ 309:Src/ethernetif.c ****   uint32_t framelength = 0;
+ 380              		.loc 1 309 3 is_stmt 1 view .LVU121
+ 310:Src/ethernetif.c ****   uint32_t bufferoffset = 0;
+ 381              		.loc 1 310 3 view .LVU122
+ 311:Src/ethernetif.c ****   uint32_t byteslefttocopy = 0;
+ 382              		.loc 1 311 3 view .LVU123
+ 312:Src/ethernetif.c ****   uint32_t payloadoffset = 0;
+ 383              		.loc 1 312 3 view .LVU124
+ 313:Src/ethernetif.c ****   DmaTxDesc = heth.TxDesc;
+ 384              		.loc 1 313 3 view .LVU125
+ 314:Src/ethernetif.c ****   bufferoffset = 0;
+ 385              		.loc 1 314 3 view .LVU126
+ 315:Src/ethernetif.c ****   
+ 386              		.loc 1 315 3 view .LVU127
+ 318:Src/ethernetif.c ****     {
+ 387              		.loc 1 318 3 view .LVU128
+ 315:Src/ethernetif.c ****   
+ 388              		.loc 1 315 16 is_stmt 0 view .LVU129
+ 389 000e 0024     		movs	r4, #0
+ 310:Src/ethernetif.c ****   uint32_t bufferoffset = 0;
+ 390              		.loc 1 310 12 view .LVU130
+ 391 0010 2746     		mov	r7, r4
+ 392              	.LVL40:
+ 393              	.L25:
+ 318:Src/ethernetif.c ****     {
+ 394              		.loc 1 318 14 is_stmt 1 discriminator 1 view .LVU131
+ 318:Src/ethernetif.c ****     {
+ 395              		.loc 1 318 3 is_stmt 0 discriminator 1 view .LVU132
+ 396 0012 BBF1000F 		cmp	fp, #0
+ 397 0016 32D0     		beq	.L34
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 18
+
+
+ 321:Src/ethernetif.c ****       {
+ 398              		.loc 1 321 7 is_stmt 1 view .LVU133
+ 321:Src/ethernetif.c ****       {
+ 399              		.loc 1 321 20 is_stmt 0 view .LVU134
+ 400 0018 3368     		ldr	r3, [r6]
+ 321:Src/ethernetif.c ****       {
+ 401              		.loc 1 321 9 view .LVU135
+ 402 001a 002B     		cmp	r3, #0
+ 403 001c 35DB     		blt	.L31
+ 328:Src/ethernetif.c ****       payloadoffset = 0;
+ 404              		.loc 1 328 7 is_stmt 1 view .LVU136
+ 328:Src/ethernetif.c ****       payloadoffset = 0;
+ 405              		.loc 1 328 26 is_stmt 0 view .LVU137
+ 406 001e BBF80A90 		ldrh	r9, [fp, #10]
+ 407              	.LVL41:
+ 329:Src/ethernetif.c ****     
+ 408              		.loc 1 329 7 is_stmt 1 view .LVU138
+ 332:Src/ethernetif.c ****       {
+ 409              		.loc 1 332 7 view .LVU139
+ 329:Src/ethernetif.c ****     
+ 410              		.loc 1 329 21 is_stmt 0 view .LVU140
+ 411 0022 0025     		movs	r5, #0
+ 412              	.LVL42:
+ 413              	.L27:
+ 332:Src/ethernetif.c ****       {
+ 414              		.loc 1 332 12 is_stmt 1 view .LVU141
+ 332:Src/ethernetif.c ****       {
+ 415              		.loc 1 332 31 is_stmt 0 view .LVU142
+ 416 0024 04EB0908 		add	r8, r4, r9
+ 332:Src/ethernetif.c ****       {
+ 417              		.loc 1 332 12 view .LVU143
+ 418 0028 40F2F453 		movw	r3, #1524
+ 419 002c 9845     		cmp	r8, r3
+ 420 002e 19D9     		bls	.L35
+ 335:Src/ethernetif.c ****       
+ 421              		.loc 1 335 9 is_stmt 1 view .LVU144
+ 335:Src/ethernetif.c ****       
+ 422              		.loc 1 335 84 is_stmt 0 view .LVU145
+ 423 0030 DBF80410 		ldr	r1, [fp, #4]
+ 335:Src/ethernetif.c ****       
+ 424              		.loc 1 335 9 view .LVU146
+ 425 0034 C4F5BE62 		rsb	r2, r4, #1520
+ 426 0038 0432     		adds	r2, r2, #4
+ 427 003a 2944     		add	r1, r1, r5
+ 428 003c 0AEB0400 		add	r0, r10, r4
+ 429 0040 FFF7FEFF 		bl	memcpy
+ 430              	.LVL43:
+ 338:Src/ethernetif.c ****       
+ 431              		.loc 1 338 9 is_stmt 1 view .LVU147
+ 338:Src/ethernetif.c ****       
+ 432              		.loc 1 338 53 is_stmt 0 view .LVU148
+ 433 0044 F668     		ldr	r6, [r6, #12]
+ 434              	.LVL44:
+ 341:Src/ethernetif.c ****         {
+ 435              		.loc 1 341 9 is_stmt 1 view .LVU149
+ 341:Src/ethernetif.c ****         {
+ 436              		.loc 1 341 22 is_stmt 0 view .LVU150
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 19
+
+
+ 437 0046 3368     		ldr	r3, [r6]
+ 341:Src/ethernetif.c ****         {
+ 438              		.loc 1 341 11 view .LVU151
+ 439 0048 002B     		cmp	r3, #0
+ 440 004a 21DB     		blt	.L32
+ 347:Src/ethernetif.c ****       
+ 441              		.loc 1 347 9 is_stmt 1 view .LVU152
+ 347:Src/ethernetif.c ****       
+ 442              		.loc 1 347 39 is_stmt 0 view .LVU153
+ 443 004c D6F808A0 		ldr	r10, [r6, #8]
+ 444              	.LVL45:
+ 349:Src/ethernetif.c ****         payloadoffset = payloadoffset + (ETH_TX_BUF_SIZE - bufferoffset);
+ 445              		.loc 1 349 9 is_stmt 1 view .LVU154
+ 349:Src/ethernetif.c ****         payloadoffset = payloadoffset + (ETH_TX_BUF_SIZE - bufferoffset);
+ 446              		.loc 1 349 25 is_stmt 0 view .LVU155
+ 447 0050 A8F2F459 		subw	r9, r8, #1524
+ 448              	.LVL46:
+ 350:Src/ethernetif.c ****         framelength = framelength + (ETH_TX_BUF_SIZE - bufferoffset);
+ 449              		.loc 1 350 9 is_stmt 1 view .LVU156
+ 350:Src/ethernetif.c ****         framelength = framelength + (ETH_TX_BUF_SIZE - bufferoffset);
+ 450              		.loc 1 350 39 is_stmt 0 view .LVU157
+ 451 0054 2D1B     		subs	r5, r5, r4
+ 452              	.LVL47:
+ 350:Src/ethernetif.c ****         framelength = framelength + (ETH_TX_BUF_SIZE - bufferoffset);
+ 453              		.loc 1 350 23 view .LVU158
+ 454 0056 05F2F455 		addw	r5, r5, #1524
+ 455              	.LVL48:
+ 351:Src/ethernetif.c ****         bufferoffset = 0;
+ 456              		.loc 1 351 9 is_stmt 1 view .LVU159
+ 351:Src/ethernetif.c ****         bufferoffset = 0;
+ 457              		.loc 1 351 35 is_stmt 0 view .LVU160
+ 458 005a 3F1B     		subs	r7, r7, r4
+ 459              	.LVL49:
+ 351:Src/ethernetif.c ****         bufferoffset = 0;
+ 460              		.loc 1 351 21 view .LVU161
+ 461 005c 07F2F457 		addw	r7, r7, #1524
+ 462              	.LVL50:
+ 352:Src/ethernetif.c ****       }
+ 463              		.loc 1 352 9 is_stmt 1 view .LVU162
+ 352:Src/ethernetif.c ****       }
+ 464              		.loc 1 352 22 is_stmt 0 view .LVU163
+ 465 0060 0024     		movs	r4, #0
+ 466 0062 DFE7     		b	.L27
+ 467              	.LVL51:
+ 468              	.L35:
+ 356:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 469              		.loc 1 356 7 is_stmt 1 discriminator 2 view .LVU164
+ 356:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 470              		.loc 1 356 82 is_stmt 0 discriminator 2 view .LVU165
+ 471 0064 DBF80410 		ldr	r1, [fp, #4]
+ 356:Src/ethernetif.c ****       bufferoffset = bufferoffset + byteslefttocopy;
+ 472              		.loc 1 356 7 discriminator 2 view .LVU166
+ 473 0068 4A46     		mov	r2, r9
+ 474 006a 2944     		add	r1, r1, r5
+ 475 006c 0AEB0400 		add	r0, r10, r4
+ 476 0070 FFF7FEFF 		bl	memcpy
+ 477              	.LVL52:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 20
+
+
+ 357:Src/ethernetif.c ****       framelength = framelength + byteslefttocopy;
+ 478              		.loc 1 357 7 is_stmt 1 discriminator 2 view .LVU167
+ 358:Src/ethernetif.c ****     }
+ 479              		.loc 1 358 7 discriminator 2 view .LVU168
+ 358:Src/ethernetif.c ****     }
+ 480              		.loc 1 358 19 is_stmt 0 discriminator 2 view .LVU169
+ 481 0074 4F44     		add	r7, r7, r9
+ 482              	.LVL53:
+ 318:Src/ethernetif.c ****     {
+ 483              		.loc 1 318 25 is_stmt 1 discriminator 2 view .LVU170
+ 318:Src/ethernetif.c ****     {
+ 484              		.loc 1 318 27 is_stmt 0 discriminator 2 view .LVU171
+ 485 0076 DBF800B0 		ldr	fp, [fp]
+ 486              	.LVL54:
+ 357:Src/ethernetif.c ****       framelength = framelength + byteslefttocopy;
+ 487              		.loc 1 357 20 discriminator 2 view .LVU172
+ 488 007a 4446     		mov	r4, r8
+ 489 007c C9E7     		b	.L25
+ 490              	.LVL55:
+ 491              	.L34:
+ 362:Src/ethernetif.c ****   
+ 492              		.loc 1 362 3 is_stmt 1 view .LVU173
+ 493 007e 3946     		mov	r1, r7
+ 494 0080 0C48     		ldr	r0, .L36
+ 495 0082 FFF7FEFF 		bl	HAL_ETH_TransmitFrame
+ 496              	.LVL56:
+ 364:Src/ethernetif.c ****   
+ 497              		.loc 1 364 3 view .LVU174
+ 364:Src/ethernetif.c ****   
+ 498              		.loc 1 364 10 is_stmt 0 view .LVU175
+ 499 0086 0020     		movs	r0, #0
+ 500 0088 04E0     		b	.L26
+ 501              	.LVL57:
+ 502              	.L31:
+ 323:Src/ethernetif.c ****         goto error;
+ 503              		.loc 1 323 16 view .LVU176
+ 504 008a 6FF00700 		mvn	r0, #7
+ 505 008e 01E0     		b	.L26
+ 506              	.LVL58:
+ 507              	.L32:
+ 343:Src/ethernetif.c ****           goto error;
+ 508              		.loc 1 343 18 view .LVU177
+ 509 0090 6FF00700 		mvn	r0, #7
+ 510              	.LVL59:
+ 511              	.L26:
+ 369:Src/ethernetif.c ****   {
+ 512              		.loc 1 369 3 is_stmt 1 view .LVU178
+ 369:Src/ethernetif.c ****   {
+ 513              		.loc 1 369 12 is_stmt 0 view .LVU179
+ 514 0094 074B     		ldr	r3, .L36
+ 515 0096 1B68     		ldr	r3, [r3]
+ 369:Src/ethernetif.c ****   {
+ 516              		.loc 1 369 21 view .LVU180
+ 517 0098 03F58052 		add	r2, r3, #4096
+ 518 009c 5269     		ldr	r2, [r2, #20]
+ 369:Src/ethernetif.c ****   {
+ 519              		.loc 1 369 6 view .LVU181
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 21
+
+
+ 520 009e 12F0200F 		tst	r2, #32
+ 521 00a2 05D0     		beq	.L30
+ 372:Src/ethernetif.c **** 
+ 522              		.loc 1 372 5 is_stmt 1 view .LVU182
+ 372:Src/ethernetif.c **** 
+ 523              		.loc 1 372 26 is_stmt 0 view .LVU183
+ 524 00a4 03F58053 		add	r3, r3, #4096
+ 525 00a8 2022     		movs	r2, #32
+ 526 00aa 5A61     		str	r2, [r3, #20]
+ 375:Src/ethernetif.c ****   }
+ 527              		.loc 1 375 5 is_stmt 1 view .LVU184
+ 375:Src/ethernetif.c ****   }
+ 528              		.loc 1 375 28 is_stmt 0 view .LVU185
+ 529 00ac 0022     		movs	r2, #0
+ 530 00ae 5A60     		str	r2, [r3, #4]
+ 531              	.L30:
+ 377:Src/ethernetif.c **** }
+ 532              		.loc 1 377 3 is_stmt 1 view .LVU186
+ 378:Src/ethernetif.c **** 
+ 533              		.loc 1 378 1 is_stmt 0 view .LVU187
+ 534 00b0 BDE8F88F 		pop	{r3, r4, r5, r6, r7, r8, r9, r10, fp, pc}
+ 535              	.LVL60:
+ 536              	.L37:
+ 378:Src/ethernetif.c **** 
+ 537              		.loc 1 378 1 view .LVU188
+ 538              		.align	2
+ 539              	.L36:
+ 540 00b4 00000000 		.word	.LANCHOR0
+ 541              		.cfi_endproc
+ 542              	.LFE164:
+ 544              		.section	.text.low_level_init,"ax",%progbits
+ 545              		.align	1
+ 546              		.syntax unified
+ 547              		.thumb
+ 548              		.thumb_func
+ 550              	low_level_init:
+ 551              	.LVL61:
+ 552              	.LFB163:
+ 201:Src/ethernetif.c ****   HAL_StatusTypeDef hal_eth_init_status;
+ 553              		.loc 1 201 1 is_stmt 1 view -0
+ 554              		.cfi_startproc
+ 555              		@ args = 0, pretend = 0, frame = 48
+ 556              		@ frame_needed = 0, uses_anonymous_args = 0
+ 201:Src/ethernetif.c ****   HAL_StatusTypeDef hal_eth_init_status;
+ 557              		.loc 1 201 1 is_stmt 0 view .LVU190
+ 558 0000 70B5     		push	{r4, r5, r6, lr}
+ 559              	.LCFI3:
+ 560              		.cfi_def_cfa_offset 16
+ 561              		.cfi_offset 4, -16
+ 562              		.cfi_offset 5, -12
+ 563              		.cfi_offset 6, -8
+ 564              		.cfi_offset 14, -4
+ 565 0002 8CB0     		sub	sp, sp, #48
+ 566              	.LCFI4:
+ 567              		.cfi_def_cfa_offset 64
+ 568 0004 0446     		mov	r4, r0
+ 202:Src/ethernetif.c ****   
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 22
+
+
+ 569              		.loc 1 202 3 is_stmt 1 view .LVU191
+ 206:Src/ethernetif.c ****   heth.Instance = ETH;
+ 570              		.loc 1 206 4 view .LVU192
+ 207:Src/ethernetif.c ****   heth.Init.AutoNegotiation = ETH_AUTONEGOTIATION_ENABLE;
+ 571              		.loc 1 207 3 view .LVU193
+ 207:Src/ethernetif.c ****   heth.Init.AutoNegotiation = ETH_AUTONEGOTIATION_ENABLE;
+ 572              		.loc 1 207 17 is_stmt 0 view .LVU194
+ 573 0006 3648     		ldr	r0, .L41
+ 574              	.LVL62:
+ 207:Src/ethernetif.c ****   heth.Init.AutoNegotiation = ETH_AUTONEGOTIATION_ENABLE;
+ 575              		.loc 1 207 17 view .LVU195
+ 576 0008 364B     		ldr	r3, .L41+4
+ 577 000a 0360     		str	r3, [r0]
+ 208:Src/ethernetif.c ****   heth.Init.PhyAddress = PHY_USER_NAME_PHY_ADDRESS;
+ 578              		.loc 1 208 3 is_stmt 1 view .LVU196
+ 208:Src/ethernetif.c ****   heth.Init.PhyAddress = PHY_USER_NAME_PHY_ADDRESS;
+ 579              		.loc 1 208 29 is_stmt 0 view .LVU197
+ 580 000c 0122     		movs	r2, #1
+ 581 000e 4260     		str	r2, [r0, #4]
+ 209:Src/ethernetif.c ****   MACAddr[0] = 0x00;
+ 582              		.loc 1 209 3 is_stmt 1 view .LVU198
+ 209:Src/ethernetif.c ****   MACAddr[0] = 0x00;
+ 583              		.loc 1 209 24 is_stmt 0 view .LVU199
+ 584 0010 0282     		strh	r2, [r0, #16]	@ movhi
+ 210:Src/ethernetif.c ****   MACAddr[1] = 0x80;
+ 585              		.loc 1 210 3 is_stmt 1 view .LVU200
+ 210:Src/ethernetif.c ****   MACAddr[1] = 0x80;
+ 586              		.loc 1 210 14 is_stmt 0 view .LVU201
+ 587 0012 0023     		movs	r3, #0
+ 588 0014 8DF82830 		strb	r3, [sp, #40]
+ 211:Src/ethernetif.c ****   MACAddr[2] = 0xE1;
+ 589              		.loc 1 211 3 is_stmt 1 view .LVU202
+ 211:Src/ethernetif.c ****   MACAddr[2] = 0xE1;
+ 590              		.loc 1 211 14 is_stmt 0 view .LVU203
+ 591 0018 8021     		movs	r1, #128
+ 592 001a 8DF82910 		strb	r1, [sp, #41]
+ 212:Src/ethernetif.c ****   MACAddr[3] = 0x00;
+ 593              		.loc 1 212 3 is_stmt 1 view .LVU204
+ 212:Src/ethernetif.c ****   MACAddr[3] = 0x00;
+ 594              		.loc 1 212 14 is_stmt 0 view .LVU205
+ 595 001e E121     		movs	r1, #225
+ 596 0020 8DF82A10 		strb	r1, [sp, #42]
+ 213:Src/ethernetif.c ****   MACAddr[4] = 0x00;
+ 597              		.loc 1 213 3 is_stmt 1 view .LVU206
+ 213:Src/ethernetif.c ****   MACAddr[4] = 0x00;
+ 598              		.loc 1 213 14 is_stmt 0 view .LVU207
+ 599 0024 8DF82B30 		strb	r3, [sp, #43]
+ 214:Src/ethernetif.c ****   MACAddr[5] = 0x00;
+ 600              		.loc 1 214 3 is_stmt 1 view .LVU208
+ 214:Src/ethernetif.c ****   MACAddr[5] = 0x00;
+ 601              		.loc 1 214 14 is_stmt 0 view .LVU209
+ 602 0028 8DF82C30 		strb	r3, [sp, #44]
+ 215:Src/ethernetif.c ****   heth.Init.MACAddr = &MACAddr[0];
+ 603              		.loc 1 215 3 is_stmt 1 view .LVU210
+ 215:Src/ethernetif.c ****   heth.Init.MACAddr = &MACAddr[0];
+ 604              		.loc 1 215 14 is_stmt 0 view .LVU211
+ 605 002c 8DF82D30 		strb	r3, [sp, #45]
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 23
+
+
+ 216:Src/ethernetif.c ****   heth.Init.RxMode = ETH_RXINTERRUPT_MODE;
+ 606              		.loc 1 216 3 is_stmt 1 view .LVU212
+ 216:Src/ethernetif.c ****   heth.Init.RxMode = ETH_RXINTERRUPT_MODE;
+ 607              		.loc 1 216 21 is_stmt 0 view .LVU213
+ 608 0030 0AA9     		add	r1, sp, #40
+ 609 0032 4161     		str	r1, [r0, #20]
+ 217:Src/ethernetif.c ****   heth.Init.ChecksumMode = ETH_CHECKSUM_BY_HARDWARE;
+ 610              		.loc 1 217 3 is_stmt 1 view .LVU214
+ 217:Src/ethernetif.c ****   heth.Init.ChecksumMode = ETH_CHECKSUM_BY_HARDWARE;
+ 611              		.loc 1 217 20 is_stmt 0 view .LVU215
+ 612 0034 8261     		str	r2, [r0, #24]
+ 218:Src/ethernetif.c ****   heth.Init.MediaInterface = ETH_MEDIA_INTERFACE_RMII;
+ 613              		.loc 1 218 3 is_stmt 1 view .LVU216
+ 218:Src/ethernetif.c ****   heth.Init.MediaInterface = ETH_MEDIA_INTERFACE_RMII;
+ 614              		.loc 1 218 26 is_stmt 0 view .LVU217
+ 615 0036 C361     		str	r3, [r0, #28]
+ 219:Src/ethernetif.c **** 
+ 616              		.loc 1 219 3 is_stmt 1 view .LVU218
+ 219:Src/ethernetif.c **** 
+ 617              		.loc 1 219 28 is_stmt 0 view .LVU219
+ 618 0038 4FF40003 		mov	r3, #8388608
+ 619 003c 0362     		str	r3, [r0, #32]
+ 225:Src/ethernetif.c **** 
+ 620              		.loc 1 225 3 is_stmt 1 view .LVU220
+ 225:Src/ethernetif.c **** 
+ 621              		.loc 1 225 25 is_stmt 0 view .LVU221
+ 622 003e FFF7FEFF 		bl	HAL_ETH_Init
+ 623              	.LVL63:
+ 227:Src/ethernetif.c ****   {
+ 624              		.loc 1 227 3 is_stmt 1 view .LVU222
+ 227:Src/ethernetif.c ****   {
+ 625              		.loc 1 227 6 is_stmt 0 view .LVU223
+ 626 0042 28B9     		cbnz	r0, .L39
+ 230:Src/ethernetif.c ****   }
+ 627              		.loc 1 230 5 is_stmt 1 view .LVU224
+ 230:Src/ethernetif.c ****   }
+ 628              		.loc 1 230 18 is_stmt 0 view .LVU225
+ 629 0044 94F82B30 		ldrb	r3, [r4, #43]	@ zero_extendqisi2
+ 630 0048 43F00403 		orr	r3, r3, #4
+ 631 004c 84F82B30 		strb	r3, [r4, #43]
+ 632              	.L39:
+ 233:Src/ethernetif.c ****      
+ 633              		.loc 1 233 3 is_stmt 1 view .LVU226
+ 634 0050 234E     		ldr	r6, .L41
+ 635 0052 0423     		movs	r3, #4
+ 636 0054 244A     		ldr	r2, .L41+8
+ 637 0056 2549     		ldr	r1, .L41+12
+ 638 0058 3046     		mov	r0, r6
+ 639              	.LVL64:
+ 233:Src/ethernetif.c ****      
+ 640              		.loc 1 233 3 is_stmt 0 view .LVU227
+ 641 005a FFF7FEFF 		bl	HAL_ETH_DMATxDescListInit
+ 642              	.LVL65:
+ 236:Src/ethernetif.c ****  
+ 643              		.loc 1 236 3 is_stmt 1 view .LVU228
+ 644 005e 0423     		movs	r3, #4
+ 645 0060 234A     		ldr	r2, .L41+16
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 24
+
+
+ 646 0062 2449     		ldr	r1, .L41+20
+ 647 0064 3046     		mov	r0, r6
+ 648 0066 FFF7FEFF 		bl	HAL_ETH_DMARxDescListInit
+ 649              	.LVL66:
+ 241:Src/ethernetif.c ****   
+ 650              		.loc 1 241 3 view .LVU229
+ 241:Src/ethernetif.c ****   
+ 651              		.loc 1 241 21 is_stmt 0 view .LVU230
+ 652 006a 0623     		movs	r3, #6
+ 653 006c 84F82430 		strb	r3, [r4, #36]
+ 244:Src/ethernetif.c ****   netif->hwaddr[1] =  heth.Init.MACAddr[1];
+ 654              		.loc 1 244 3 is_stmt 1 view .LVU231
+ 244:Src/ethernetif.c ****   netif->hwaddr[1] =  heth.Init.MACAddr[1];
+ 655              		.loc 1 244 32 is_stmt 0 view .LVU232
+ 656 0070 7369     		ldr	r3, [r6, #20]
+ 244:Src/ethernetif.c ****   netif->hwaddr[1] =  heth.Init.MACAddr[1];
+ 657              		.loc 1 244 40 view .LVU233
+ 658 0072 1A78     		ldrb	r2, [r3]	@ zero_extendqisi2
+ 244:Src/ethernetif.c ****   netif->hwaddr[1] =  heth.Init.MACAddr[1];
+ 659              		.loc 1 244 20 view .LVU234
+ 660 0074 84F82520 		strb	r2, [r4, #37]
+ 245:Src/ethernetif.c ****   netif->hwaddr[2] =  heth.Init.MACAddr[2];
+ 661              		.loc 1 245 3 is_stmt 1 view .LVU235
+ 245:Src/ethernetif.c ****   netif->hwaddr[2] =  heth.Init.MACAddr[2];
+ 662              		.loc 1 245 20 is_stmt 0 view .LVU236
+ 663 0078 5A78     		ldrb	r2, [r3, #1]	@ zero_extendqisi2
+ 664 007a 84F82620 		strb	r2, [r4, #38]
+ 246:Src/ethernetif.c ****   netif->hwaddr[3] =  heth.Init.MACAddr[3];
+ 665              		.loc 1 246 3 is_stmt 1 view .LVU237
+ 246:Src/ethernetif.c ****   netif->hwaddr[3] =  heth.Init.MACAddr[3];
+ 666              		.loc 1 246 20 is_stmt 0 view .LVU238
+ 667 007e 9A78     		ldrb	r2, [r3, #2]	@ zero_extendqisi2
+ 668 0080 84F82720 		strb	r2, [r4, #39]
+ 247:Src/ethernetif.c ****   netif->hwaddr[4] =  heth.Init.MACAddr[4];
+ 669              		.loc 1 247 3 is_stmt 1 view .LVU239
+ 247:Src/ethernetif.c ****   netif->hwaddr[4] =  heth.Init.MACAddr[4];
+ 670              		.loc 1 247 20 is_stmt 0 view .LVU240
+ 671 0084 DA78     		ldrb	r2, [r3, #3]	@ zero_extendqisi2
+ 672 0086 84F82820 		strb	r2, [r4, #40]
+ 248:Src/ethernetif.c ****   netif->hwaddr[5] =  heth.Init.MACAddr[5];
+ 673              		.loc 1 248 3 is_stmt 1 view .LVU241
+ 248:Src/ethernetif.c ****   netif->hwaddr[5] =  heth.Init.MACAddr[5];
+ 674              		.loc 1 248 20 is_stmt 0 view .LVU242
+ 675 008a 1A79     		ldrb	r2, [r3, #4]	@ zero_extendqisi2
+ 676 008c 84F82920 		strb	r2, [r4, #41]
+ 249:Src/ethernetif.c ****   
+ 677              		.loc 1 249 3 is_stmt 1 view .LVU243
+ 249:Src/ethernetif.c ****   
+ 678              		.loc 1 249 20 is_stmt 0 view .LVU244
+ 679 0090 5B79     		ldrb	r3, [r3, #5]	@ zero_extendqisi2
+ 680 0092 84F82A30 		strb	r3, [r4, #42]
+ 252:Src/ethernetif.c ****   
+ 681              		.loc 1 252 3 is_stmt 1 view .LVU245
+ 252:Src/ethernetif.c ****   
+ 682              		.loc 1 252 14 is_stmt 0 view .LVU246
+ 683 0096 40F2DC53 		movw	r3, #1500
+ 684 009a 6384     		strh	r3, [r4, #34]	@ movhi
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 25
+
+
+ 257:Src/ethernetif.c ****   #else 
+ 685              		.loc 1 257 5 is_stmt 1 view .LVU247
+ 257:Src/ethernetif.c ****   #else 
+ 686              		.loc 1 257 18 is_stmt 0 view .LVU248
+ 687 009c 94F82B30 		ldrb	r3, [r4, #43]	@ zero_extendqisi2
+ 688 00a0 43F00A03 		orr	r3, r3, #10
+ 689 00a4 84F82B30 		strb	r3, [r4, #43]
+ 263:Src/ethernetif.c ****   s_xSemaphore = osSemaphoreCreate(osSemaphore(SEM), 1);
+ 690              		.loc 1 263 3 is_stmt 1 view .LVU249
+ 691 00a8 0023     		movs	r3, #0
+ 692 00aa 0893     		str	r3, [sp, #32]
+ 693 00ac 0993     		str	r3, [sp, #36]
+ 264:Src/ethernetif.c **** 
+ 694              		.loc 1 264 3 view .LVU250
+ 264:Src/ethernetif.c **** 
+ 695              		.loc 1 264 18 is_stmt 0 view .LVU251
+ 696 00ae 0121     		movs	r1, #1
+ 697 00b0 08A8     		add	r0, sp, #32
+ 698 00b2 FFF7FEFF 		bl	osSemaphoreCreate
+ 699              	.LVL67:
+ 264:Src/ethernetif.c **** 
+ 700              		.loc 1 264 16 view .LVU252
+ 701 00b6 104B     		ldr	r3, .L41+24
+ 702 00b8 1860     		str	r0, [r3]
+ 267:Src/ethernetif.c ****   osThreadCreate (osThread(EthIf), netif);
+ 703              		.loc 1 267 3 is_stmt 1 view .LVU253
+ 704 00ba 0DF1040C 		add	ip, sp, #4
+ 705 00be 0F4D     		ldr	r5, .L41+28
+ 706 00c0 0FCD     		ldmia	r5!, {r0, r1, r2, r3}
+ 707 00c2 ACE80F00 		stmia	ip!, {r0, r1, r2, r3}
+ 708 00c6 95E80700 		ldm	r5, {r0, r1, r2}
+ 709 00ca 8CE80700 		stm	ip, {r0, r1, r2}
+ 268:Src/ethernetif.c ****   /* Enable MAC and DMA transmission and reception */
+ 710              		.loc 1 268 3 view .LVU254
+ 711 00ce 2146     		mov	r1, r4
+ 712 00d0 01A8     		add	r0, sp, #4
+ 713 00d2 FFF7FEFF 		bl	osThreadCreate
+ 714              	.LVL68:
+ 270:Src/ethernetif.c **** 
+ 715              		.loc 1 270 3 view .LVU255
+ 716 00d6 3046     		mov	r0, r6
+ 717 00d8 FFF7FEFF 		bl	HAL_ETH_Start
+ 718              	.LVL69:
+ 286:Src/ethernetif.c **** 
+ 719              		.loc 1 286 1 is_stmt 0 view .LVU256
+ 720 00dc 0CB0     		add	sp, sp, #48
+ 721              	.LCFI5:
+ 722              		.cfi_def_cfa_offset 16
+ 723              		@ sp needed
+ 724 00de 70BD     		pop	{r4, r5, r6, pc}
+ 725              	.LVL70:
+ 726              	.L42:
+ 286:Src/ethernetif.c **** 
+ 727              		.loc 1 286 1 view .LVU257
+ 728              		.align	2
+ 729              	.L41:
+ 730 00e0 00000000 		.word	.LANCHOR0
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 26
+
+
+ 731 00e4 00800240 		.word	1073905664
+ 732 00e8 00000000 		.word	Tx_Buff
+ 733 00ec 00000000 		.word	.LANCHOR2
+ 734 00f0 00000000 		.word	Rx_Buff
+ 735 00f4 00000000 		.word	.LANCHOR3
+ 736 00f8 00000000 		.word	.LANCHOR1
+ 737 00fc 00000000 		.word	.LANCHOR4
+ 738              		.cfi_endproc
+ 739              	.LFE163:
+ 741              		.section	.text.HAL_ETH_MspInit,"ax",%progbits
+ 742              		.align	1
+ 743              		.global	HAL_ETH_MspInit
+ 744              		.syntax unified
+ 745              		.thumb
+ 746              		.thumb_func
+ 748              	HAL_ETH_MspInit:
+ 749              	.LVL71:
+ 750              	.LFB160:
+  86:Src/ethernetif.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 751              		.loc 1 86 1 is_stmt 1 view -0
+ 752              		.cfi_startproc
+ 753              		@ args = 0, pretend = 0, frame = 48
+ 754              		@ frame_needed = 0, uses_anonymous_args = 0
+  86:Src/ethernetif.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 755              		.loc 1 86 1 is_stmt 0 view .LVU259
+ 756 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 757              	.LCFI6:
+ 758              		.cfi_def_cfa_offset 20
+ 759              		.cfi_offset 4, -20
+ 760              		.cfi_offset 5, -16
+ 761              		.cfi_offset 6, -12
+ 762              		.cfi_offset 7, -8
+ 763              		.cfi_offset 14, -4
+ 764 0002 8DB0     		sub	sp, sp, #52
+ 765              	.LCFI7:
+ 766              		.cfi_def_cfa_offset 72
+  87:Src/ethernetif.c ****   if(ethHandle->Instance==ETH)
+ 767              		.loc 1 87 3 is_stmt 1 view .LVU260
+  87:Src/ethernetif.c ****   if(ethHandle->Instance==ETH)
+ 768              		.loc 1 87 20 is_stmt 0 view .LVU261
+ 769 0004 0023     		movs	r3, #0
+ 770 0006 0793     		str	r3, [sp, #28]
+ 771 0008 0893     		str	r3, [sp, #32]
+ 772 000a 0993     		str	r3, [sp, #36]
+ 773 000c 0A93     		str	r3, [sp, #40]
+ 774 000e 0B93     		str	r3, [sp, #44]
+  88:Src/ethernetif.c ****   {
+ 775              		.loc 1 88 3 is_stmt 1 view .LVU262
+  88:Src/ethernetif.c ****   {
+ 776              		.loc 1 88 15 is_stmt 0 view .LVU263
+ 777 0010 0268     		ldr	r2, [r0]
+  88:Src/ethernetif.c ****   {
+ 778              		.loc 1 88 5 view .LVU264
+ 779 0012 374B     		ldr	r3, .L47
+ 780 0014 9A42     		cmp	r2, r3
+ 781 0016 01D0     		beq	.L46
+ 782              	.LVL72:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 27
+
+
+ 783              	.L43:
+ 138:Src/ethernetif.c **** 
+ 784              		.loc 1 138 1 view .LVU265
+ 785 0018 0DB0     		add	sp, sp, #52
+ 786              	.LCFI8:
+ 787              		.cfi_remember_state
+ 788              		.cfi_def_cfa_offset 20
+ 789              		@ sp needed
+ 790 001a F0BD     		pop	{r4, r5, r6, r7, pc}
+ 791              	.LVL73:
+ 792              	.L46:
+ 793              	.LCFI9:
+ 794              		.cfi_restore_state
+  94:Src/ethernetif.c ****   
+ 795              		.loc 1 94 5 is_stmt 1 view .LVU266
+  94:Src/ethernetif.c ****   
+ 796              		.loc 1 94 5 view .LVU267
+ 797              	.LBB2:
+  94:Src/ethernetif.c ****   
+ 798              		.loc 1 94 5 view .LVU268
+ 799 001c 0024     		movs	r4, #0
+ 800 001e 0194     		str	r4, [sp, #4]
+  94:Src/ethernetif.c ****   
+ 801              		.loc 1 94 5 view .LVU269
+ 802 0020 A3F59043 		sub	r3, r3, #18432
+ 803 0024 1A6B     		ldr	r2, [r3, #48]
+ 804 0026 42F00072 		orr	r2, r2, #33554432
+ 805 002a 1A63     		str	r2, [r3, #48]
+  94:Src/ethernetif.c ****   
+ 806              		.loc 1 94 5 view .LVU270
+ 807 002c 1A6B     		ldr	r2, [r3, #48]
+ 808 002e 02F00072 		and	r2, r2, #33554432
+ 809 0032 0192     		str	r2, [sp, #4]
+  94:Src/ethernetif.c ****   
+ 810              		.loc 1 94 5 view .LVU271
+ 811 0034 019A     		ldr	r2, [sp, #4]
+ 812              	.LBE2:
+  94:Src/ethernetif.c ****   
+ 813              		.loc 1 94 5 view .LVU272
+  94:Src/ethernetif.c ****   
+ 814              		.loc 1 94 5 view .LVU273
+ 815              	.LBB3:
+  94:Src/ethernetif.c ****   
+ 816              		.loc 1 94 5 view .LVU274
+ 817 0036 0294     		str	r4, [sp, #8]
+  94:Src/ethernetif.c ****   
+ 818              		.loc 1 94 5 view .LVU275
+ 819 0038 1A6B     		ldr	r2, [r3, #48]
+ 820 003a 42F08062 		orr	r2, r2, #67108864
+ 821 003e 1A63     		str	r2, [r3, #48]
+  94:Src/ethernetif.c ****   
+ 822              		.loc 1 94 5 view .LVU276
+ 823 0040 1A6B     		ldr	r2, [r3, #48]
+ 824 0042 02F08062 		and	r2, r2, #67108864
+ 825 0046 0292     		str	r2, [sp, #8]
+  94:Src/ethernetif.c ****   
+ 826              		.loc 1 94 5 view .LVU277
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 28
+
+
+ 827 0048 029A     		ldr	r2, [sp, #8]
+ 828              	.LBE3:
+  94:Src/ethernetif.c ****   
+ 829              		.loc 1 94 5 view .LVU278
+  94:Src/ethernetif.c ****   
+ 830              		.loc 1 94 5 view .LVU279
+ 831              	.LBB4:
+  94:Src/ethernetif.c ****   
+ 832              		.loc 1 94 5 view .LVU280
+ 833 004a 0394     		str	r4, [sp, #12]
+  94:Src/ethernetif.c ****   
+ 834              		.loc 1 94 5 view .LVU281
+ 835 004c 1A6B     		ldr	r2, [r3, #48]
+ 836 004e 42F00062 		orr	r2, r2, #134217728
+ 837 0052 1A63     		str	r2, [r3, #48]
+  94:Src/ethernetif.c ****   
+ 838              		.loc 1 94 5 view .LVU282
+ 839 0054 1A6B     		ldr	r2, [r3, #48]
+ 840 0056 02F00062 		and	r2, r2, #134217728
+ 841 005a 0392     		str	r2, [sp, #12]
+  94:Src/ethernetif.c ****   
+ 842              		.loc 1 94 5 view .LVU283
+ 843 005c 039A     		ldr	r2, [sp, #12]
+ 844              	.LBE4:
+  94:Src/ethernetif.c ****   
+ 845              		.loc 1 94 5 view .LVU284
+  94:Src/ethernetif.c ****   
+ 846              		.loc 1 94 5 view .LVU285
+  96:Src/ethernetif.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 847              		.loc 1 96 5 view .LVU286
+ 848              	.LBB5:
+  96:Src/ethernetif.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 849              		.loc 1 96 5 view .LVU287
+ 850 005e 0494     		str	r4, [sp, #16]
+  96:Src/ethernetif.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 851              		.loc 1 96 5 view .LVU288
+ 852 0060 1A6B     		ldr	r2, [r3, #48]
+ 853 0062 42F00402 		orr	r2, r2, #4
+ 854 0066 1A63     		str	r2, [r3, #48]
+  96:Src/ethernetif.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 855              		.loc 1 96 5 view .LVU289
+ 856 0068 1A6B     		ldr	r2, [r3, #48]
+ 857 006a 02F00402 		and	r2, r2, #4
+ 858 006e 0492     		str	r2, [sp, #16]
+  96:Src/ethernetif.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 859              		.loc 1 96 5 view .LVU290
+ 860 0070 049A     		ldr	r2, [sp, #16]
+ 861              	.LBE5:
+  96:Src/ethernetif.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 862              		.loc 1 96 5 view .LVU291
+  97:Src/ethernetif.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 863              		.loc 1 97 5 view .LVU292
+ 864              	.LBB6:
+  97:Src/ethernetif.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 865              		.loc 1 97 5 view .LVU293
+ 866 0072 0594     		str	r4, [sp, #20]
+  97:Src/ethernetif.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 29
+
+
+ 867              		.loc 1 97 5 view .LVU294
+ 868 0074 1A6B     		ldr	r2, [r3, #48]
+ 869 0076 42F00102 		orr	r2, r2, #1
+ 870 007a 1A63     		str	r2, [r3, #48]
+  97:Src/ethernetif.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 871              		.loc 1 97 5 view .LVU295
+ 872 007c 1A6B     		ldr	r2, [r3, #48]
+ 873 007e 02F00102 		and	r2, r2, #1
+ 874 0082 0592     		str	r2, [sp, #20]
+  97:Src/ethernetif.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 875              		.loc 1 97 5 view .LVU296
+ 876 0084 059A     		ldr	r2, [sp, #20]
+ 877              	.LBE6:
+  97:Src/ethernetif.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 878              		.loc 1 97 5 view .LVU297
+  98:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 879              		.loc 1 98 5 view .LVU298
+ 880              	.LBB7:
+  98:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 881              		.loc 1 98 5 view .LVU299
+ 882 0086 0694     		str	r4, [sp, #24]
+  98:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 883              		.loc 1 98 5 view .LVU300
+ 884 0088 1A6B     		ldr	r2, [r3, #48]
+ 885 008a 42F00202 		orr	r2, r2, #2
+ 886 008e 1A63     		str	r2, [r3, #48]
+  98:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 887              		.loc 1 98 5 view .LVU301
+ 888 0090 1B6B     		ldr	r3, [r3, #48]
+ 889 0092 03F00203 		and	r3, r3, #2
+ 890 0096 0693     		str	r3, [sp, #24]
+  98:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 891              		.loc 1 98 5 view .LVU302
+ 892 0098 069B     		ldr	r3, [sp, #24]
+ 893              	.LBE7:
+  98:Src/ethernetif.c ****     /**ETH GPIO Configuration    
+ 894              		.loc 1 98 5 view .LVU303
+ 110:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 895              		.loc 1 110 5 view .LVU304
+ 110:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 896              		.loc 1 110 25 is_stmt 0 view .LVU305
+ 897 009a 3223     		movs	r3, #50
+ 898 009c 0793     		str	r3, [sp, #28]
+ 111:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 899              		.loc 1 111 5 is_stmt 1 view .LVU306
+ 111:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 900              		.loc 1 111 26 is_stmt 0 view .LVU307
+ 901 009e 0227     		movs	r7, #2
+ 902 00a0 0897     		str	r7, [sp, #32]
+ 112:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 903              		.loc 1 112 5 is_stmt 1 view .LVU308
+ 113:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 904              		.loc 1 113 5 view .LVU309
+ 113:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 905              		.loc 1 113 27 is_stmt 0 view .LVU310
+ 906 00a2 0326     		movs	r6, #3
+ 907 00a4 0A96     		str	r6, [sp, #40]
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 30
+
+
+ 114:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+ 908              		.loc 1 114 5 is_stmt 1 view .LVU311
+ 114:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+ 909              		.loc 1 114 31 is_stmt 0 view .LVU312
+ 910 00a6 0B25     		movs	r5, #11
+ 911 00a8 0B95     		str	r5, [sp, #44]
+ 115:Src/ethernetif.c **** 
+ 912              		.loc 1 115 5 is_stmt 1 view .LVU313
+ 913 00aa 07A9     		add	r1, sp, #28
+ 914 00ac 1148     		ldr	r0, .L47+4
+ 915              	.LVL74:
+ 115:Src/ethernetif.c **** 
+ 916              		.loc 1 115 5 is_stmt 0 view .LVU314
+ 917 00ae FFF7FEFF 		bl	HAL_GPIO_Init
+ 918              	.LVL75:
+ 117:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 919              		.loc 1 117 5 is_stmt 1 view .LVU315
+ 117:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 920              		.loc 1 117 25 is_stmt 0 view .LVU316
+ 921 00b2 8623     		movs	r3, #134
+ 922 00b4 0793     		str	r3, [sp, #28]
+ 118:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 923              		.loc 1 118 5 is_stmt 1 view .LVU317
+ 118:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 924              		.loc 1 118 26 is_stmt 0 view .LVU318
+ 925 00b6 0897     		str	r7, [sp, #32]
+ 119:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 926              		.loc 1 119 5 is_stmt 1 view .LVU319
+ 119:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 927              		.loc 1 119 26 is_stmt 0 view .LVU320
+ 928 00b8 0994     		str	r4, [sp, #36]
+ 120:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 929              		.loc 1 120 5 is_stmt 1 view .LVU321
+ 120:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 930              		.loc 1 120 27 is_stmt 0 view .LVU322
+ 931 00ba 0A96     		str	r6, [sp, #40]
+ 121:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 932              		.loc 1 121 5 is_stmt 1 view .LVU323
+ 121:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 933              		.loc 1 121 31 is_stmt 0 view .LVU324
+ 934 00bc 0B95     		str	r5, [sp, #44]
+ 122:Src/ethernetif.c **** 
+ 935              		.loc 1 122 5 is_stmt 1 view .LVU325
+ 936 00be 07A9     		add	r1, sp, #28
+ 937 00c0 0D48     		ldr	r0, .L47+8
+ 938 00c2 FFF7FEFF 		bl	HAL_GPIO_Init
+ 939              	.LVL76:
+ 124:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 940              		.loc 1 124 5 view .LVU326
+ 124:Src/ethernetif.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 941              		.loc 1 124 25 is_stmt 0 view .LVU327
+ 942 00c6 4FF46053 		mov	r3, #14336
+ 943 00ca 0793     		str	r3, [sp, #28]
+ 125:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 944              		.loc 1 125 5 is_stmt 1 view .LVU328
+ 125:Src/ethernetif.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 945              		.loc 1 125 26 is_stmt 0 view .LVU329
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 31
+
+
+ 946 00cc 0897     		str	r7, [sp, #32]
+ 126:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 947              		.loc 1 126 5 is_stmt 1 view .LVU330
+ 126:Src/ethernetif.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 948              		.loc 1 126 26 is_stmt 0 view .LVU331
+ 949 00ce 0994     		str	r4, [sp, #36]
+ 127:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 950              		.loc 1 127 5 is_stmt 1 view .LVU332
+ 127:Src/ethernetif.c ****     GPIO_InitStruct.Alternate = GPIO_AF11_ETH;
+ 951              		.loc 1 127 27 is_stmt 0 view .LVU333
+ 952 00d0 0A96     		str	r6, [sp, #40]
+ 128:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 953              		.loc 1 128 5 is_stmt 1 view .LVU334
+ 128:Src/ethernetif.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 954              		.loc 1 128 31 is_stmt 0 view .LVU335
+ 955 00d2 0B95     		str	r5, [sp, #44]
+ 129:Src/ethernetif.c **** 
+ 956              		.loc 1 129 5 is_stmt 1 view .LVU336
+ 957 00d4 07A9     		add	r1, sp, #28
+ 958 00d6 0948     		ldr	r0, .L47+12
+ 959 00d8 FFF7FEFF 		bl	HAL_GPIO_Init
+ 960              	.LVL77:
+ 132:Src/ethernetif.c ****     HAL_NVIC_EnableIRQ(ETH_IRQn);
+ 961              		.loc 1 132 5 view .LVU337
+ 962 00dc 2246     		mov	r2, r4
+ 963 00de 0521     		movs	r1, #5
+ 964 00e0 3D20     		movs	r0, #61
+ 965 00e2 FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 966              	.LVL78:
+ 133:Src/ethernetif.c ****   /* USER CODE BEGIN ETH_MspInit 1 */
+ 967              		.loc 1 133 5 view .LVU338
+ 968 00e6 3D20     		movs	r0, #61
+ 969 00e8 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 970              	.LVL79:
+ 138:Src/ethernetif.c **** 
+ 971              		.loc 1 138 1 is_stmt 0 view .LVU339
+ 972 00ec 94E7     		b	.L43
+ 973              	.L48:
+ 974 00ee 00BF     		.align	2
+ 975              	.L47:
+ 976 00f0 00800240 		.word	1073905664
+ 977 00f4 00080240 		.word	1073874944
+ 978 00f8 00000240 		.word	1073872896
+ 979 00fc 00040240 		.word	1073873920
+ 980              		.cfi_endproc
+ 981              	.LFE160:
+ 983              		.section	.text.HAL_ETH_MspDeInit,"ax",%progbits
+ 984              		.align	1
+ 985              		.global	HAL_ETH_MspDeInit
+ 986              		.syntax unified
+ 987              		.thumb
+ 988              		.thumb_func
+ 990              	HAL_ETH_MspDeInit:
+ 991              	.LVL80:
+ 992              	.LFB161:
+ 141:Src/ethernetif.c ****   if(ethHandle->Instance==ETH)
+ 993              		.loc 1 141 1 is_stmt 1 view -0
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 32
+
+
+ 994              		.cfi_startproc
+ 995              		@ args = 0, pretend = 0, frame = 0
+ 996              		@ frame_needed = 0, uses_anonymous_args = 0
+ 141:Src/ethernetif.c ****   if(ethHandle->Instance==ETH)
+ 997              		.loc 1 141 1 is_stmt 0 view .LVU341
+ 998 0000 08B5     		push	{r3, lr}
+ 999              	.LCFI10:
+ 1000              		.cfi_def_cfa_offset 8
+ 1001              		.cfi_offset 3, -8
+ 1002              		.cfi_offset 14, -4
+ 142:Src/ethernetif.c ****   {
+ 1003              		.loc 1 142 3 is_stmt 1 view .LVU342
+ 142:Src/ethernetif.c ****   {
+ 1004              		.loc 1 142 15 is_stmt 0 view .LVU343
+ 1005 0002 0268     		ldr	r2, [r0]
+ 142:Src/ethernetif.c ****   {
+ 1006              		.loc 1 142 5 view .LVU344
+ 1007 0004 114B     		ldr	r3, .L53
+ 1008 0006 9A42     		cmp	r2, r3
+ 1009 0008 00D0     		beq	.L52
+ 1010              	.LVL81:
+ 1011              	.L49:
+ 174:Src/ethernetif.c **** 
+ 1012              		.loc 1 174 1 view .LVU345
+ 1013 000a 08BD     		pop	{r3, pc}
+ 1014              	.LVL82:
+ 1015              	.L52:
+ 148:Src/ethernetif.c ****   
+ 1016              		.loc 1 148 5 is_stmt 1 view .LVU346
+ 148:Src/ethernetif.c ****   
+ 1017              		.loc 1 148 5 view .LVU347
+ 1018 000c A3F59043 		sub	r3, r3, #18432
+ 1019 0010 1A6B     		ldr	r2, [r3, #48]
+ 1020 0012 22F08062 		bic	r2, r2, #67108864
+ 1021 0016 1A63     		str	r2, [r3, #48]
+ 148:Src/ethernetif.c ****   
+ 1022              		.loc 1 148 5 view .LVU348
+ 1023 0018 1A6B     		ldr	r2, [r3, #48]
+ 1024 001a 22F00062 		bic	r2, r2, #134217728
+ 1025 001e 1A63     		str	r2, [r3, #48]
+ 148:Src/ethernetif.c ****   
+ 1026              		.loc 1 148 5 view .LVU349
+ 1027 0020 1A6B     		ldr	r2, [r3, #48]
+ 1028 0022 22F00072 		bic	r2, r2, #33554432
+ 1029 0026 1A63     		str	r2, [r3, #48]
+ 148:Src/ethernetif.c ****   
+ 1030              		.loc 1 148 5 view .LVU350
+ 161:Src/ethernetif.c **** 
+ 1031              		.loc 1 161 5 view .LVU351
+ 1032 0028 3221     		movs	r1, #50
+ 1033 002a 0948     		ldr	r0, .L53+4
+ 1034              	.LVL83:
+ 161:Src/ethernetif.c **** 
+ 1035              		.loc 1 161 5 is_stmt 0 view .LVU352
+ 1036 002c FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 1037              	.LVL84:
+ 163:Src/ethernetif.c **** 
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 33
+
+
+ 1038              		.loc 1 163 5 is_stmt 1 view .LVU353
+ 1039 0030 8621     		movs	r1, #134
+ 1040 0032 0848     		ldr	r0, .L53+8
+ 1041 0034 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 1042              	.LVL85:
+ 165:Src/ethernetif.c **** 
+ 1043              		.loc 1 165 5 view .LVU354
+ 1044 0038 4FF46051 		mov	r1, #14336
+ 1045 003c 0648     		ldr	r0, .L53+12
+ 1046 003e FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 1047              	.LVL86:
+ 168:Src/ethernetif.c **** 
+ 1048              		.loc 1 168 5 view .LVU355
+ 1049 0042 3D20     		movs	r0, #61
+ 1050 0044 FFF7FEFF 		bl	HAL_NVIC_DisableIRQ
+ 1051              	.LVL87:
+ 174:Src/ethernetif.c **** 
+ 1052              		.loc 1 174 1 is_stmt 0 view .LVU356
+ 1053 0048 DFE7     		b	.L49
+ 1054              	.L54:
+ 1055 004a 00BF     		.align	2
+ 1056              	.L53:
+ 1057 004c 00800240 		.word	1073905664
+ 1058 0050 00080240 		.word	1073874944
+ 1059 0054 00000240 		.word	1073872896
+ 1060 0058 00040240 		.word	1073873920
+ 1061              		.cfi_endproc
+ 1062              	.LFE161:
+ 1064              		.section	.text.HAL_ETH_RxCpltCallback,"ax",%progbits
+ 1065              		.align	1
+ 1066              		.global	HAL_ETH_RxCpltCallback
+ 1067              		.syntax unified
+ 1068              		.thumb
+ 1069              		.thumb_func
+ 1071              	HAL_ETH_RxCpltCallback:
+ 1072              	.LVL88:
+ 1073              	.LFB162:
+ 182:Src/ethernetif.c ****   osSemaphoreRelease(s_xSemaphore);
+ 1074              		.loc 1 182 1 is_stmt 1 view -0
+ 1075              		.cfi_startproc
+ 1076              		@ args = 0, pretend = 0, frame = 0
+ 1077              		@ frame_needed = 0, uses_anonymous_args = 0
+ 182:Src/ethernetif.c ****   osSemaphoreRelease(s_xSemaphore);
+ 1078              		.loc 1 182 1 is_stmt 0 view .LVU358
+ 1079 0000 08B5     		push	{r3, lr}
+ 1080              	.LCFI11:
+ 1081              		.cfi_def_cfa_offset 8
+ 1082              		.cfi_offset 3, -8
+ 1083              		.cfi_offset 14, -4
+ 183:Src/ethernetif.c **** }
+ 1084              		.loc 1 183 3 is_stmt 1 view .LVU359
+ 1085 0002 024B     		ldr	r3, .L57
+ 1086 0004 1868     		ldr	r0, [r3]
+ 1087              	.LVL89:
+ 183:Src/ethernetif.c **** }
+ 1088              		.loc 1 183 3 is_stmt 0 view .LVU360
+ 1089 0006 FFF7FEFF 		bl	osSemaphoreRelease
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 34
+
+
+ 1090              	.LVL90:
+ 184:Src/ethernetif.c **** 
+ 1091              		.loc 1 184 1 view .LVU361
+ 1092 000a 08BD     		pop	{r3, pc}
+ 1093              	.L58:
+ 1094              		.align	2
+ 1095              	.L57:
+ 1096 000c 00000000 		.word	.LANCHOR1
+ 1097              		.cfi_endproc
+ 1098              	.LFE162:
+ 1100              		.section	.rodata.ethernetif_init.str1.4,"aMS",%progbits,1
+ 1101              		.align	2
+ 1102              	.LC3:
+ 1103 0000 5372632F 		.ascii	"Src/ethernetif.c\000"
+ 1103      65746865 
+ 1103      726E6574 
+ 1103      69662E63 
+ 1103      00
+ 1104 0011 000000   		.align	2
+ 1105              	.LC4:
+ 1106 0014 6E657469 		.ascii	"netif != NULL\000"
+ 1106      6620213D 
+ 1106      204E554C 
+ 1106      4C00
+ 1107 0022 0000     		.align	2
+ 1108              	.LC5:
+ 1109 0024 41737365 		.ascii	"Assertion \"%s\" failed at line %d in %s\012\000"
+ 1109      7274696F 
+ 1109      6E202225 
+ 1109      73222066 
+ 1109      61696C65 
+ 1110              		.section	.text.ethernetif_init,"ax",%progbits
+ 1111              		.align	1
+ 1112              		.global	ethernetif_init
+ 1113              		.syntax unified
+ 1114              		.thumb
+ 1115              		.thumb_func
+ 1117              	ethernetif_init:
+ 1118              	.LVL91:
+ 1119              	.LFB167:
+ 497:Src/ethernetif.c ****     }
+ 498:Src/ethernetif.c ****   }
+ 499:Src/ethernetif.c **** }
+ 500:Src/ethernetif.c **** 
+ 501:Src/ethernetif.c **** #if !LWIP_ARP
+ 502:Src/ethernetif.c **** /**
+ 503:Src/ethernetif.c ****  * This function has to be completed by user in case of ARP OFF.
+ 504:Src/ethernetif.c ****  *
+ 505:Src/ethernetif.c ****  * @param netif the lwip network interface structure for this ethernetif
+ 506:Src/ethernetif.c ****  * @return ERR_OK if ...
+ 507:Src/ethernetif.c ****  */
+ 508:Src/ethernetif.c **** static err_t low_level_output_arp_off(struct netif *netif, struct pbuf *q, const ip4_addr_t *ipaddr
+ 509:Src/ethernetif.c **** {  
+ 510:Src/ethernetif.c ****   err_t errval;
+ 511:Src/ethernetif.c ****   errval = ERR_OK;
+ 512:Src/ethernetif.c ****     
+ 513:Src/ethernetif.c **** /* USER CODE BEGIN 5 */ 
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 35
+
+
+ 514:Src/ethernetif.c ****     
+ 515:Src/ethernetif.c **** /* USER CODE END 5 */  
+ 516:Src/ethernetif.c ****     
+ 517:Src/ethernetif.c ****   return errval;
+ 518:Src/ethernetif.c ****   
+ 519:Src/ethernetif.c **** }
+ 520:Src/ethernetif.c **** #endif /* LWIP_ARP */ 
+ 521:Src/ethernetif.c **** 
+ 522:Src/ethernetif.c **** /**
+ 523:Src/ethernetif.c ****  * Should be called at the beginning of the program to set up the
+ 524:Src/ethernetif.c ****  * network interface. It calls the function low_level_init() to do the
+ 525:Src/ethernetif.c ****  * actual setup of the hardware.
+ 526:Src/ethernetif.c ****  *
+ 527:Src/ethernetif.c ****  * This function should be passed as a parameter to netif_add().
+ 528:Src/ethernetif.c ****  *
+ 529:Src/ethernetif.c ****  * @param netif the lwip network interface structure for this ethernetif
+ 530:Src/ethernetif.c ****  * @return ERR_OK if the loopif is initialized
+ 531:Src/ethernetif.c ****  *         ERR_MEM if private data couldn't be allocated
+ 532:Src/ethernetif.c ****  *         any other err_t on error
+ 533:Src/ethernetif.c ****  */
+ 534:Src/ethernetif.c **** err_t ethernetif_init(struct netif *netif)
+ 535:Src/ethernetif.c **** {
+ 1120              		.loc 1 535 1 is_stmt 1 view -0
+ 1121              		.cfi_startproc
+ 1122              		@ args = 0, pretend = 0, frame = 0
+ 1123              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1124              		.loc 1 535 1 is_stmt 0 view .LVU363
+ 1125 0000 10B5     		push	{r4, lr}
+ 1126              	.LCFI12:
+ 1127              		.cfi_def_cfa_offset 8
+ 1128              		.cfi_offset 4, -8
+ 1129              		.cfi_offset 14, -4
+ 536:Src/ethernetif.c ****   LWIP_ASSERT("netif != NULL", (netif != NULL));
+ 1130              		.loc 1 536 3 is_stmt 1 view .LVU364
+ 1131              		.loc 1 536 3 view .LVU365
+ 1132 0002 0446     		mov	r4, r0
+ 1133 0004 70B1     		cbz	r0, .L62
+ 1134              	.LVL92:
+ 1135              	.L60:
+ 1136              		.loc 1 536 3 discriminator 3 view .LVU366
+ 1137              		.loc 1 536 3 discriminator 3 view .LVU367
+ 537:Src/ethernetif.c ****   
+ 538:Src/ethernetif.c **** #if LWIP_NETIF_HOSTNAME
+ 539:Src/ethernetif.c ****   /* Initialize interface hostname */
+ 540:Src/ethernetif.c ****   netif->hostname = "lwip";
+ 541:Src/ethernetif.c **** #endif /* LWIP_NETIF_HOSTNAME */
+ 542:Src/ethernetif.c **** 
+ 543:Src/ethernetif.c ****   netif->name[0] = IFNAME0;
+ 1138              		.loc 1 543 3 discriminator 3 view .LVU368
+ 1139              		.loc 1 543 18 is_stmt 0 discriminator 3 view .LVU369
+ 1140 0006 7323     		movs	r3, #115
+ 1141 0008 84F82C30 		strb	r3, [r4, #44]
+ 544:Src/ethernetif.c ****   netif->name[1] = IFNAME1;
+ 1142              		.loc 1 544 3 is_stmt 1 discriminator 3 view .LVU370
+ 1143              		.loc 1 544 18 is_stmt 0 discriminator 3 view .LVU371
+ 1144 000c 7423     		movs	r3, #116
+ 1145 000e 84F82D30 		strb	r3, [r4, #45]
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 36
+
+
+ 545:Src/ethernetif.c ****   /* We directly use etharp_output() here to save a function call.
+ 546:Src/ethernetif.c ****    * You can instead declare your own function an call etharp_output()
+ 547:Src/ethernetif.c ****    * from it if you have to do some checks before sending (e.g. if link
+ 548:Src/ethernetif.c ****    * is available...) */
+ 549:Src/ethernetif.c **** 
+ 550:Src/ethernetif.c **** #if LWIP_IPV4
+ 551:Src/ethernetif.c **** #if LWIP_ARP || LWIP_ETHERNET
+ 552:Src/ethernetif.c **** #if LWIP_ARP
+ 553:Src/ethernetif.c ****   netif->output = etharp_output;
+ 1146              		.loc 1 553 3 is_stmt 1 discriminator 3 view .LVU372
+ 1147              		.loc 1 553 17 is_stmt 0 discriminator 3 view .LVU373
+ 1148 0012 084B     		ldr	r3, .L63
+ 1149 0014 6361     		str	r3, [r4, #20]
+ 554:Src/ethernetif.c **** #else
+ 555:Src/ethernetif.c ****   /* The user should write ist own code in low_level_output_arp_off function */
+ 556:Src/ethernetif.c ****   netif->output = low_level_output_arp_off;
+ 557:Src/ethernetif.c **** #endif /* LWIP_ARP */
+ 558:Src/ethernetif.c **** #endif /* LWIP_ARP || LWIP_ETHERNET */
+ 559:Src/ethernetif.c **** #endif /* LWIP_IPV4 */
+ 560:Src/ethernetif.c ****  
+ 561:Src/ethernetif.c **** #if LWIP_IPV6
+ 562:Src/ethernetif.c ****   netif->output_ip6 = ethip6_output;
+ 563:Src/ethernetif.c **** #endif /* LWIP_IPV6 */
+ 564:Src/ethernetif.c **** 
+ 565:Src/ethernetif.c ****   netif->linkoutput = low_level_output;
+ 1150              		.loc 1 565 3 is_stmt 1 discriminator 3 view .LVU374
+ 1151              		.loc 1 565 21 is_stmt 0 discriminator 3 view .LVU375
+ 1152 0016 084B     		ldr	r3, .L63+4
+ 1153 0018 A361     		str	r3, [r4, #24]
+ 566:Src/ethernetif.c **** 
+ 567:Src/ethernetif.c ****   /* initialize the hardware */
+ 568:Src/ethernetif.c ****   low_level_init(netif);
+ 1154              		.loc 1 568 3 is_stmt 1 discriminator 3 view .LVU376
+ 1155 001a 2046     		mov	r0, r4
+ 1156 001c FFF7FEFF 		bl	low_level_init
+ 1157              	.LVL93:
+ 569:Src/ethernetif.c **** 
+ 570:Src/ethernetif.c ****   return ERR_OK;
+ 1158              		.loc 1 570 3 discriminator 3 view .LVU377
+ 571:Src/ethernetif.c **** }
+ 1159              		.loc 1 571 1 is_stmt 0 discriminator 3 view .LVU378
+ 1160 0020 0020     		movs	r0, #0
+ 1161 0022 10BD     		pop	{r4, pc}
+ 1162              	.LVL94:
+ 1163              	.L62:
+ 536:Src/ethernetif.c ****   
+ 1164              		.loc 1 536 3 is_stmt 1 discriminator 1 view .LVU379
+ 536:Src/ethernetif.c ****   
+ 1165              		.loc 1 536 3 discriminator 1 view .LVU380
+ 1166 0024 054B     		ldr	r3, .L63+8
+ 1167 0026 4FF40672 		mov	r2, #536
+ 1168 002a 0549     		ldr	r1, .L63+12
+ 1169 002c 0548     		ldr	r0, .L63+16
+ 1170              	.LVL95:
+ 536:Src/ethernetif.c ****   
+ 1171              		.loc 1 536 3 is_stmt 0 discriminator 1 view .LVU381
+ 1172 002e FFF7FEFF 		bl	printf
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 37
+
+
+ 1173              	.LVL96:
+ 1174 0032 E8E7     		b	.L60
+ 1175              	.L64:
+ 1176              		.align	2
+ 1177              	.L63:
+ 1178 0034 00000000 		.word	etharp_output
+ 1179 0038 00000000 		.word	low_level_output
+ 1180 003c 00000000 		.word	.LC3
+ 1181 0040 14000000 		.word	.LC4
+ 1182 0044 24000000 		.word	.LC5
+ 1183              		.cfi_endproc
+ 1184              	.LFE167:
+ 1186              		.section	.text.sys_jiffies,"ax",%progbits
+ 1187              		.align	1
+ 1188              		.global	sys_jiffies
+ 1189              		.syntax unified
+ 1190              		.thumb
+ 1191              		.thumb_func
+ 1193              	sys_jiffies:
+ 1194              	.LFB168:
+ 572:Src/ethernetif.c **** 
+ 573:Src/ethernetif.c **** /* USER CODE BEGIN 6 */
+ 574:Src/ethernetif.c **** 
+ 575:Src/ethernetif.c **** /**
+ 576:Src/ethernetif.c **** * @brief  Returns the current time in milliseconds
+ 577:Src/ethernetif.c **** *         when LWIP_TIMERS == 1 and NO_SYS == 1
+ 578:Src/ethernetif.c **** * @param  None
+ 579:Src/ethernetif.c **** * @retval Time
+ 580:Src/ethernetif.c **** */
+ 581:Src/ethernetif.c **** u32_t sys_jiffies(void)
+ 582:Src/ethernetif.c **** {
+ 1195              		.loc 1 582 1 is_stmt 1 view -0
+ 1196              		.cfi_startproc
+ 1197              		@ args = 0, pretend = 0, frame = 0
+ 1198              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1199 0000 08B5     		push	{r3, lr}
+ 1200              	.LCFI13:
+ 1201              		.cfi_def_cfa_offset 8
+ 1202              		.cfi_offset 3, -8
+ 1203              		.cfi_offset 14, -4
+ 583:Src/ethernetif.c ****   return HAL_GetTick();
+ 1204              		.loc 1 583 3 view .LVU383
+ 1205              		.loc 1 583 10 is_stmt 0 view .LVU384
+ 1206 0002 FFF7FEFF 		bl	HAL_GetTick
+ 1207              	.LVL97:
+ 584:Src/ethernetif.c **** }
+ 1208              		.loc 1 584 1 view .LVU385
+ 1209 0006 08BD     		pop	{r3, pc}
+ 1210              		.cfi_endproc
+ 1211              	.LFE168:
+ 1213              		.section	.text.sys_now,"ax",%progbits
+ 1214              		.align	1
+ 1215              		.global	sys_now
+ 1216              		.syntax unified
+ 1217              		.thumb
+ 1218              		.thumb_func
+ 1220              	sys_now:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 38
+
+
+ 1221              	.LFB169:
+ 585:Src/ethernetif.c **** 
+ 586:Src/ethernetif.c **** /**
+ 587:Src/ethernetif.c **** * @brief  Returns the current time in milliseconds
+ 588:Src/ethernetif.c **** *         when LWIP_TIMERS == 1 and NO_SYS == 1
+ 589:Src/ethernetif.c **** * @param  None
+ 590:Src/ethernetif.c **** * @retval Time
+ 591:Src/ethernetif.c **** */
+ 592:Src/ethernetif.c **** u32_t sys_now(void)
+ 593:Src/ethernetif.c **** {
+ 1222              		.loc 1 593 1 is_stmt 1 view -0
+ 1223              		.cfi_startproc
+ 1224              		@ args = 0, pretend = 0, frame = 0
+ 1225              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1226 0000 08B5     		push	{r3, lr}
+ 1227              	.LCFI14:
+ 1228              		.cfi_def_cfa_offset 8
+ 1229              		.cfi_offset 3, -8
+ 1230              		.cfi_offset 14, -4
+ 594:Src/ethernetif.c ****   return HAL_GetTick();
+ 1231              		.loc 1 594 3 view .LVU387
+ 1232              		.loc 1 594 10 is_stmt 0 view .LVU388
+ 1233 0002 FFF7FEFF 		bl	HAL_GetTick
+ 1234              	.LVL98:
+ 595:Src/ethernetif.c **** }
+ 1235              		.loc 1 595 1 view .LVU389
+ 1236 0006 08BD     		pop	{r3, pc}
+ 1237              		.cfi_endproc
+ 1238              	.LFE169:
+ 1240              		.global	heth
+ 1241              		.global	s_xSemaphore
+ 1242              		.global	Tx_Buff
+ 1243              		.global	Rx_Buff
+ 1244              		.global	DMATxDscrTab
+ 1245              		.global	DMARxDscrTab
+ 1246              		.section	.rodata
+ 1247              		.align	2
+ 1248              		.set	.LANCHOR4,. + 0
+ 1249              	.LC2:
+ 1250 0000 00000000 		.word	.LC0
+ 1251 0004 00000000 		.word	ethernetif_input
+ 1252 0008 0300     		.short	3
+ 1253 000a 0000     		.space	2
+ 1254 000c 00000000 		.word	0
+ 1255 0010 5E010000 		.word	350
+ 1256 0014 00000000 		.word	0
+ 1257 0018 00000000 		.word	0
+ 1258              		.section	.bss.DMARxDscrTab,"aw",%nobits
+ 1259              		.align	2
+ 1260              		.set	.LANCHOR3,. + 0
+ 1263              	DMARxDscrTab:
+ 1264 0000 00000000 		.space	128
+ 1264      00000000 
+ 1264      00000000 
+ 1264      00000000 
+ 1264      00000000 
+ 1265              		.section	.bss.DMATxDscrTab,"aw",%nobits
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 39
+
+
+ 1266              		.align	2
+ 1267              		.set	.LANCHOR2,. + 0
+ 1270              	DMATxDscrTab:
+ 1271 0000 00000000 		.space	128
+ 1271      00000000 
+ 1271      00000000 
+ 1271      00000000 
+ 1271      00000000 
+ 1272              		.section	.bss.Rx_Buff,"aw",%nobits
+ 1273              		.align	2
+ 1276              	Rx_Buff:
+ 1277 0000 00000000 		.space	6096
+ 1277      00000000 
+ 1277      00000000 
+ 1277      00000000 
+ 1277      00000000 
+ 1278              		.section	.bss.Tx_Buff,"aw",%nobits
+ 1279              		.align	2
+ 1282              	Tx_Buff:
+ 1283 0000 00000000 		.space	6096
+ 1283      00000000 
+ 1283      00000000 
+ 1283      00000000 
+ 1283      00000000 
+ 1284              		.section	.bss.heth,"aw",%nobits
+ 1285              		.align	2
+ 1286              		.set	.LANCHOR0,. + 0
+ 1289              	heth:
+ 1290 0000 00000000 		.space	72
+ 1290      00000000 
+ 1290      00000000 
+ 1290      00000000 
+ 1290      00000000 
+ 1291              		.section	.bss.s_xSemaphore,"aw",%nobits
+ 1292              		.align	2
+ 1293              		.set	.LANCHOR1,. + 0
+ 1296              	s_xSemaphore:
+ 1297 0000 00000000 		.space	4
+ 1298              		.text
+ 1299              	.Letext0:
+ 1300              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 1301              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 1302              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 1303              		.file 5 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 1304              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 1305              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 1306              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_eth.h"
+ 1307              		.file 9 "Middlewares/Third_Party/LwIP/src/include/lwip/arch.h"
+ 1308              		.file 10 "Middlewares/Third_Party/LwIP/src/include/lwip/err.h"
+ 1309              		.file 11 "Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F/portmacro.h"
+ 1310              		.file 12 "Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h"
+ 1311              		.file 13 "Middlewares/Third_Party/FreeRTOS/Source/include/queue.h"
+ 1312              		.file 14 "Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h"
+ 1313              		.file 15 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 1314              		.file 16 "Middlewares/Third_Party/LwIP/src/include/lwip/pbuf.h"
+ 1315              		.file 17 "Middlewares/Third_Party/LwIP/src/include/lwip/ip4_addr.h"
+ 1316              		.file 18 "Middlewares/Third_Party/LwIP/src/include/lwip/ip_addr.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 40
+
+
+ 1317              		.file 19 "Middlewares/Third_Party/LwIP/src/include/lwip/memp.h"
+ 1318              		.file 20 "Middlewares/Third_Party/LwIP/src/include/lwip/netif.h"
+ 1319              		.file 21 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ 1320              		.file 22 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ 1321              		.file 23 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h"
+ 1322              		.file 24 "<built-in>"
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 41
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 ethernetif.c
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:17     .rodata.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:24     .text.low_level_input:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:29     .text.low_level_input:00000000 low_level_input
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:259    .text.low_level_input:000000d0 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:264    .text.ethernetif_input:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:270    .text.ethernetif_input:00000000 ethernetif_input
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:339    .text.ethernetif_input:00000038 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:344    .text.low_level_output:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:349    .text.low_level_output:00000000 low_level_output
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:540    .text.low_level_output:000000b4 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:545    .text.low_level_init:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:550    .text.low_level_init:00000000 low_level_init
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:730    .text.low_level_init:000000e0 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1282   .bss.Tx_Buff:00000000 Tx_Buff
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1276   .bss.Rx_Buff:00000000 Rx_Buff
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:742    .text.HAL_ETH_MspInit:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:748    .text.HAL_ETH_MspInit:00000000 HAL_ETH_MspInit
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:976    .text.HAL_ETH_MspInit:000000f0 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:984    .text.HAL_ETH_MspDeInit:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:990    .text.HAL_ETH_MspDeInit:00000000 HAL_ETH_MspDeInit
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1057   .text.HAL_ETH_MspDeInit:0000004c $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1065   .text.HAL_ETH_RxCpltCallback:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1071   .text.HAL_ETH_RxCpltCallback:00000000 HAL_ETH_RxCpltCallback
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1096   .text.HAL_ETH_RxCpltCallback:0000000c $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1101   .rodata.ethernetif_init.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1111   .text.ethernetif_init:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1117   .text.ethernetif_init:00000000 ethernetif_init
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1178   .text.ethernetif_init:00000034 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1187   .text.sys_jiffies:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1193   .text.sys_jiffies:00000000 sys_jiffies
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1214   .text.sys_now:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1220   .text.sys_now:00000000 sys_now
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1289   .bss.heth:00000000 heth
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1296   .bss.s_xSemaphore:00000000 s_xSemaphore
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1270   .bss.DMATxDscrTab:00000000 DMATxDscrTab
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1263   .bss.DMARxDscrTab:00000000 DMARxDscrTab
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1247   .rodata:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1259   .bss.DMARxDscrTab:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1266   .bss.DMATxDscrTab:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1273   .bss.Rx_Buff:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1279   .bss.Tx_Buff:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1285   .bss.heth:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc17prtW.s:1292   .bss.s_xSemaphore:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_ETH_GetReceivedFrame_IT
+pbuf_alloc
+memcpy
+osSemaphoreWait
+pbuf_free
+HAL_ETH_TransmitFrame
+HAL_ETH_Init
+HAL_ETH_DMATxDescListInit
+HAL_ETH_DMARxDescListInit
+osSemaphoreCreate
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc17prtW.s 			page 42
+
+
+osThreadCreate
+HAL_ETH_Start
+HAL_GPIO_Init
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ
+HAL_GPIO_DeInit
+HAL_NVIC_DisableIRQ
+osSemaphoreRelease
+printf
+etharp_output
+HAL_GetTick

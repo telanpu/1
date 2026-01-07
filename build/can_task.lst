@@ -1,0 +1,85 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccchjyMw.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"can_task.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.can_recv_task,"ax",%progbits
+  20              		.align	1
+  21              		.global	can_recv_task
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	can_recv_task:
+  27              	.LFB8:
+  28              		.file 1 "Src/Task/can_task.c"
+   1:Src/Task/can_task.c **** #include "can_task.h"
+   2:Src/Task/can_task.c **** #include "ddi_tja1042t.h"
+   3:Src/Task/can_task.c **** #include "hal_can.h"
+   4:Src/Task/can_task.c **** #include "ringbuf.h"
+   5:Src/Task/can_task.c **** #include "cmsis_os.h"
+   6:Src/Task/can_task.c **** #include "string.h"
+   7:Src/Task/can_task.c **** #include "hal_log.h"
+   8:Src/Task/can_task.c **** 
+   9:Src/Task/can_task.c **** 
+  10:Src/Task/can_task.c **** 
+  11:Src/Task/can_task.c **** void can_recv_task(void const * argument)
+  12:Src/Task/can_task.c **** {
+  29              		.loc 1 12 1 view -0
+  30              		.cfi_startproc
+  31              		@ Volatile: function does not return.
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              	.LVL0:
+  35              		.loc 1 12 1 is_stmt 0 view .LVU1
+  36 0000 08B5     		push	{r3, lr}
+  37              	.LCFI0:
+  38              		.cfi_def_cfa_offset 8
+  39              		.cfi_offset 3, -8
+  40              		.cfi_offset 14, -4
+  41              	.LVL1:
+  42              	.L2:
+  13:Src/Task/can_task.c **** 	while(1)
+  43              		.loc 1 13 2 is_stmt 1 discriminator 1 view .LVU2
+  14:Src/Task/can_task.c **** 	{
+  15:Src/Task/can_task.c **** 		osDelay(5000);
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccchjyMw.s 			page 2
+
+
+  44              		.loc 1 15 3 discriminator 1 view .LVU3
+  45 0002 41F28830 		movw	r0, #5000
+  46 0006 FFF7FEFF 		bl	osDelay
+  47              	.LVL2:
+  13:Src/Task/can_task.c **** 	while(1)
+  48              		.loc 1 13 7 discriminator 1 view .LVU4
+  49 000a FAE7     		b	.L2
+  50              		.cfi_endproc
+  51              	.LFE8:
+  53              		.text
+  54              	.Letext0:
+  55              		.file 2 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccchjyMw.s 			page 3
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 can_task.c
+C:\Users\User\AppData\Local\Temp\ccchjyMw.s:20     .text.can_recv_task:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccchjyMw.s:26     .text.can_recv_task:00000000 can_recv_task
+
+UNDEFINED SYMBOLS
+osDelay

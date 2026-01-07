@@ -1,0 +1,354 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccCYixkI.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"hal_log.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.rodata.log_init.str1.4,"aMS",%progbits,1
+  20              		.align	2
+  21              	.LC0:
+  22 0000 4552524F 		.ascii	"ERROR\000"
+  22      5200
+  23 0006 0000     		.align	2
+  24              	.LC1:
+  25 0008 6572726F 		.ascii	"error\000"
+  25      7200
+  26 000e 0000     		.align	2
+  27              	.LC2:
+  28 0010 5469703A 		.ascii	"Tip: The log_lovel is set to LOG_LEVEL_ERROR \000"
+  28      20546865 
+  28      206C6F67 
+  28      5F6C6F76 
+  28      656C2069 
+  29 003e 0000     		.align	2
+  30              	.LC3:
+  31 0040 5741524E 		.ascii	"WARN\000"
+  31      00
+  32 0045 000000   		.align	2
+  33              	.LC4:
+  34 0048 7761726E 		.ascii	"warn\000"
+  34      00
+  35 004d 000000   		.align	2
+  36              	.LC5:
+  37 0050 5469703A 		.ascii	"Tip: The log_lovel is set to LOG_LEVEL_WARN \000"
+  37      20546865 
+  37      206C6F67 
+  37      5F6C6F76 
+  37      656C2069 
+  38 007d 000000   		.align	2
+  39              	.LC6:
+  40 0080 494E464F 		.ascii	"INFO\000"
+  40      00
+  41 0085 000000   		.align	2
+  42              	.LC7:
+  43 0088 696E666F 		.ascii	"info\000"
+  43      00
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccCYixkI.s 			page 2
+
+
+  44 008d 000000   		.align	2
+  45              	.LC8:
+  46 0090 5469703A 		.ascii	"Tip: The log_lovel is set to LOG_LEVEL_INFO \000"
+  46      20546865 
+  46      206C6F67 
+  46      5F6C6F76 
+  46      656C2069 
+  47 00bd 000000   		.align	2
+  48              	.LC9:
+  49 00c0 44454255 		.ascii	"DEBUG\000"
+  49      4700
+  50 00c6 0000     		.align	2
+  51              	.LC10:
+  52 00c8 64656275 		.ascii	"debug\000"
+  52      6700
+  53 00ce 0000     		.align	2
+  54              	.LC11:
+  55 00d0 5469703A 		.ascii	"Tip: The log_lovel is set to LOG_LEVEL_DEBUG \000"
+  55      20546865 
+  55      206C6F67 
+  55      5F6C6F76 
+  55      656C2069 
+  56              		.section	.text.log_init,"ax",%progbits
+  57              		.align	1
+  58              		.global	log_init
+  59              		.syntax unified
+  60              		.thumb
+  61              		.thumb_func
+  63              	log_init:
+  64              	.LVL0:
+  65              	.LFB133:
+  66              		.file 1 "Src/Hal/hal_log.c"
+   1:Src/Hal/hal_log.c **** #include "stm32f4xx_hal.h"
+   2:Src/Hal/hal_log.c **** #include "hal_log.h"
+   3:Src/Hal/hal_log.c **** #include "string.h"
+   4:Src/Hal/hal_log.c **** 
+   5:Src/Hal/hal_log.c **** log_level_e log_level = LOG_LEVEL_DEBUG;
+   6:Src/Hal/hal_log.c **** 
+   7:Src/Hal/hal_log.c **** void log_init(uint8_t *data)
+   8:Src/Hal/hal_log.c **** {
+  67              		.loc 1 8 1 view -0
+  68              		.cfi_startproc
+  69              		@ args = 0, pretend = 0, frame = 0
+  70              		@ frame_needed = 0, uses_anonymous_args = 0
+  71              		.loc 1 8 1 is_stmt 0 view .LVU1
+  72 0000 10B5     		push	{r4, lr}
+  73              	.LCFI0:
+  74              		.cfi_def_cfa_offset 8
+  75              		.cfi_offset 4, -8
+  76              		.cfi_offset 14, -4
+  77 0002 0446     		mov	r4, r0
+   9:Src/Hal/hal_log.c **** 	if(strncmp((const char*)data,"ERROR",5) == 0 || strncmp((const char*)data,"error",5) == 0)
+  78              		.loc 1 9 2 is_stmt 1 view .LVU2
+  79              		.loc 1 9 5 is_stmt 0 view .LVU3
+  80 0004 0522     		movs	r2, #5
+  81 0006 2549     		ldr	r1, .L11
+  82 0008 FFF7FEFF 		bl	strncmp
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccCYixkI.s 			page 3
+
+
+  83              	.LVL1:
+  84              		.loc 1 9 4 view .LVU4
+  85 000c 28B1     		cbz	r0, .L2
+  86              		.loc 1 9 50 discriminator 1 view .LVU5
+  87 000e 0522     		movs	r2, #5
+  88 0010 2349     		ldr	r1, .L11+4
+  89 0012 2046     		mov	r0, r4
+  90 0014 FFF7FEFF 		bl	strncmp
+  91              	.LVL2:
+  92              		.loc 1 9 47 discriminator 1 view .LVU6
+  93 0018 30B9     		cbnz	r0, .L3
+  94              	.L2:
+  10:Src/Hal/hal_log.c **** 			{
+  11:Src/Hal/hal_log.c **** 				log_level = LOG_LEVEL_ERROR;
+  95              		.loc 1 11 5 is_stmt 1 view .LVU7
+  96              		.loc 1 11 15 is_stmt 0 view .LVU8
+  97 001a 224B     		ldr	r3, .L11+8
+  98 001c 0122     		movs	r2, #1
+  99 001e 1A70     		strb	r2, [r3]
+  12:Src/Hal/hal_log.c **** 				LOG(ERROR,"Tip: The log_lovel is set to LOG_LEVEL_ERROR \n");
+ 100              		.loc 1 12 5 is_stmt 1 view .LVU9
+ 101              		.loc 1 12 5 view .LVU10
+ 102              		.loc 1 12 5 view .LVU11
+ 103 0020 2148     		ldr	r0, .L11+12
+ 104 0022 FFF7FEFF 		bl	puts
+ 105              	.LVL3:
+ 106              	.L1:
+  13:Src/Hal/hal_log.c **** 			}	
+  14:Src/Hal/hal_log.c **** 			else if(strncmp((const char*)data,"WARN",4) == 0 || strncmp((const char*)data,"warn",4) == 0)
+  15:Src/Hal/hal_log.c **** 			{
+  16:Src/Hal/hal_log.c **** 				log_level = LOG_LEVEL_WARN;
+  17:Src/Hal/hal_log.c **** 				LOG(WARN,"Tip: The log_lovel is set to LOG_LEVEL_WARN \n");
+  18:Src/Hal/hal_log.c **** 			}	
+  19:Src/Hal/hal_log.c **** 			else if(strncmp((const char*)data,"INFO",4) == 0 || strncmp((const char*)data,"info",4) == 0)
+  20:Src/Hal/hal_log.c **** 			{
+  21:Src/Hal/hal_log.c **** 				log_level = LOG_LEVEL_INFO;
+  22:Src/Hal/hal_log.c **** 				LOG(INFO,"Tip: The log_lovel is set to LOG_LEVEL_INFO \n");
+  23:Src/Hal/hal_log.c **** 			}
+  24:Src/Hal/hal_log.c **** 			else if(strncmp((const char*)data,"DEBUG",5) == 0 || strncmp((const char*)data,"debug",5) == 0)
+  25:Src/Hal/hal_log.c **** 			{
+  26:Src/Hal/hal_log.c **** 				log_level = LOG_LEVEL_DEBUG;
+  27:Src/Hal/hal_log.c **** 				LOG(INFO,"Tip: The log_lovel is set to LOG_LEVEL_DEBUG \n");
+  28:Src/Hal/hal_log.c **** 			}
+  29:Src/Hal/hal_log.c **** 			else if(!strcmp((char *)data, "print")){
+  30:Src/Hal/hal_log.c **** 
+  31:Src/Hal/hal_log.c **** 			}
+  32:Src/Hal/hal_log.c **** 			
+  33:Src/Hal/hal_log.c **** }
+ 107              		.loc 1 33 1 is_stmt 0 view .LVU12
+ 108 0026 10BD     		pop	{r4, pc}
+ 109              	.LVL4:
+ 110              	.L3:
+  14:Src/Hal/hal_log.c **** 			{
+ 111              		.loc 1 14 9 is_stmt 1 view .LVU13
+  14:Src/Hal/hal_log.c **** 			{
+ 112              		.loc 1 14 12 is_stmt 0 view .LVU14
+ 113 0028 0422     		movs	r2, #4
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccCYixkI.s 			page 4
+
+
+ 114 002a 2049     		ldr	r1, .L11+16
+ 115 002c 2046     		mov	r0, r4
+ 116 002e FFF7FEFF 		bl	strncmp
+ 117              	.LVL5:
+  14:Src/Hal/hal_log.c **** 			{
+ 118              		.loc 1 14 11 view .LVU15
+ 119 0032 28B1     		cbz	r0, .L5
+  14:Src/Hal/hal_log.c **** 			{
+ 120              		.loc 1 14 56 discriminator 1 view .LVU16
+ 121 0034 0422     		movs	r2, #4
+ 122 0036 1E49     		ldr	r1, .L11+20
+ 123 0038 2046     		mov	r0, r4
+ 124 003a FFF7FEFF 		bl	strncmp
+ 125              	.LVL6:
+  14:Src/Hal/hal_log.c **** 			{
+ 126              		.loc 1 14 53 discriminator 1 view .LVU17
+ 127 003e 30B9     		cbnz	r0, .L6
+ 128              	.L5:
+  16:Src/Hal/hal_log.c **** 				LOG(WARN,"Tip: The log_lovel is set to LOG_LEVEL_WARN \n");
+ 129              		.loc 1 16 5 is_stmt 1 view .LVU18
+  16:Src/Hal/hal_log.c **** 				LOG(WARN,"Tip: The log_lovel is set to LOG_LEVEL_WARN \n");
+ 130              		.loc 1 16 15 is_stmt 0 view .LVU19
+ 131 0040 184B     		ldr	r3, .L11+8
+ 132 0042 0222     		movs	r2, #2
+ 133 0044 1A70     		strb	r2, [r3]
+  17:Src/Hal/hal_log.c **** 			}	
+ 134              		.loc 1 17 5 is_stmt 1 view .LVU20
+  17:Src/Hal/hal_log.c **** 			}	
+ 135              		.loc 1 17 5 view .LVU21
+  17:Src/Hal/hal_log.c **** 			}	
+ 136              		.loc 1 17 5 view .LVU22
+ 137 0046 1B48     		ldr	r0, .L11+24
+ 138 0048 FFF7FEFF 		bl	puts
+ 139              	.LVL7:
+ 140 004c EBE7     		b	.L1
+ 141              	.L6:
+  19:Src/Hal/hal_log.c **** 			{
+ 142              		.loc 1 19 9 view .LVU23
+  19:Src/Hal/hal_log.c **** 			{
+ 143              		.loc 1 19 12 is_stmt 0 view .LVU24
+ 144 004e 0422     		movs	r2, #4
+ 145 0050 1949     		ldr	r1, .L11+28
+ 146 0052 2046     		mov	r0, r4
+ 147 0054 FFF7FEFF 		bl	strncmp
+ 148              	.LVL8:
+  19:Src/Hal/hal_log.c **** 			{
+ 149              		.loc 1 19 11 view .LVU25
+ 150 0058 28B1     		cbz	r0, .L7
+  19:Src/Hal/hal_log.c **** 			{
+ 151              		.loc 1 19 56 discriminator 1 view .LVU26
+ 152 005a 0422     		movs	r2, #4
+ 153 005c 1749     		ldr	r1, .L11+32
+ 154 005e 2046     		mov	r0, r4
+ 155 0060 FFF7FEFF 		bl	strncmp
+ 156              	.LVL9:
+  19:Src/Hal/hal_log.c **** 			{
+ 157              		.loc 1 19 53 discriminator 1 view .LVU27
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccCYixkI.s 			page 5
+
+
+ 158 0064 30B9     		cbnz	r0, .L8
+ 159              	.L7:
+  21:Src/Hal/hal_log.c **** 				LOG(INFO,"Tip: The log_lovel is set to LOG_LEVEL_INFO \n");
+ 160              		.loc 1 21 5 is_stmt 1 view .LVU28
+  21:Src/Hal/hal_log.c **** 				LOG(INFO,"Tip: The log_lovel is set to LOG_LEVEL_INFO \n");
+ 161              		.loc 1 21 15 is_stmt 0 view .LVU29
+ 162 0066 0F4B     		ldr	r3, .L11+8
+ 163 0068 0322     		movs	r2, #3
+ 164 006a 1A70     		strb	r2, [r3]
+  22:Src/Hal/hal_log.c **** 			}
+ 165              		.loc 1 22 5 is_stmt 1 view .LVU30
+  22:Src/Hal/hal_log.c **** 			}
+ 166              		.loc 1 22 5 view .LVU31
+  22:Src/Hal/hal_log.c **** 			}
+ 167              		.loc 1 22 5 view .LVU32
+ 168 006c 1448     		ldr	r0, .L11+36
+ 169 006e FFF7FEFF 		bl	puts
+ 170              	.LVL10:
+ 171 0072 D8E7     		b	.L1
+ 172              	.L8:
+  24:Src/Hal/hal_log.c **** 			{
+ 173              		.loc 1 24 9 view .LVU33
+  24:Src/Hal/hal_log.c **** 			{
+ 174              		.loc 1 24 12 is_stmt 0 view .LVU34
+ 175 0074 0522     		movs	r2, #5
+ 176 0076 1349     		ldr	r1, .L11+40
+ 177 0078 2046     		mov	r0, r4
+ 178 007a FFF7FEFF 		bl	strncmp
+ 179              	.LVL11:
+  24:Src/Hal/hal_log.c **** 			{
+ 180              		.loc 1 24 11 view .LVU35
+ 181 007e 30B1     		cbz	r0, .L9
+  24:Src/Hal/hal_log.c **** 			{
+ 182              		.loc 1 24 57 discriminator 1 view .LVU36
+ 183 0080 0522     		movs	r2, #5
+ 184 0082 1149     		ldr	r1, .L11+44
+ 185 0084 2046     		mov	r0, r4
+ 186 0086 FFF7FEFF 		bl	strncmp
+ 187              	.LVL12:
+  24:Src/Hal/hal_log.c **** 			{
+ 188              		.loc 1 24 54 discriminator 1 view .LVU37
+ 189 008a 0028     		cmp	r0, #0
+ 190 008c CBD1     		bne	.L1
+ 191              	.L9:
+  26:Src/Hal/hal_log.c **** 				LOG(INFO,"Tip: The log_lovel is set to LOG_LEVEL_DEBUG \n");
+ 192              		.loc 1 26 5 is_stmt 1 view .LVU38
+  26:Src/Hal/hal_log.c **** 				LOG(INFO,"Tip: The log_lovel is set to LOG_LEVEL_DEBUG \n");
+ 193              		.loc 1 26 15 is_stmt 0 view .LVU39
+ 194 008e 054B     		ldr	r3, .L11+8
+ 195 0090 0422     		movs	r2, #4
+ 196 0092 1A70     		strb	r2, [r3]
+  27:Src/Hal/hal_log.c **** 			}
+ 197              		.loc 1 27 5 is_stmt 1 view .LVU40
+  27:Src/Hal/hal_log.c **** 			}
+ 198              		.loc 1 27 5 view .LVU41
+  27:Src/Hal/hal_log.c **** 			}
+ 199              		.loc 1 27 5 view .LVU42
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccCYixkI.s 			page 6
+
+
+ 200 0094 0D48     		ldr	r0, .L11+48
+ 201 0096 FFF7FEFF 		bl	puts
+ 202              	.LVL13:
+  27:Src/Hal/hal_log.c **** 			}
+ 203              		.loc 1 27 5 view .LVU43
+ 204              		.loc 1 33 1 is_stmt 0 view .LVU44
+ 205 009a C4E7     		b	.L1
+ 206              	.L12:
+ 207              		.align	2
+ 208              	.L11:
+ 209 009c 00000000 		.word	.LC0
+ 210 00a0 08000000 		.word	.LC1
+ 211 00a4 00000000 		.word	.LANCHOR0
+ 212 00a8 10000000 		.word	.LC2
+ 213 00ac 40000000 		.word	.LC3
+ 214 00b0 48000000 		.word	.LC4
+ 215 00b4 50000000 		.word	.LC5
+ 216 00b8 80000000 		.word	.LC6
+ 217 00bc 88000000 		.word	.LC7
+ 218 00c0 90000000 		.word	.LC8
+ 219 00c4 C0000000 		.word	.LC9
+ 220 00c8 C8000000 		.word	.LC10
+ 221 00cc D0000000 		.word	.LC11
+ 222              		.cfi_endproc
+ 223              	.LFE133:
+ 225              		.global	log_level
+ 226              		.section	.data.log_level,"aw"
+ 227              		.set	.LANCHOR0,. + 0
+ 230              	log_level:
+ 231 0000 04       		.byte	4
+ 232              		.text
+ 233              	.Letext0:
+ 234              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 235              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 236              		.file 4 "Inc/Hal_inc/hal_log.h"
+ 237              		.file 5 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 238              		.file 6 "<built-in>"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccCYixkI.s 			page 7
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 hal_log.c
+C:\Users\User\AppData\Local\Temp\ccCYixkI.s:20     .rodata.log_init.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\ccCYixkI.s:57     .text.log_init:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccCYixkI.s:63     .text.log_init:00000000 log_init
+C:\Users\User\AppData\Local\Temp\ccCYixkI.s:209    .text.log_init:0000009c $d
+C:\Users\User\AppData\Local\Temp\ccCYixkI.s:230    .data.log_level:00000000 log_level
+
+UNDEFINED SYMBOLS
+strncmp
+puts

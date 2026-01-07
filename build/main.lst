@@ -1,0 +1,605 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"main.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.SystemClock_Config,"ax",%progbits
+  20              		.align	1
+  21              		.global	SystemClock_Config
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	SystemClock_Config:
+  27              	.LFB161:
+  28              		.file 1 "Src/main.c"
+   1:Src/main.c    **** /* USER CODE BEGIN Header */
+   2:Src/main.c    **** /**
+   3:Src/main.c    ****   ******************************************************************************
+   4:Src/main.c    ****   * @file           : main.c
+   5:Src/main.c    ****   * @brief          : Main program body
+   6:Src/main.c    ****   ******************************************************************************
+   7:Src/main.c    ****   * @attention
+   8:Src/main.c    ****   *
+   9:Src/main.c    ****   * <h2><center>&copy; Copyright (c) 2025 STMicroelectronics.
+  10:Src/main.c    ****   * All rights reserved.</center></h2>
+  11:Src/main.c    ****   *
+  12:Src/main.c    ****   * This software component is licensed by ST under Ultimate Liberty license
+  13:Src/main.c    ****   * SLA0044, the "License"; You may not use this file except in compliance with
+  14:Src/main.c    ****   * the License. You may obtain a copy of the License at:
+  15:Src/main.c    ****   *                             www.st.com/SLA0044
+  16:Src/main.c    ****   *
+  17:Src/main.c    ****   ******************************************************************************
+  18:Src/main.c    ****   */
+  19:Src/main.c    **** /* USER CODE END Header */
+  20:Src/main.c    **** 
+  21:Src/main.c    **** /* Includes ------------------------------------------------------------------*/
+  22:Src/main.c    **** #include "main.h"
+  23:Src/main.c    **** #include "cmsis_os.h"
+  24:Src/main.c    **** #include "can.h"
+  25:Src/main.c    **** #include "dma.h"
+  26:Src/main.c    **** #include "iwdg.h"
+  27:Src/main.c    **** #include "lwip.h"
+  28:Src/main.c    **** #include "usart.h"
+  29:Src/main.c    **** #include "gpio.h"
+  30:Src/main.c    **** 
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 2
+
+
+  31:Src/main.c    **** /* Private includes ----------------------------------------------------------*/
+  32:Src/main.c    **** /* USER CODE BEGIN Includes */
+  33:Src/main.c    **** 
+  34:Src/main.c    **** /* USER CODE END Includes */
+  35:Src/main.c    **** 
+  36:Src/main.c    **** /* Private typedef -----------------------------------------------------------*/
+  37:Src/main.c    **** /* USER CODE BEGIN PTD */
+  38:Src/main.c    **** 
+  39:Src/main.c    **** /* USER CODE END PTD */
+  40:Src/main.c    **** 
+  41:Src/main.c    **** /* Private define ------------------------------------------------------------*/
+  42:Src/main.c    **** /* USER CODE BEGIN PD */
+  43:Src/main.c    **** 
+  44:Src/main.c    **** /* USER CODE END PD */
+  45:Src/main.c    **** 
+  46:Src/main.c    **** /* Private macro -------------------------------------------------------------*/
+  47:Src/main.c    **** /* USER CODE BEGIN PM */
+  48:Src/main.c    **** 
+  49:Src/main.c    **** /* USER CODE END PM */
+  50:Src/main.c    **** 
+  51:Src/main.c    **** /* Private variables ---------------------------------------------------------*/
+  52:Src/main.c    **** 
+  53:Src/main.c    **** /* USER CODE BEGIN PV */
+  54:Src/main.c    **** 
+  55:Src/main.c    **** /* USER CODE END PV */
+  56:Src/main.c    **** 
+  57:Src/main.c    **** /* Private function prototypes -----------------------------------------------*/
+  58:Src/main.c    **** void SystemClock_Config(void);
+  59:Src/main.c    **** void MX_FREERTOS_Init(void);
+  60:Src/main.c    **** /* USER CODE BEGIN PFP */
+  61:Src/main.c    **** 
+  62:Src/main.c    **** /* USER CODE END PFP */
+  63:Src/main.c    **** 
+  64:Src/main.c    **** /* Private user code ---------------------------------------------------------*/
+  65:Src/main.c    **** /* USER CODE BEGIN 0 */
+  66:Src/main.c    **** 
+  67:Src/main.c    **** /* USER CODE END 0 */
+  68:Src/main.c    **** 
+  69:Src/main.c    **** /**
+  70:Src/main.c    ****   * @brief  The application entry point.
+  71:Src/main.c    ****   * @retval int
+  72:Src/main.c    ****   */
+  73:Src/main.c    **** int main(void)
+  74:Src/main.c    **** {
+  75:Src/main.c    ****   /* USER CODE BEGIN 1 */
+  76:Src/main.c    **** 
+  77:Src/main.c    ****   /* USER CODE END 1 */
+  78:Src/main.c    ****   
+  79:Src/main.c    **** 
+  80:Src/main.c    ****   /* MCU Configuration--------------------------------------------------------*/
+  81:Src/main.c    **** 
+  82:Src/main.c    ****   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+  83:Src/main.c    ****   HAL_Init();
+  84:Src/main.c    **** 
+  85:Src/main.c    ****   /* USER CODE BEGIN Init */
+  86:Src/main.c    **** 
+  87:Src/main.c    ****   /* USER CODE END Init */
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 3
+
+
+  88:Src/main.c    **** 
+  89:Src/main.c    ****   /* Configure the system clock */
+  90:Src/main.c    ****   SystemClock_Config();
+  91:Src/main.c    **** 
+  92:Src/main.c    ****   /* USER CODE BEGIN SysInit */
+  93:Src/main.c    **** 
+  94:Src/main.c    ****   /* USER CODE END SysInit */
+  95:Src/main.c    **** 
+  96:Src/main.c    ****   /* Initialize all configured peripherals */
+  97:Src/main.c    ****   MX_GPIO_Init();
+  98:Src/main.c    ****   MX_DMA_Init();
+  99:Src/main.c    ****   MX_CAN1_Init();
+ 100:Src/main.c    ****   MX_IWDG_Init();
+ 101:Src/main.c    ****   MX_UART4_Init();
+ 102:Src/main.c    ****   MX_UART5_Init();
+ 103:Src/main.c    ****   MX_USART1_UART_Init();
+ 104:Src/main.c    ****   MX_USART2_UART_Init();
+ 105:Src/main.c    ****   MX_USART3_UART_Init();
+ 106:Src/main.c    ****   MX_USART6_UART_Init();
+ 107:Src/main.c    ****   /* USER CODE BEGIN 2 */
+ 108:Src/main.c    **** 
+ 109:Src/main.c    ****   /* USER CODE END 2 */
+ 110:Src/main.c    **** 
+ 111:Src/main.c    ****   /* Call init function for freertos objects (in freertos.c) */
+ 112:Src/main.c    ****   MX_FREERTOS_Init(); 
+ 113:Src/main.c    **** 
+ 114:Src/main.c    ****   /* Start scheduler */
+ 115:Src/main.c    ****   osKernelStart();
+ 116:Src/main.c    ****   
+ 117:Src/main.c    ****   /* We should never get here as control is now taken by the scheduler */
+ 118:Src/main.c    **** 
+ 119:Src/main.c    ****   /* Infinite loop */
+ 120:Src/main.c    ****   /* USER CODE BEGIN WHILE */
+ 121:Src/main.c    ****   while (1)
+ 122:Src/main.c    ****   {
+ 123:Src/main.c    ****     /* USER CODE END WHILE */
+ 124:Src/main.c    **** 
+ 125:Src/main.c    ****     /* USER CODE BEGIN 3 */
+ 126:Src/main.c    ****   }
+ 127:Src/main.c    ****   /* USER CODE END 3 */
+ 128:Src/main.c    **** }
+ 129:Src/main.c    **** 
+ 130:Src/main.c    **** /**
+ 131:Src/main.c    ****   * @brief System Clock Configuration
+ 132:Src/main.c    ****   * @retval None
+ 133:Src/main.c    ****   */
+ 134:Src/main.c    **** void SystemClock_Config(void)
+ 135:Src/main.c    **** {
+  29              		.loc 1 135 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 80
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 30B5     		push	{r4, r5, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 12
+  36              		.cfi_offset 4, -12
+  37              		.cfi_offset 5, -8
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 4
+
+
+  38              		.cfi_offset 14, -4
+  39 0002 95B0     		sub	sp, sp, #84
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 96
+ 136:Src/main.c    ****   RCC_OscInitTypeDef RCC_OscInitStruct = {0};
+  42              		.loc 1 136 3 view .LVU1
+  43              		.loc 1 136 22 is_stmt 0 view .LVU2
+  44 0004 3022     		movs	r2, #48
+  45 0006 0021     		movs	r1, #0
+  46 0008 08A8     		add	r0, sp, #32
+  47 000a FFF7FEFF 		bl	memset
+  48              	.LVL0:
+ 137:Src/main.c    ****   RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
+  49              		.loc 1 137 3 is_stmt 1 view .LVU3
+  50              		.loc 1 137 22 is_stmt 0 view .LVU4
+  51 000e 0024     		movs	r4, #0
+  52 0010 0394     		str	r4, [sp, #12]
+  53 0012 0494     		str	r4, [sp, #16]
+  54 0014 0594     		str	r4, [sp, #20]
+  55 0016 0694     		str	r4, [sp, #24]
+  56 0018 0794     		str	r4, [sp, #28]
+ 138:Src/main.c    **** 
+ 139:Src/main.c    ****   /** Configure the main internal regulator output voltage 
+ 140:Src/main.c    ****   */
+ 141:Src/main.c    ****   __HAL_RCC_PWR_CLK_ENABLE();
+  57              		.loc 1 141 3 is_stmt 1 view .LVU5
+  58              	.LBB2:
+  59              		.loc 1 141 3 view .LVU6
+  60 001a 0194     		str	r4, [sp, #4]
+  61              		.loc 1 141 3 view .LVU7
+  62 001c 1C4B     		ldr	r3, .L3
+  63 001e 1A6C     		ldr	r2, [r3, #64]
+  64 0020 42F08052 		orr	r2, r2, #268435456
+  65 0024 1A64     		str	r2, [r3, #64]
+  66              		.loc 1 141 3 view .LVU8
+  67 0026 1B6C     		ldr	r3, [r3, #64]
+  68 0028 03F08053 		and	r3, r3, #268435456
+  69 002c 0193     		str	r3, [sp, #4]
+  70              		.loc 1 141 3 view .LVU9
+  71 002e 019B     		ldr	r3, [sp, #4]
+  72              	.LBE2:
+  73              		.loc 1 141 3 view .LVU10
+ 142:Src/main.c    ****   __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE1);
+  74              		.loc 1 142 3 view .LVU11
+  75              	.LBB3:
+  76              		.loc 1 142 3 view .LVU12
+  77 0030 0294     		str	r4, [sp, #8]
+  78              		.loc 1 142 3 view .LVU13
+  79 0032 184B     		ldr	r3, .L3+4
+  80 0034 1A68     		ldr	r2, [r3]
+  81 0036 42F48042 		orr	r2, r2, #16384
+  82 003a 1A60     		str	r2, [r3]
+  83              		.loc 1 142 3 view .LVU14
+  84 003c 1B68     		ldr	r3, [r3]
+  85 003e 03F48043 		and	r3, r3, #16384
+  86 0042 0293     		str	r3, [sp, #8]
+  87              		.loc 1 142 3 view .LVU15
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 5
+
+
+  88 0044 029B     		ldr	r3, [sp, #8]
+  89              	.LBE3:
+  90              		.loc 1 142 3 view .LVU16
+ 143:Src/main.c    ****   /** Initializes the CPU, AHB and APB busses clocks 
+ 144:Src/main.c    ****   */
+ 145:Src/main.c    ****   RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSI|RCC_OSCILLATORTYPE_LSI;
+  91              		.loc 1 145 3 view .LVU17
+  92              		.loc 1 145 36 is_stmt 0 view .LVU18
+  93 0046 0A23     		movs	r3, #10
+  94 0048 0893     		str	r3, [sp, #32]
+ 146:Src/main.c    ****   RCC_OscInitStruct.HSIState = RCC_HSI_ON;
+  95              		.loc 1 146 3 is_stmt 1 view .LVU19
+  96              		.loc 1 146 30 is_stmt 0 view .LVU20
+  97 004a 0123     		movs	r3, #1
+  98 004c 0B93     		str	r3, [sp, #44]
+ 147:Src/main.c    ****   RCC_OscInitStruct.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
+  99              		.loc 1 147 3 is_stmt 1 view .LVU21
+ 100              		.loc 1 147 41 is_stmt 0 view .LVU22
+ 101 004e 1022     		movs	r2, #16
+ 102 0050 0C92     		str	r2, [sp, #48]
+ 148:Src/main.c    ****   RCC_OscInitStruct.LSIState = RCC_LSI_ON;
+ 103              		.loc 1 148 3 is_stmt 1 view .LVU23
+ 104              		.loc 1 148 30 is_stmt 0 view .LVU24
+ 105 0052 0D93     		str	r3, [sp, #52]
+ 149:Src/main.c    ****   RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
+ 106              		.loc 1 149 3 is_stmt 1 view .LVU25
+ 107              		.loc 1 149 34 is_stmt 0 view .LVU26
+ 108 0054 0225     		movs	r5, #2
+ 109 0056 0E95     		str	r5, [sp, #56]
+ 150:Src/main.c    ****   RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSI;
+ 110              		.loc 1 150 3 is_stmt 1 view .LVU27
+ 111              		.loc 1 150 35 is_stmt 0 view .LVU28
+ 112 0058 0F94     		str	r4, [sp, #60]
+ 151:Src/main.c    ****   RCC_OscInitStruct.PLL.PLLM = 8;
+ 113              		.loc 1 151 3 is_stmt 1 view .LVU29
+ 114              		.loc 1 151 30 is_stmt 0 view .LVU30
+ 115 005a 0823     		movs	r3, #8
+ 116 005c 1093     		str	r3, [sp, #64]
+ 152:Src/main.c    ****   RCC_OscInitStruct.PLL.PLLN = 168;
+ 117              		.loc 1 152 3 is_stmt 1 view .LVU31
+ 118              		.loc 1 152 30 is_stmt 0 view .LVU32
+ 119 005e A823     		movs	r3, #168
+ 120 0060 1193     		str	r3, [sp, #68]
+ 153:Src/main.c    ****   RCC_OscInitStruct.PLL.PLLP = RCC_PLLP_DIV2;
+ 121              		.loc 1 153 3 is_stmt 1 view .LVU33
+ 122              		.loc 1 153 30 is_stmt 0 view .LVU34
+ 123 0062 1295     		str	r5, [sp, #72]
+ 154:Src/main.c    ****   RCC_OscInitStruct.PLL.PLLQ = 4;
+ 124              		.loc 1 154 3 is_stmt 1 view .LVU35
+ 125              		.loc 1 154 30 is_stmt 0 view .LVU36
+ 126 0064 0423     		movs	r3, #4
+ 127 0066 1393     		str	r3, [sp, #76]
+ 155:Src/main.c    ****   if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+ 128              		.loc 1 155 3 is_stmt 1 view .LVU37
+ 129              		.loc 1 155 7 is_stmt 0 view .LVU38
+ 130 0068 08A8     		add	r0, sp, #32
+ 131 006a FFF7FEFF 		bl	HAL_RCC_OscConfig
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 6
+
+
+ 132              	.LVL1:
+ 156:Src/main.c    ****   {
+ 157:Src/main.c    ****     Error_Handler();
+ 158:Src/main.c    ****   }
+ 159:Src/main.c    ****   /** Initializes the CPU, AHB and APB busses clocks 
+ 160:Src/main.c    ****   */
+ 161:Src/main.c    ****   RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
+ 133              		.loc 1 161 3 is_stmt 1 view .LVU39
+ 134              		.loc 1 161 31 is_stmt 0 view .LVU40
+ 135 006e 0F23     		movs	r3, #15
+ 136 0070 0393     		str	r3, [sp, #12]
+ 162:Src/main.c    ****                               |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2;
+ 163:Src/main.c    ****   RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
+ 137              		.loc 1 163 3 is_stmt 1 view .LVU41
+ 138              		.loc 1 163 34 is_stmt 0 view .LVU42
+ 139 0072 0495     		str	r5, [sp, #16]
+ 164:Src/main.c    ****   RCC_ClkInitStruct.AHBCLKDivider = RCC_SYSCLK_DIV1;
+ 140              		.loc 1 164 3 is_stmt 1 view .LVU43
+ 141              		.loc 1 164 35 is_stmt 0 view .LVU44
+ 142 0074 0594     		str	r4, [sp, #20]
+ 165:Src/main.c    ****   RCC_ClkInitStruct.APB1CLKDivider = RCC_HCLK_DIV4;
+ 143              		.loc 1 165 3 is_stmt 1 view .LVU45
+ 144              		.loc 1 165 36 is_stmt 0 view .LVU46
+ 145 0076 4FF4A053 		mov	r3, #5120
+ 146 007a 0693     		str	r3, [sp, #24]
+ 166:Src/main.c    ****   RCC_ClkInitStruct.APB2CLKDivider = RCC_HCLK_DIV2;
+ 147              		.loc 1 166 3 is_stmt 1 view .LVU47
+ 148              		.loc 1 166 36 is_stmt 0 view .LVU48
+ 149 007c 4FF48053 		mov	r3, #4096
+ 150 0080 0793     		str	r3, [sp, #28]
+ 167:Src/main.c    **** 
+ 168:Src/main.c    ****   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_5) != HAL_OK)
+ 151              		.loc 1 168 3 is_stmt 1 view .LVU49
+ 152              		.loc 1 168 7 is_stmt 0 view .LVU50
+ 153 0082 0521     		movs	r1, #5
+ 154 0084 03A8     		add	r0, sp, #12
+ 155 0086 FFF7FEFF 		bl	HAL_RCC_ClockConfig
+ 156              	.LVL2:
+ 169:Src/main.c    ****   {
+ 170:Src/main.c    ****     Error_Handler();
+ 171:Src/main.c    ****   }
+ 172:Src/main.c    **** }
+ 157              		.loc 1 172 1 view .LVU51
+ 158 008a 15B0     		add	sp, sp, #84
+ 159              	.LCFI2:
+ 160              		.cfi_def_cfa_offset 12
+ 161              		@ sp needed
+ 162 008c 30BD     		pop	{r4, r5, pc}
+ 163              	.L4:
+ 164 008e 00BF     		.align	2
+ 165              	.L3:
+ 166 0090 00380240 		.word	1073887232
+ 167 0094 00700040 		.word	1073770496
+ 168              		.cfi_endproc
+ 169              	.LFE161:
+ 171              		.section	.text.main,"ax",%progbits
+ 172              		.align	1
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 7
+
+
+ 173              		.global	main
+ 174              		.syntax unified
+ 175              		.thumb
+ 176              		.thumb_func
+ 178              	main:
+ 179              	.LFB160:
+  74:Src/main.c    ****   /* USER CODE BEGIN 1 */
+ 180              		.loc 1 74 1 is_stmt 1 view -0
+ 181              		.cfi_startproc
+ 182              		@ Volatile: function does not return.
+ 183              		@ args = 0, pretend = 0, frame = 0
+ 184              		@ frame_needed = 0, uses_anonymous_args = 0
+ 185 0000 08B5     		push	{r3, lr}
+ 186              	.LCFI3:
+ 187              		.cfi_def_cfa_offset 8
+ 188              		.cfi_offset 3, -8
+ 189              		.cfi_offset 14, -4
+  83:Src/main.c    **** 
+ 190              		.loc 1 83 3 view .LVU53
+ 191 0002 FFF7FEFF 		bl	HAL_Init
+ 192              	.LVL3:
+  90:Src/main.c    **** 
+ 193              		.loc 1 90 3 view .LVU54
+ 194 0006 FFF7FEFF 		bl	SystemClock_Config
+ 195              	.LVL4:
+  97:Src/main.c    ****   MX_DMA_Init();
+ 196              		.loc 1 97 3 view .LVU55
+ 197 000a FFF7FEFF 		bl	MX_GPIO_Init
+ 198              	.LVL5:
+  98:Src/main.c    ****   MX_CAN1_Init();
+ 199              		.loc 1 98 3 view .LVU56
+ 200 000e FFF7FEFF 		bl	MX_DMA_Init
+ 201              	.LVL6:
+  99:Src/main.c    ****   MX_IWDG_Init();
+ 202              		.loc 1 99 3 view .LVU57
+ 203 0012 FFF7FEFF 		bl	MX_CAN1_Init
+ 204              	.LVL7:
+ 100:Src/main.c    ****   MX_UART4_Init();
+ 205              		.loc 1 100 3 view .LVU58
+ 206 0016 FFF7FEFF 		bl	MX_IWDG_Init
+ 207              	.LVL8:
+ 101:Src/main.c    ****   MX_UART5_Init();
+ 208              		.loc 1 101 3 view .LVU59
+ 209 001a FFF7FEFF 		bl	MX_UART4_Init
+ 210              	.LVL9:
+ 102:Src/main.c    ****   MX_USART1_UART_Init();
+ 211              		.loc 1 102 3 view .LVU60
+ 212 001e FFF7FEFF 		bl	MX_UART5_Init
+ 213              	.LVL10:
+ 103:Src/main.c    ****   MX_USART2_UART_Init();
+ 214              		.loc 1 103 3 view .LVU61
+ 215 0022 FFF7FEFF 		bl	MX_USART1_UART_Init
+ 216              	.LVL11:
+ 104:Src/main.c    ****   MX_USART3_UART_Init();
+ 217              		.loc 1 104 3 view .LVU62
+ 218 0026 FFF7FEFF 		bl	MX_USART2_UART_Init
+ 219              	.LVL12:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 8
+
+
+ 105:Src/main.c    ****   MX_USART6_UART_Init();
+ 220              		.loc 1 105 3 view .LVU63
+ 221 002a FFF7FEFF 		bl	MX_USART3_UART_Init
+ 222              	.LVL13:
+ 106:Src/main.c    ****   /* USER CODE BEGIN 2 */
+ 223              		.loc 1 106 3 view .LVU64
+ 224 002e FFF7FEFF 		bl	MX_USART6_UART_Init
+ 225              	.LVL14:
+ 112:Src/main.c    **** 
+ 226              		.loc 1 112 3 view .LVU65
+ 227 0032 FFF7FEFF 		bl	MX_FREERTOS_Init
+ 228              	.LVL15:
+ 115:Src/main.c    ****   
+ 229              		.loc 1 115 3 view .LVU66
+ 230 0036 FFF7FEFF 		bl	osKernelStart
+ 231              	.LVL16:
+ 232              	.L6:
+ 121:Src/main.c    ****   {
+ 233              		.loc 1 121 3 discriminator 1 view .LVU67
+ 126:Src/main.c    ****   /* USER CODE END 3 */
+ 234              		.loc 1 126 3 discriminator 1 view .LVU68
+ 121:Src/main.c    ****   {
+ 235              		.loc 1 121 9 discriminator 1 view .LVU69
+ 236 003a FEE7     		b	.L6
+ 237              		.cfi_endproc
+ 238              	.LFE160:
+ 240              		.section	.text.HAL_TIM_PeriodElapsedCallback,"ax",%progbits
+ 241              		.align	1
+ 242              		.global	HAL_TIM_PeriodElapsedCallback
+ 243              		.syntax unified
+ 244              		.thumb
+ 245              		.thumb_func
+ 247              	HAL_TIM_PeriodElapsedCallback:
+ 248              	.LVL17:
+ 249              	.LFB162:
+ 173:Src/main.c    **** 
+ 174:Src/main.c    **** /* USER CODE BEGIN 4 */
+ 175:Src/main.c    **** 
+ 176:Src/main.c    **** /* USER CODE END 4 */
+ 177:Src/main.c    **** 
+ 178:Src/main.c    **** /**
+ 179:Src/main.c    ****   * @brief  Period elapsed callback in non blocking mode
+ 180:Src/main.c    ****   * @note   This function is called  when TIM1 interrupt took place, inside
+ 181:Src/main.c    ****   * HAL_TIM_IRQHandler(). It makes a direct call to HAL_IncTick() to increment
+ 182:Src/main.c    ****   * a global variable "uwTick" used as application time base.
+ 183:Src/main.c    ****   * @param  htim : TIM handle
+ 184:Src/main.c    ****   * @retval None
+ 185:Src/main.c    ****   */
+ 186:Src/main.c    **** void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+ 187:Src/main.c    **** {
+ 250              		.loc 1 187 1 view -0
+ 251              		.cfi_startproc
+ 252              		@ args = 0, pretend = 0, frame = 0
+ 253              		@ frame_needed = 0, uses_anonymous_args = 0
+ 254              		.loc 1 187 1 is_stmt 0 view .LVU71
+ 255 0000 08B5     		push	{r3, lr}
+ 256              	.LCFI4:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 9
+
+
+ 257              		.cfi_def_cfa_offset 8
+ 258              		.cfi_offset 3, -8
+ 259              		.cfi_offset 14, -4
+ 188:Src/main.c    ****   /* USER CODE BEGIN Callback 0 */
+ 189:Src/main.c    **** 
+ 190:Src/main.c    ****   /* USER CODE END Callback 0 */
+ 191:Src/main.c    ****   if (htim->Instance == TIM1) {
+ 260              		.loc 1 191 3 is_stmt 1 view .LVU72
+ 261              		.loc 1 191 11 is_stmt 0 view .LVU73
+ 262 0002 0268     		ldr	r2, [r0]
+ 263              		.loc 1 191 6 view .LVU74
+ 264 0004 034B     		ldr	r3, .L12
+ 265 0006 9A42     		cmp	r2, r3
+ 266 0008 00D0     		beq	.L11
+ 267              	.LVL18:
+ 268              	.L8:
+ 192:Src/main.c    ****     HAL_IncTick();
+ 193:Src/main.c    ****   }
+ 194:Src/main.c    ****   /* USER CODE BEGIN Callback 1 */
+ 195:Src/main.c    **** 
+ 196:Src/main.c    ****   /* USER CODE END Callback 1 */
+ 197:Src/main.c    **** }
+ 269              		.loc 1 197 1 view .LVU75
+ 270 000a 08BD     		pop	{r3, pc}
+ 271              	.LVL19:
+ 272              	.L11:
+ 192:Src/main.c    ****     HAL_IncTick();
+ 273              		.loc 1 192 5 is_stmt 1 view .LVU76
+ 274 000c FFF7FEFF 		bl	HAL_IncTick
+ 275              	.LVL20:
+ 276              		.loc 1 197 1 is_stmt 0 view .LVU77
+ 277 0010 FBE7     		b	.L8
+ 278              	.L13:
+ 279 0012 00BF     		.align	2
+ 280              	.L12:
+ 281 0014 00000140 		.word	1073807360
+ 282              		.cfi_endproc
+ 283              	.LFE162:
+ 285              		.section	.text.Error_Handler,"ax",%progbits
+ 286              		.align	1
+ 287              		.global	Error_Handler
+ 288              		.syntax unified
+ 289              		.thumb
+ 290              		.thumb_func
+ 292              	Error_Handler:
+ 293              	.LFB163:
+ 198:Src/main.c    **** 
+ 199:Src/main.c    **** /**
+ 200:Src/main.c    ****   * @brief  This function is executed in case of error occurrence.
+ 201:Src/main.c    ****   * @retval None
+ 202:Src/main.c    ****   */
+ 203:Src/main.c    **** void Error_Handler(void)
+ 204:Src/main.c    **** {
+ 294              		.loc 1 204 1 is_stmt 1 view -0
+ 295              		.cfi_startproc
+ 296              		@ args = 0, pretend = 0, frame = 0
+ 297              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 10
+
+
+ 298              		@ link register save eliminated.
+ 205:Src/main.c    ****   /* USER CODE BEGIN Error_Handler_Debug */
+ 206:Src/main.c    ****   /* User can add his own implementation to report the HAL error return state */
+ 207:Src/main.c    **** 
+ 208:Src/main.c    ****   /* USER CODE END Error_Handler_Debug */
+ 209:Src/main.c    **** }
+ 299              		.loc 1 209 1 view .LVU79
+ 300 0000 7047     		bx	lr
+ 301              		.cfi_endproc
+ 302              	.LFE163:
+ 304              		.text
+ 305              	.Letext0:
+ 306              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 307              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 308              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 309              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 310              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h"
+ 311              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc.h"
+ 312              		.file 8 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 313              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
+ 314              		.file 10 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ 315              		.file 11 "Inc/gpio.h"
+ 316              		.file 12 "Inc/dma.h"
+ 317              		.file 13 "Inc/can.h"
+ 318              		.file 14 "Inc/iwdg.h"
+ 319              		.file 15 "Inc/usart.h"
+ 320              		.file 16 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 321              		.file 17 "<built-in>"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccNSikDs.s 			page 11
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 main.c
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:20     .text.SystemClock_Config:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:26     .text.SystemClock_Config:00000000 SystemClock_Config
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:166    .text.SystemClock_Config:00000090 $d
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:172    .text.main:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:178    .text.main:00000000 main
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:241    .text.HAL_TIM_PeriodElapsedCallback:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:247    .text.HAL_TIM_PeriodElapsedCallback:00000000 HAL_TIM_PeriodElapsedCallback
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:281    .text.HAL_TIM_PeriodElapsedCallback:00000014 $d
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:286    .text.Error_Handler:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccNSikDs.s:292    .text.Error_Handler:00000000 Error_Handler
+
+UNDEFINED SYMBOLS
+memset
+HAL_RCC_OscConfig
+HAL_RCC_ClockConfig
+HAL_Init
+MX_GPIO_Init
+MX_DMA_Init
+MX_CAN1_Init
+MX_IWDG_Init
+MX_UART4_Init
+MX_UART5_Init
+MX_USART1_UART_Init
+MX_USART2_UART_Init
+MX_USART3_UART_Init
+MX_USART6_UART_Init
+MX_FREERTOS_Init
+osKernelStart
+HAL_IncTick

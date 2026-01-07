@@ -1,0 +1,234 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccIADzOA.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"sys.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.sys_msleep,"ax",%progbits
+  20              		.align	1
+  21              		.global	sys_msleep
+  22              		.syntax unified
+  23              		.thumb
+  24              		.thumb_func
+  26              	sys_msleep:
+  27              	.LVL0:
+  28              	.LFB160:
+  29              		.file 1 "Middlewares/Third_Party/LwIP/src/core/sys.c"
+   1:Middlewares/Third_Party/LwIP/src/core/sys.c **** /**
+   2:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @file
+   3:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * lwIP Operating System abstraction
+   4:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+   5:Middlewares/Third_Party/LwIP/src/core/sys.c ****  */
+   6:Middlewares/Third_Party/LwIP/src/core/sys.c **** 
+   7:Middlewares/Third_Party/LwIP/src/core/sys.c **** /*
+   8:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * Copyright (c) 2001-2004 Swedish Institute of Computer Science.
+   9:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * All rights reserved.
+  10:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  11:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * Redistribution and use in source and binary forms, with or without modification,
+  12:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * are permitted provided that the following conditions are met:
+  13:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  14:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * 1. Redistributions of source code must retain the above copyright notice,
+  15:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *    this list of conditions and the following disclaimer.
+  16:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * 2. Redistributions in binary form must reproduce the above copyright notice,
+  17:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *    this list of conditions and the following disclaimer in the documentation
+  18:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *    and/or other materials provided with the distribution.
+  19:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * 3. The name of the author may not be used to endorse or promote products
+  20:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *    derived from this software without specific prior written permission.
+  21:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  22:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+  23:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+  24:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+  25:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+  26:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT
+  27:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  28:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  29:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccIADzOA.s 			page 2
+
+
+  30:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY
+  31:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * OF SUCH DAMAGE.
+  32:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  33:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * This file is part of the lwIP TCP/IP stack.
+  34:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  35:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * Author: Adam Dunkels <adam@sics.se>
+  36:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  37:Middlewares/Third_Party/LwIP/src/core/sys.c ****  */
+  38:Middlewares/Third_Party/LwIP/src/core/sys.c **** 
+  39:Middlewares/Third_Party/LwIP/src/core/sys.c **** /**
+  40:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_layer Porting (system abstraction layer)
+  41:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup lwip
+  42:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @verbinclude "sys_arch.txt"
+  43:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  44:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_os OS abstraction layer
+  45:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup sys_layer
+  46:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * No need to implement functions in this section in NO_SYS mode.
+  47:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  48:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_sem Semaphores
+  49:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup sys_os
+  50:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  51:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_mutex Mutexes
+  52:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup sys_os
+  53:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * Mutexes are recommended to correctly handle priority inversion,
+  54:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * especially if you use LWIP_CORE_LOCKING .
+  55:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  56:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_mbox Mailboxes
+  57:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup sys_os
+  58:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  59:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_time Time
+  60:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup sys_layer
+  61:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  62:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_prot Critical sections
+  63:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup sys_layer
+  64:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * Used to protect short regions of code against concurrent access.
+  65:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * - Your system is a bare-metal system (probably with an RTOS)
+  66:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *   and interrupts are under your control:
+  67:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *   Implement this as LockInterrupts() / UnlockInterrupts()
+  68:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * - Your system uses an RTOS with deferred interrupt handling from a
+  69:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *   worker thread: Implement as a global mutex or lock/unlock scheduler
+  70:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * - Your system uses a high-level OS with e.g. POSIX signals:
+  71:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *   Implement as a global mutex
+  72:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  73:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @defgroup sys_misc Misc
+  74:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @ingroup sys_os
+  75:Middlewares/Third_Party/LwIP/src/core/sys.c ****  */
+  76:Middlewares/Third_Party/LwIP/src/core/sys.c **** 
+  77:Middlewares/Third_Party/LwIP/src/core/sys.c **** #include "lwip/opt.h"
+  78:Middlewares/Third_Party/LwIP/src/core/sys.c **** 
+  79:Middlewares/Third_Party/LwIP/src/core/sys.c **** #include "lwip/sys.h"
+  80:Middlewares/Third_Party/LwIP/src/core/sys.c **** 
+  81:Middlewares/Third_Party/LwIP/src/core/sys.c **** /* Most of the functions defined in sys.h must be implemented in the
+  82:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * architecture-dependent file sys_arch.c */
+  83:Middlewares/Third_Party/LwIP/src/core/sys.c **** 
+  84:Middlewares/Third_Party/LwIP/src/core/sys.c **** #if !NO_SYS
+  85:Middlewares/Third_Party/LwIP/src/core/sys.c **** 
+  86:Middlewares/Third_Party/LwIP/src/core/sys.c **** #ifndef sys_msleep
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccIADzOA.s 			page 3
+
+
+  87:Middlewares/Third_Party/LwIP/src/core/sys.c **** /**
+  88:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * Sleep for some ms. Timeouts are NOT processed while sleeping.
+  89:Middlewares/Third_Party/LwIP/src/core/sys.c ****  *
+  90:Middlewares/Third_Party/LwIP/src/core/sys.c ****  * @param ms number of milliseconds to sleep
+  91:Middlewares/Third_Party/LwIP/src/core/sys.c ****  */
+  92:Middlewares/Third_Party/LwIP/src/core/sys.c **** void
+  93:Middlewares/Third_Party/LwIP/src/core/sys.c **** sys_msleep(u32_t ms)
+  94:Middlewares/Third_Party/LwIP/src/core/sys.c **** {
+  30              		.loc 1 94 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 8
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  95:Middlewares/Third_Party/LwIP/src/core/sys.c ****   if (ms > 0) {
+  34              		.loc 1 95 3 view .LVU1
+  35              		.loc 1 95 6 is_stmt 0 view .LVU2
+  36 0000 00B9     		cbnz	r0, .L8
+  37 0002 7047     		bx	lr
+  38              	.L8:
+  94:Middlewares/Third_Party/LwIP/src/core/sys.c ****   if (ms > 0) {
+  39              		.loc 1 94 1 view .LVU3
+  40 0004 10B5     		push	{r4, lr}
+  41              	.LCFI0:
+  42              		.cfi_def_cfa_offset 8
+  43              		.cfi_offset 4, -8
+  44              		.cfi_offset 14, -4
+  45 0006 82B0     		sub	sp, sp, #8
+  46              	.LCFI1:
+  47              		.cfi_def_cfa_offset 16
+  48 0008 0446     		mov	r4, r0
+  49              	.LBB2:
+  96:Middlewares/Third_Party/LwIP/src/core/sys.c ****     sys_sem_t delaysem;
+  50              		.loc 1 96 5 is_stmt 1 view .LVU4
+  97:Middlewares/Third_Party/LwIP/src/core/sys.c ****     err_t err = sys_sem_new(&delaysem, 0);
+  51              		.loc 1 97 5 view .LVU5
+  52              		.loc 1 97 17 is_stmt 0 view .LVU6
+  53 000a 0021     		movs	r1, #0
+  54 000c 01A8     		add	r0, sp, #4
+  55              	.LVL1:
+  56              		.loc 1 97 17 view .LVU7
+  57 000e FFF7FEFF 		bl	sys_sem_new
+  58              	.LVL2:
+  98:Middlewares/Third_Party/LwIP/src/core/sys.c ****     if (err == ERR_OK) {
+  59              		.loc 1 98 5 is_stmt 1 view .LVU8
+  60              		.loc 1 98 8 is_stmt 0 view .LVU9
+  61 0012 08B1     		cbz	r0, .L9
+  62              	.LVL3:
+  63              	.L1:
+  64              		.loc 1 98 8 view .LVU10
+  65              	.LBE2:
+  99:Middlewares/Third_Party/LwIP/src/core/sys.c ****       sys_arch_sem_wait(&delaysem, ms);
+ 100:Middlewares/Third_Party/LwIP/src/core/sys.c ****       sys_sem_free(&delaysem);
+ 101:Middlewares/Third_Party/LwIP/src/core/sys.c ****     }
+ 102:Middlewares/Third_Party/LwIP/src/core/sys.c ****   }
+ 103:Middlewares/Third_Party/LwIP/src/core/sys.c **** }
+  66              		.loc 1 103 1 view .LVU11
+  67 0014 02B0     		add	sp, sp, #8
+  68              	.LCFI2:
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccIADzOA.s 			page 4
+
+
+  69              		.cfi_remember_state
+  70              		.cfi_def_cfa_offset 8
+  71              		@ sp needed
+  72 0016 10BD     		pop	{r4, pc}
+  73              	.LVL4:
+  74              	.L9:
+  75              	.LCFI3:
+  76              		.cfi_restore_state
+  77              	.LBB3:
+  99:Middlewares/Third_Party/LwIP/src/core/sys.c ****       sys_arch_sem_wait(&delaysem, ms);
+  78              		.loc 1 99 7 is_stmt 1 view .LVU12
+  79 0018 2146     		mov	r1, r4
+  80 001a 01A8     		add	r0, sp, #4
+  81              	.LVL5:
+  99:Middlewares/Third_Party/LwIP/src/core/sys.c ****       sys_arch_sem_wait(&delaysem, ms);
+  82              		.loc 1 99 7 is_stmt 0 view .LVU13
+  83 001c FFF7FEFF 		bl	sys_arch_sem_wait
+  84              	.LVL6:
+ 100:Middlewares/Third_Party/LwIP/src/core/sys.c ****     }
+  85              		.loc 1 100 7 is_stmt 1 view .LVU14
+  86 0020 01A8     		add	r0, sp, #4
+  87 0022 FFF7FEFF 		bl	sys_sem_free
+  88              	.LVL7:
+  89              	.LBE3:
+  90              		.loc 1 103 1 is_stmt 0 view .LVU15
+  91 0026 F5E7     		b	.L1
+  92              		.cfi_endproc
+  93              	.LFE160:
+  95              		.text
+  96              	.Letext0:
+  97              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+  98              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+  99              		.file 4 "Middlewares/Third_Party/LwIP/src/include/lwip/arch.h"
+ 100              		.file 5 "Middlewares/Third_Party/LwIP/src/include/lwip/err.h"
+ 101              		.file 6 "Middlewares/Third_Party/FreeRTOS/Source/include/queue.h"
+ 102              		.file 7 "Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h"
+ 103              		.file 8 "Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h"
+ 104              		.file 9 "Middlewares/Third_Party/LwIP/system/arch/sys_arch.h"
+ 105              		.file 10 "Middlewares/Third_Party/LwIP/src/include/lwip/sys.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\ccIADzOA.s 			page 5
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 sys.c
+C:\Users\User\AppData\Local\Temp\ccIADzOA.s:20     .text.sys_msleep:00000000 $t
+C:\Users\User\AppData\Local\Temp\ccIADzOA.s:26     .text.sys_msleep:00000000 sys_msleep
+
+UNDEFINED SYMBOLS
+sys_sem_new
+sys_arch_sem_wait
+sys_sem_free

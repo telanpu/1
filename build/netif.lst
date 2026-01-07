@@ -1,0 +1,2163 @@
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"netif.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.section	.text.netif_issue_reports,"ax",%progbits
+  20              		.align	1
+  21              		.syntax unified
+  22              		.thumb
+  23              		.thumb_func
+  25              	netif_issue_reports:
+  26              	.LVL0:
+  27              	.LFB171:
+  28              		.file 1 "Middlewares/Third_Party/LwIP/src/core/netif.c"
+   1:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+   2:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @file
+   3:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * lwIP network interface abstraction
+   4:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 
+   5:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @defgroup netif Network interface (NETIF)
+   6:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup callbackstyle_api
+   7:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 
+   8:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @defgroup netif_ip4 IPv4 address handling
+   9:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+  10:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 
+  11:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @defgroup netif_ip6 IPv6 address handling
+  12:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+  13:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 
+  14:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @defgroup netif_cd Client data handling
+  15:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Store data (void*) on a netif for application usage.
+  16:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @see @ref LWIP_NUM_NETIF_CLIENT_DATA
+  17:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+  18:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+  19:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  20:Middlewares/Third_Party/LwIP/src/core/netif.c **** /*
+  21:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Copyright (c) 2001-2004 Swedish Institute of Computer Science.
+  22:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * All rights reserved.
+  23:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+  24:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Redistribution and use in source and binary forms, with or without modification,
+  25:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * are permitted provided that the following conditions are met:
+  26:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+  27:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 1. Redistributions of source code must retain the above copyright notice,
+  28:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *    this list of conditions and the following disclaimer.
+  29:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 2. Redistributions in binary form must reproduce the above copyright notice,
+  30:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *    this list of conditions and the following disclaimer in the documentation
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 2
+
+
+  31:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *    and/or other materials provided with the distribution.
+  32:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 3. The name of the author may not be used to endorse or promote products
+  33:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *    derived from this software without specific prior written permission.
+  34:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+  35:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR IMPLIED
+  36:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+  37:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT
+  38:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+  39:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT
+  40:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+  41:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+  42:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING
+  43:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY
+  44:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * OF SUCH DAMAGE.
+  45:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+  46:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * This file is part of the lwIP TCP/IP stack.
+  47:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+  48:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Author: Adam Dunkels <adam@sics.se>
+  49:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+  50:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  51:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/opt.h"
+  52:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  53:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include <string.h>
+  54:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  55:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/def.h"
+  56:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/ip_addr.h"
+  57:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/ip6_addr.h"
+  58:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/netif.h"
+  59:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/priv/tcp_priv.h"
+  60:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/udp.h"
+  61:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/raw.h"
+  62:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/snmp.h"
+  63:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/igmp.h"
+  64:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/etharp.h"
+  65:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/stats.h"
+  66:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/sys.h"
+  67:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/ip.h"
+  68:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if ENABLE_LOOPBACK
+  69:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_LOOPBACK_MULTITHREADING
+  70:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/tcpip.h"
+  71:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_LOOPBACK_MULTITHREADING */
+  72:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* ENABLE_LOOPBACK */
+  73:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  74:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "netif/ethernet.h"
+  75:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  76:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_AUTOIP
+  77:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/autoip.h"
+  78:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_AUTOIP */
+  79:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_DHCP
+  80:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/dhcp.h"
+  81:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_DHCP */
+  82:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6_DHCP6
+  83:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/dhcp6.h"
+  84:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_DHCP6 */
+  85:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6_MLD
+  86:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/mld6.h"
+  87:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_MLD */
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 3
+
+
+  88:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+  89:Middlewares/Third_Party/LwIP/src/core/netif.c **** #include "lwip/nd6.h"
+  90:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+  91:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  92:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_STATUS_CALLBACK
+  93:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define NETIF_STATUS_CALLBACK(n) do{ if (n->status_callback) { (n->status_callback)(n); }}while(0)
+  94:Middlewares/Third_Party/LwIP/src/core/netif.c **** #else
+  95:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define NETIF_STATUS_CALLBACK(n)
+  96:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_STATUS_CALLBACK */
+  97:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  98:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_LINK_CALLBACK
+  99:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define NETIF_LINK_CALLBACK(n) do{ if (n->link_callback) { (n->link_callback)(n); }}while(0)
+ 100:Middlewares/Third_Party/LwIP/src/core/netif.c **** #else
+ 101:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define NETIF_LINK_CALLBACK(n)
+ 102:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_LINK_CALLBACK */
+ 103:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 104:Middlewares/Third_Party/LwIP/src/core/netif.c **** struct netif *netif_list;
+ 105:Middlewares/Third_Party/LwIP/src/core/netif.c **** struct netif *netif_default;
+ 106:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 107:Middlewares/Third_Party/LwIP/src/core/netif.c **** static u8_t netif_num;
+ 108:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 109:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NUM_NETIF_CLIENT_DATA > 0
+ 110:Middlewares/Third_Party/LwIP/src/core/netif.c **** static u8_t netif_client_id;
+ 111:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 112:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 113:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define NETIF_REPORT_TYPE_IPV4  0x01
+ 114:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define NETIF_REPORT_TYPE_IPV6  0x02
+ 115:Middlewares/Third_Party/LwIP/src/core/netif.c **** static void netif_issue_reports(struct netif* netif, u8_t report_type);
+ 116:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 117:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 118:Middlewares/Third_Party/LwIP/src/core/netif.c **** static err_t netif_null_output_ip6(struct netif *netif, struct pbuf *p, const ip6_addr_t *ipaddr);
+ 119:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6 */
+ 120:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 121:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_HAVE_LOOPIF
+ 122:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 123:Middlewares/Third_Party/LwIP/src/core/netif.c **** static err_t netif_loop_output_ipv4(struct netif *netif, struct pbuf *p, const ip4_addr_t* addr);
+ 124:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 125:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 126:Middlewares/Third_Party/LwIP/src/core/netif.c **** static err_t netif_loop_output_ipv6(struct netif *netif, struct pbuf *p, const ip6_addr_t* addr);
+ 127:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 128:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 129:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 130:Middlewares/Third_Party/LwIP/src/core/netif.c **** static struct netif loop_netif;
+ 131:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 132:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 133:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Initialize a lwip network interface structure for a loopback interface
+ 134:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 135:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif the lwip network interface structure for this loopif
+ 136:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @return ERR_OK if the loopif is initialized
+ 137:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *         ERR_MEM if private data couldn't be allocated
+ 138:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 139:Middlewares/Third_Party/LwIP/src/core/netif.c **** static err_t
+ 140:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_loopif_init(struct netif *netif)
+ 141:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 142:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* initialize the snmp variables and counters inside the struct netif
+ 143:Middlewares/Third_Party/LwIP/src/core/netif.c ****    * ifSpeed: no assumption can be made!
+ 144:Middlewares/Third_Party/LwIP/src/core/netif.c ****    */
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 4
+
+
+ 145:Middlewares/Third_Party/LwIP/src/core/netif.c ****   MIB2_INIT_NETIF(netif, snmp_ifType_softwareLoopback, 0);
+ 146:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 147:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->name[0] = 'l';
+ 148:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->name[1] = 'o';
+ 149:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 150:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->output = netif_loop_output_ipv4;
+ 151:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 152:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 153:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->output_ip6 = netif_loop_output_ipv6;
+ 154:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 155:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_LOOPIF_MULTICAST
+ 156:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->flags |= NETIF_FLAG_IGMP;
+ 157:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 158:Middlewares/Third_Party/LwIP/src/core/netif.c ****   return ERR_OK;
+ 159:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 160:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_HAVE_LOOPIF */
+ 161:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 162:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 163:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_init(void)
+ 164:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 165:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_HAVE_LOOPIF
+ 166:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 167:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define LOOPIF_ADDRINIT &loop_ipaddr, &loop_netmask, &loop_gw,
+ 168:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_t loop_ipaddr, loop_netmask, loop_gw;
+ 169:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP4_ADDR(&loop_gw, 127,0,0,1);
+ 170:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP4_ADDR(&loop_ipaddr, 127,0,0,1);
+ 171:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP4_ADDR(&loop_netmask, 255,0,0,0);
+ 172:Middlewares/Third_Party/LwIP/src/core/netif.c **** #else /* LWIP_IPV4 */
+ 173:Middlewares/Third_Party/LwIP/src/core/netif.c **** #define LOOPIF_ADDRINIT
+ 174:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 175:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 176:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if NO_SYS
+ 177:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_add(&loop_netif, LOOPIF_ADDRINIT NULL, netif_loopif_init, ip_input);
+ 178:Middlewares/Third_Party/LwIP/src/core/netif.c **** #else  /* NO_SYS */
+ 179:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_add(&loop_netif, LOOPIF_ADDRINIT NULL, netif_loopif_init, tcpip_input);
+ 180:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* NO_SYS */
+ 181:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 182:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 183:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_ADDR6_HOST(loop_netif.ip6_addr, 0, 0, 0, 0x00000001UL);
+ 184:Middlewares/Third_Party/LwIP/src/core/netif.c ****   loop_netif.ip6_addr_state[0] = IP6_ADDR_VALID;
+ 185:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6 */
+ 186:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 187:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_set_link_up(&loop_netif);
+ 188:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_set_up(&loop_netif);
+ 189:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 190:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_HAVE_LOOPIF */
+ 191:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 192:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 193:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 194:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup lwip_nosys
+ 195:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Forwards a received packet for input processing with
+ 196:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * ethernet_input() or ip_input() depending on netif flags.
+ 197:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Don't call directly, pass to netif_add() and call
+ 198:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * netif->input().
+ 199:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Only works if the netif driver correctly sets 
+ 200:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * NETIF_FLAG_ETHARP and/or NETIF_FLAG_ETHERNET flag!
+ 201:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 5
+
+
+ 202:Middlewares/Third_Party/LwIP/src/core/netif.c **** err_t
+ 203:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_input(struct pbuf *p, struct netif *inp)
+ 204:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 205:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_ETHERNET
+ 206:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (inp->flags & (NETIF_FLAG_ETHARP | NETIF_FLAG_ETHERNET)) {
+ 207:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return ethernet_input(p, inp);
+ 208:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else
+ 209:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_ETHERNET */
+ 210:Middlewares/Third_Party/LwIP/src/core/netif.c ****   return ip_input(p, inp);
+ 211:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 212:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 213:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 214:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 215:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Add a network interface to the list of lwIP netifs.
+ 216:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 217:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif a pre-allocated netif structure
+ 218:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param ipaddr IP address for the new netif
+ 219:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netmask network mask for the new netif
+ 220:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param gw default gateway IP address for the new netif
+ 221:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param state opaque data passed to the new netif
+ 222:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param init callback function that initializes the interface
+ 223:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param input callback function that is called to pass
+ 224:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * ingress packets up in the protocol layer stack.\n
+ 225:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * It is recommended to use a function that passes the input directly
+ 226:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * to the stack (netif_input(), NO_SYS=1 mode) or via sending a
+ 227:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * message to TCPIP thread (tcpip_input(), NO_SYS=0 mode).\n
+ 228:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * These functions use netif flags NETIF_FLAG_ETHARP and NETIF_FLAG_ETHERNET
+ 229:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * to decide whether to forward to ethernet_input() or ip_input().
+ 230:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * In other words, the functions only work when the netif
+ 231:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * driver is implemented correctly!\n
+ 232:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Most members of struct netif should be be initialized by the 
+ 233:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * netif init function = netif driver (init parameter of this function).\n
+ 234:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * IPv6: Don't forget to call netif_create_ip6_linklocal_address() after
+ 235:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * setting the MAC address in struct netif.hwaddr
+ 236:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * (IPv6 requires a link-local address).
+ 237:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * 
+ 238:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @return netif, or NULL if failed.
+ 239:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 240:Middlewares/Third_Party/LwIP/src/core/netif.c **** struct netif *
+ 241:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_add(struct netif *netif,
+ 242:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 243:Middlewares/Third_Party/LwIP/src/core/netif.c ****           const ip4_addr_t *ipaddr, const ip4_addr_t *netmask, const ip4_addr_t *gw,
+ 244:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 245:Middlewares/Third_Party/LwIP/src/core/netif.c ****           void *state, netif_init_fn init, netif_input_fn input)
+ 246:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 247:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 248:Middlewares/Third_Party/LwIP/src/core/netif.c ****   s8_t i;
+ 249:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 250:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_ASSERT("No init function given", init != NULL);
+ 252:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 253:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* reset new interface configuration state */
+ 254:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 255:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_set_zero_ip4(&netif->ip_addr);
+ 256:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_set_zero_ip4(&netif->netmask);
+ 257:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_set_zero_ip4(&netif->gw);
+ 258:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 6
+
+
+ 259:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 260:Middlewares/Third_Party/LwIP/src/core/netif.c ****   for (i = 0; i < LWIP_IPV6_NUM_ADDRESSES; i++) {
+ 261:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip_addr_set_zero_ip6(&netif->ip6_addr[i]);
+ 262:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->ip6_addr_state[i] = IP6_ADDR_INVALID;
+ 263:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 264:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->output_ip6 = netif_null_output_ip6;
+ 265:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6 */
+ 266:Middlewares/Third_Party/LwIP/src/core/netif.c ****   NETIF_SET_CHECKSUM_CTRL(netif, NETIF_CHECKSUM_ENABLE_ALL);
+ 267:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->flags = 0;
+ 268:Middlewares/Third_Party/LwIP/src/core/netif.c **** #ifdef netif_get_client_data
+ 269:Middlewares/Third_Party/LwIP/src/core/netif.c ****   memset(netif->client_data, 0, sizeof(netif->client_data));
+ 270:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NUM_NETIF_CLIENT_DATA */
+ 271:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6_AUTOCONFIG
+ 272:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* IPv6 address autoconfiguration not enabled by default */
+ 273:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->ip6_autoconfig_enabled = 0;
+ 274:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_AUTOCONFIG */
+ 275:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6_SEND_ROUTER_SOLICIT
+ 276:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->rs_count = LWIP_ND6_MAX_MULTICAST_SOLICIT;
+ 277:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_SEND_ROUTER_SOLICIT */
+ 278:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_STATUS_CALLBACK
+ 279:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->status_callback = NULL;
+ 280:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_STATUS_CALLBACK */
+ 281:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_LINK_CALLBACK
+ 282:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->link_callback = NULL;
+ 283:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_LINK_CALLBACK */
+ 284:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IGMP
+ 285:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->igmp_mac_filter = NULL;
+ 286:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IGMP */
+ 287:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6 && LWIP_IPV6_MLD
+ 288:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->mld_mac_filter = NULL;
+ 289:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6 && LWIP_IPV6_MLD */
+ 290:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if ENABLE_LOOPBACK
+ 291:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->loop_first = NULL;
+ 292:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->loop_last = NULL;
+ 293:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* ENABLE_LOOPBACK */
+ 294:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 295:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* remember netif specific state information data */
+ 296:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->state = state;
+ 297:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->num = netif_num++;
+ 298:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->input = input;
+ 299:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 300:Middlewares/Third_Party/LwIP/src/core/netif.c ****   NETIF_SET_HWADDRHINT(netif, NULL);
+ 301:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if ENABLE_LOOPBACK && LWIP_LOOPBACK_MAX_PBUFS
+ 302:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->loop_cnt_current = 0;
+ 303:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* ENABLE_LOOPBACK && LWIP_LOOPBACK_MAX_PBUFS */
+ 304:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 305:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 306:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_set_addr(netif, ipaddr, netmask, gw);
+ 307:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 308:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 309:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* call user specified initialization function for netif */
+ 310:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (init(netif) != ERR_OK) {
+ 311:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return NULL;
+ 312:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 313:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 314:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* add this netif to the list */
+ 315:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->next = netif_list;
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 7
+
+
+ 316:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_list = netif;
+ 317:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_netif_added(netif);
+ 318:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 319:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IGMP
+ 320:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* start IGMP processing */
+ 321:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif->flags & NETIF_FLAG_IGMP) {
+ 322:Middlewares/Third_Party/LwIP/src/core/netif.c ****     igmp_start(netif);
+ 323:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 324:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IGMP */
+ 325:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 326:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, ("netif: added interface %c%c IP",
+ 327:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->name[0], netif->name[1]));
+ 328:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 329:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, (" addr "));
+ 330:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_debug_print(NETIF_DEBUG, ipaddr);
+ 331:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, (" netmask "));
+ 332:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_debug_print(NETIF_DEBUG, netmask);
+ 333:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, (" gw "));
+ 334:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_debug_print(NETIF_DEBUG, gw);
+ 335:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 336:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, ("\n"));
+ 337:Middlewares/Third_Party/LwIP/src/core/netif.c ****   return netif;
+ 338:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 339:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 340:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 341:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 342:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif_ip4
+ 343:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Change IP address configuration for a network interface (including netmask
+ 344:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * and default gateway).
+ 345:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 346:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif the network interface to change
+ 347:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param ipaddr the new IP address
+ 348:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netmask the new netmask
+ 349:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param gw the new default gateway
+ 350:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 351:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 352:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_addr(struct netif *netif, const ip4_addr_t *ipaddr, const ip4_addr_t *netmask,
+ 353:Middlewares/Third_Party/LwIP/src/core/netif.c ****     const ip4_addr_t *gw)
+ 354:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 355:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (ip4_addr_isany(ipaddr)) {
+ 356:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* when removing an address, we have to remove it *before* changing netmask/gw
+ 357:Middlewares/Third_Party/LwIP/src/core/netif.c ****        to ensure that tcp RST segment can be sent correctly */
+ 358:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_ipaddr(netif, ipaddr);
+ 359:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_netmask(netif, netmask);
+ 360:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_gw(netif, gw);
+ 361:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else {
+ 362:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_netmask(netif, netmask);
+ 363:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_gw(netif, gw);
+ 364:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set ipaddr last to ensure netmask/gw have been set when status callback is called */
+ 365:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_ipaddr(netif, ipaddr);
+ 366:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 367:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 368:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4*/
+ 369:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 370:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 371:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 372:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Remove a network interface from the list of lwIP netifs.
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 8
+
+
+ 373:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 374:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif the network interface to remove
+ 375:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 376:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 377:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_remove(struct netif *netif)
+ 378:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 379:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 380:Middlewares/Third_Party/LwIP/src/core/netif.c ****   int i;
+ 381:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif
+ 382:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 383:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif == NULL) {
+ 384:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return;
+ 385:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 386:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 387:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 388:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (!ip4_addr_isany_val(*netif_ip4_addr(netif))) {
+ 389:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_TCP
+ 390:Middlewares/Third_Party/LwIP/src/core/netif.c ****     tcp_netif_ip_addr_changed(netif_ip_addr4(netif), NULL);
+ 391:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 392:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_UDP
+ 393:Middlewares/Third_Party/LwIP/src/core/netif.c ****     udp_netif_ip_addr_changed(netif_ip_addr4(netif), NULL);
+ 394:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_UDP */
+ 395:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_RAW
+ 396:Middlewares/Third_Party/LwIP/src/core/netif.c ****     raw_netif_ip_addr_changed(netif_ip_addr4(netif), NULL);
+ 397:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_RAW */
+ 398:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 399:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 400:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IGMP
+ 401:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* stop IGMP processing */
+ 402:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif->flags & NETIF_FLAG_IGMP) {
+ 403:Middlewares/Third_Party/LwIP/src/core/netif.c ****     igmp_stop(netif);
+ 404:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 405:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IGMP */
+ 406:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4*/
+ 407:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 408:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 409:Middlewares/Third_Party/LwIP/src/core/netif.c ****   for (i = 0; i < LWIP_IPV6_NUM_ADDRESSES; i++) {
+ 410:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (ip6_addr_isvalid(netif_ip6_addr_state(netif, i))) {
+ 411:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_TCP
+ 412:Middlewares/Third_Party/LwIP/src/core/netif.c ****       tcp_netif_ip_addr_changed(netif_ip_addr6(netif, i), NULL);
+ 413:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 414:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_UDP
+ 415:Middlewares/Third_Party/LwIP/src/core/netif.c ****       udp_netif_ip_addr_changed(netif_ip_addr6(netif, i), NULL);
+ 416:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_UDP */
+ 417:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_RAW
+ 418:Middlewares/Third_Party/LwIP/src/core/netif.c ****       raw_netif_ip_addr_changed(netif_ip_addr6(netif, i), NULL);
+ 419:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_RAW */
+ 420:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 421:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 422:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6_MLD
+ 423:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* stop MLD processing */
+ 424:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mld6_stop(netif);
+ 425:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_MLD */
+ 426:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6 */
+ 427:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif_is_up(netif)) {
+ 428:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set netif down before removing (call callback function) */
+ 429:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_down(netif);
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 9
+
+
+ 430:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 431:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 432:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_remove_ip4(netif);
+ 433:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 434:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* this netif is default? */
+ 435:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif_default == netif) {
+ 436:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* reset default netif */
+ 437:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_default(NULL);
+ 438:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 439:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /*  is it the first netif? */
+ 440:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif_list == netif) {
+ 441:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_list = netif->next;
+ 442:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else {
+ 443:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /*  look for netif further down the list */
+ 444:Middlewares/Third_Party/LwIP/src/core/netif.c ****     struct netif * tmp_netif;
+ 445:Middlewares/Third_Party/LwIP/src/core/netif.c ****     for (tmp_netif = netif_list; tmp_netif != NULL; tmp_netif = tmp_netif->next) {
+ 446:Middlewares/Third_Party/LwIP/src/core/netif.c ****       if (tmp_netif->next == netif) {
+ 447:Middlewares/Third_Party/LwIP/src/core/netif.c ****         tmp_netif->next = netif->next;
+ 448:Middlewares/Third_Party/LwIP/src/core/netif.c ****         break;
+ 449:Middlewares/Third_Party/LwIP/src/core/netif.c ****       }
+ 450:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 451:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (tmp_netif == NULL) {
+ 452:Middlewares/Third_Party/LwIP/src/core/netif.c ****       return; /* netif is not on the list */
+ 453:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 454:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 455:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_netif_removed(netif);
+ 456:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_REMOVE_CALLBACK
+ 457:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif->remove_callback) {
+ 458:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->remove_callback(netif);
+ 459:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 460:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_REMOVE_CALLBACK */
+ 461:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF( NETIF_DEBUG, ("netif_remove: removed netif\n") );
+ 462:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 463:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 464:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 465:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 466:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Find a network interface by searching for its name
+ 467:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 468:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param name the name of the netif (like netif->name) plus concatenated number
+ 469:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * in ascii representation (e.g. 'en0')
+ 470:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 471:Middlewares/Third_Party/LwIP/src/core/netif.c **** struct netif *
+ 472:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_find(const char *name)
+ 473:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 474:Middlewares/Third_Party/LwIP/src/core/netif.c ****   struct netif *netif;
+ 475:Middlewares/Third_Party/LwIP/src/core/netif.c ****   u8_t num;
+ 476:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 477:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (name == NULL) {
+ 478:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return NULL;
+ 479:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 480:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 481:Middlewares/Third_Party/LwIP/src/core/netif.c ****   num = (u8_t)(name[2] - '0');
+ 482:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****   for (netif = netif_list; netif != NULL; netif = netif->next) {
+ 484:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 485:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[0] == netif->name[0] &&
+ 486:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[1] == netif->name[1]) {
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 10
+
+
+ 487:Middlewares/Third_Party/LwIP/src/core/netif.c ****       LWIP_DEBUGF(NETIF_DEBUG, ("netif_find: found %c%c\n", name[0], name[1]));
+ 488:Middlewares/Third_Party/LwIP/src/core/netif.c ****       return netif;
+ 489:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 490:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 491:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, ("netif_find: didn't find %c%c\n", name[0], name[1]));
+ 492:Middlewares/Third_Party/LwIP/src/core/netif.c ****   return NULL;
+ 493:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 494:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 495:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 496:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 497:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif_ip4
+ 498:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Change the IP address of a network interface
+ 499:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 500:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif the network interface to change
+ 501:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param ipaddr the new IP address
+ 502:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 503:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @note call netif_set_addr() if you also want to change netmask and
+ 504:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * default gateway
+ 505:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 506:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 507:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_ipaddr(struct netif *netif, const ip4_addr_t *ipaddr)
+ 508:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 509:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_t new_addr;
+ 510:Middlewares/Third_Party/LwIP/src/core/netif.c ****   *ip_2_ip4(&new_addr) = (ipaddr ? *ipaddr : *IP4_ADDR_ANY4);
+ 511:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(new_addr, IPADDR_TYPE_V4);
+ 512:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 513:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* address is actually being changed? */
+ 514:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (ip4_addr_cmp(ip_2_ip4(&new_addr), netif_ip4_addr(netif)) == 0) {
+ 515:Middlewares/Third_Party/LwIP/src/core/netif.c ****     LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_STATE, ("netif_set_ipaddr: netif address being changed\n"));
+ 516:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_TCP
+ 517:Middlewares/Third_Party/LwIP/src/core/netif.c ****     tcp_netif_ip_addr_changed(netif_ip_addr4(netif), &new_addr);
+ 518:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 519:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_UDP
+ 520:Middlewares/Third_Party/LwIP/src/core/netif.c ****     udp_netif_ip_addr_changed(netif_ip_addr4(netif), &new_addr);
+ 521:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_UDP */
+ 522:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_RAW
+ 523:Middlewares/Third_Party/LwIP/src/core/netif.c ****     raw_netif_ip_addr_changed(netif_ip_addr4(netif), &new_addr);
+ 524:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_RAW */
+ 525:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 526:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_remove_ip4(netif);
+ 527:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_remove_route_ip4(0, netif);
+ 528:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set new IP address to netif */
+ 529:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr_set(ip_2_ip4(&netif->ip_addr), ipaddr);
+ 530:Middlewares/Third_Party/LwIP/src/core/netif.c ****     IP_SET_TYPE_VAL(netif->ip_addr, IPADDR_TYPE_V4);
+ 531:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_add_ip4(netif);
+ 532:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_add_route_ip4(0, netif);
+ 533:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 534:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_issue_reports(netif, NETIF_REPORT_TYPE_IPV4);
+ 535:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 536:Middlewares/Third_Party/LwIP/src/core/netif.c ****     NETIF_STATUS_CALLBACK(netif);
+ 537:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 538:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 539:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("netif: IP address of interface %c%c 
+ 540:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->name[0], netif->name[1],
+ 541:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr1_16(netif_ip4_addr(netif)),
+ 542:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr2_16(netif_ip4_addr(netif)),
+ 543:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr3_16(netif_ip4_addr(netif)),
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 11
+
+
+ 544:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr4_16(netif_ip4_addr(netif))));
+ 545:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 546:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 547:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 548:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif_ip4
+ 549:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Change the default gateway for a network interface
+ 550:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 551:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif the network interface to change
+ 552:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param gw the new default gateway
+ 553:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 554:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @note call netif_set_addr() if you also want to change ip address and netmask
+ 555:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 556:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 557:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_gw(struct netif *netif, const ip4_addr_t *gw)
+ 558:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 559:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_set(ip_2_ip4(&netif->gw), gw);
+ 560:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->gw, IPADDR_TYPE_V4);
+ 561:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("netif: GW address of interface %c%c 
+ 562:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->name[0], netif->name[1],
+ 563:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr1_16(netif_ip4_gw(netif)),
+ 564:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr2_16(netif_ip4_gw(netif)),
+ 565:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr3_16(netif_ip4_gw(netif)),
+ 566:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr4_16(netif_ip4_gw(netif))));
+ 567:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 568:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 569:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 570:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif_ip4
+ 571:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Change the netmask of a network interface
+ 572:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 573:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif the network interface to change
+ 574:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netmask the new netmask
+ 575:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ 576:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @note call netif_set_addr() if you also want to change ip address and
+ 577:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * default gateway
+ 578:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 579:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 580:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_netmask(struct netif *netif, const ip4_addr_t *netmask)
+ 581:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 582:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_remove_route_ip4(0, netif);
+ 583:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* set new netmask to netif */
+ 584:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_set(ip_2_ip4(&netif->netmask), netmask);
+ 585:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->netmask, IPADDR_TYPE_V4);
+ 586:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_add_route_ip4(0, netif);
+ 587:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("netif: netmask of interface %c%c set
+ 588:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->name[0], netif->name[1],
+ 589:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr1_16(netif_ip4_netmask(netif)),
+ 590:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr2_16(netif_ip4_netmask(netif)),
+ 591:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr3_16(netif_ip4_netmask(netif)),
+ 592:Middlewares/Third_Party/LwIP/src/core/netif.c ****     ip4_addr4_16(netif_ip4_netmask(netif))));
+ 593:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 594:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 595:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 596:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 597:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 598:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Set a network interface as the default network interface
+ 599:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * (used to output all packets for which no specific route is found)
+ 600:Middlewares/Third_Party/LwIP/src/core/netif.c ****  *
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 12
+
+
+ 601:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @param netif the default network interface
+ 602:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 603:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 604:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_default(struct netif *netif)
+ 605:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 606:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif == NULL) {
+ 607:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* remove default route */
+ 608:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_remove_route_ip4(1, netif);
+ 609:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else {
+ 610:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* install default route */
+ 611:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_add_route_ip4(1, netif);
+ 612:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 613:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_default = netif;
+ 614:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, ("netif: setting default interface %c%c\n",
+ 615:Middlewares/Third_Party/LwIP/src/core/netif.c ****            netif ? netif->name[0] : '\'', netif ? netif->name[1] : '\''));
+ 616:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 617:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 618:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 619:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 620:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Bring an interface up, available for processing
+ 621:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * traffic.
+ 622:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 623:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 624:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_up(struct netif *netif)
+ 625:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 626:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (!(netif->flags & NETIF_FLAG_UP)) {
+ 627:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->flags |= NETIF_FLAG_UP;
+ 628:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 629:Middlewares/Third_Party/LwIP/src/core/netif.c ****     MIB2_COPY_SYSUPTIME_TO(&netif->ts);
+ 630:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 631:Middlewares/Third_Party/LwIP/src/core/netif.c ****     NETIF_STATUS_CALLBACK(netif);
+ 632:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 633:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (netif->flags & NETIF_FLAG_LINK_UP) {
+ 634:Middlewares/Third_Party/LwIP/src/core/netif.c ****       netif_issue_reports(netif, NETIF_REPORT_TYPE_IPV4|NETIF_REPORT_TYPE_IPV6);
+ 635:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 636:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 637:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 638:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 639:Middlewares/Third_Party/LwIP/src/core/netif.c **** /** Send ARP/IGMP/MLD/RS events, e.g. on link-up/netif-up or addr-change
+ 640:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 641:Middlewares/Third_Party/LwIP/src/core/netif.c **** static void
+ 642:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_issue_reports(struct netif* netif, u8_t report_type)
+ 643:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+  29              		.loc 1 643 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+ 644:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 645:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if ((report_type & NETIF_REPORT_TYPE_IPV4) &&
+  33              		.loc 1 645 3 view .LVU1
+  34              		.loc 1 645 6 is_stmt 0 view .LVU2
+  35 0000 11F0010F 		tst	r1, #1
+  36 0004 0CD0     		beq	.L4
+ 643:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+  37              		.loc 1 643 1 discriminator 1 view .LVU3
+  38 0006 08B5     		push	{r3, lr}
+  39              	.LCFI0:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 13
+
+
+  40              		.cfi_def_cfa_offset 8
+  41              		.cfi_offset 3, -8
+  42              		.cfi_offset 14, -4
+ 646:Middlewares/Third_Party/LwIP/src/core/netif.c ****       !ip4_addr_isany_val(*netif_ip4_addr(netif))) {
+  43              		.loc 1 646 8 discriminator 1 view .LVU4
+  44 0008 4368     		ldr	r3, [r0, #4]
+ 645:Middlewares/Third_Party/LwIP/src/core/netif.c ****       !ip4_addr_isany_val(*netif_ip4_addr(netif))) {
+  45              		.loc 1 645 46 discriminator 1 view .LVU5
+  46 000a 23B1     		cbz	r3, .L1
+ 647:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_ARP
+ 648:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* For Ethernet network interfaces, we would like to send a "gratuitous ARP" */
+ 649:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (netif->flags & (NETIF_FLAG_ETHARP)) {
+  47              		.loc 1 649 5 is_stmt 1 view .LVU6
+  48              		.loc 1 649 14 is_stmt 0 view .LVU7
+  49 000c 90F82B30 		ldrb	r3, [r0, #43]	@ zero_extendqisi2
+  50              		.loc 1 649 8 view .LVU8
+  51 0010 13F0080F 		tst	r3, #8
+  52 0014 00D1     		bne	.L7
+  53              	.LVL1:
+  54              	.L1:
+ 650:Middlewares/Third_Party/LwIP/src/core/netif.c ****       etharp_gratuitous(netif);
+ 651:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 652:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_ARP */
+ 653:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 654:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IGMP
+ 655:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* resend IGMP memberships */
+ 656:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (netif->flags & NETIF_FLAG_IGMP) {
+ 657:Middlewares/Third_Party/LwIP/src/core/netif.c ****       igmp_report_groups(netif);
+ 658:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 659:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IGMP */
+ 660:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 661:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 662:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 663:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 664:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (report_type & NETIF_REPORT_TYPE_IPV6) {
+ 665:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6_MLD
+ 666:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* send mld memberships */
+ 667:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mld6_report_groups(netif);
+ 668:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_MLD */
+ 669:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6_SEND_ROUTER_SOLICIT
+ 670:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* Send Router Solicitation messages. */
+ 671:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->rs_count = LWIP_ND6_MAX_MULTICAST_SOLICIT;
+ 672:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_SEND_ROUTER_SOLICIT */
+ 673:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 674:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6 */
+ 675:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+  55              		.loc 1 675 1 view .LVU9
+  56 0016 08BD     		pop	{r3, pc}
+  57              	.LVL2:
+  58              	.L7:
+ 650:Middlewares/Third_Party/LwIP/src/core/netif.c ****       etharp_gratuitous(netif);
+  59              		.loc 1 650 7 is_stmt 1 view .LVU10
+  60 0018 011D     		adds	r1, r0, #4
+  61              	.LVL3:
+ 650:Middlewares/Third_Party/LwIP/src/core/netif.c ****       etharp_gratuitous(netif);
+  62              		.loc 1 650 7 is_stmt 0 view .LVU11
+  63 001a FFF7FEFF 		bl	etharp_request
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 14
+
+
+  64              	.LVL4:
+  65              		.loc 1 675 1 view .LVU12
+  66 001e FAE7     		b	.L1
+  67              	.LVL5:
+  68              	.L4:
+  69              	.LCFI1:
+  70              		.cfi_def_cfa_offset 0
+  71              		.cfi_restore 3
+  72              		.cfi_restore 14
+  73              		.loc 1 675 1 view .LVU13
+  74 0020 7047     		bx	lr
+  75              		.cfi_endproc
+  76              	.LFE171:
+  78              		.section	.text.netif_init,"ax",%progbits
+  79              		.align	1
+  80              		.global	netif_init
+  81              		.syntax unified
+  82              		.thumb
+  83              		.thumb_func
+  85              	netif_init:
+  86              	.LFB160:
+ 164:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_HAVE_LOOPIF
+  87              		.loc 1 164 1 is_stmt 1 view -0
+  88              		.cfi_startproc
+  89              		@ args = 0, pretend = 0, frame = 0
+  90              		@ frame_needed = 0, uses_anonymous_args = 0
+  91              		@ link register save eliminated.
+ 191:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+  92              		.loc 1 191 1 view .LVU15
+  93 0000 7047     		bx	lr
+  94              		.cfi_endproc
+  95              	.LFE160:
+  97              		.section	.text.netif_input,"ax",%progbits
+  98              		.align	1
+  99              		.global	netif_input
+ 100              		.syntax unified
+ 101              		.thumb
+ 102              		.thumb_func
+ 104              	netif_input:
+ 105              	.LVL6:
+ 106              	.LFB161:
+ 204:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_ETHERNET
+ 107              		.loc 1 204 1 view -0
+ 108              		.cfi_startproc
+ 109              		@ args = 0, pretend = 0, frame = 0
+ 110              		@ frame_needed = 0, uses_anonymous_args = 0
+ 204:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_ETHERNET
+ 111              		.loc 1 204 1 is_stmt 0 view .LVU17
+ 112 0000 08B5     		push	{r3, lr}
+ 113              	.LCFI2:
+ 114              		.cfi_def_cfa_offset 8
+ 115              		.cfi_offset 3, -8
+ 116              		.cfi_offset 14, -4
+ 206:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return ethernet_input(p, inp);
+ 117              		.loc 1 206 3 is_stmt 1 view .LVU18
+ 206:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return ethernet_input(p, inp);
+ 118              		.loc 1 206 10 is_stmt 0 view .LVU19
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 15
+
+
+ 119 0002 91F82B30 		ldrb	r3, [r1, #43]	@ zero_extendqisi2
+ 206:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return ethernet_input(p, inp);
+ 120              		.loc 1 206 6 view .LVU20
+ 121 0006 13F0180F 		tst	r3, #24
+ 122 000a 02D0     		beq	.L10
+ 207:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else
+ 123              		.loc 1 207 5 is_stmt 1 view .LVU21
+ 207:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else
+ 124              		.loc 1 207 12 is_stmt 0 view .LVU22
+ 125 000c FFF7FEFF 		bl	ethernet_input
+ 126              	.LVL7:
+ 127              	.L11:
+ 211:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 128              		.loc 1 211 1 view .LVU23
+ 129 0010 08BD     		pop	{r3, pc}
+ 130              	.LVL8:
+ 131              	.L10:
+ 210:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 132              		.loc 1 210 3 is_stmt 1 view .LVU24
+ 210:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 133              		.loc 1 210 10 is_stmt 0 view .LVU25
+ 134 0012 FFF7FEFF 		bl	ip4_input
+ 135              	.LVL9:
+ 210:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 136              		.loc 1 210 10 view .LVU26
+ 137 0016 FBE7     		b	.L11
+ 138              		.cfi_endproc
+ 139              	.LFE161:
+ 141              		.section	.text.netif_find,"ax",%progbits
+ 142              		.align	1
+ 143              		.global	netif_find
+ 144              		.syntax unified
+ 145              		.thumb
+ 146              		.thumb_func
+ 148              	netif_find:
+ 149              	.LVL10:
+ 150              	.LFB165:
+ 473:Middlewares/Third_Party/LwIP/src/core/netif.c ****   struct netif *netif;
+ 151              		.loc 1 473 1 is_stmt 1 view -0
+ 152              		.cfi_startproc
+ 153              		@ args = 0, pretend = 0, frame = 0
+ 154              		@ frame_needed = 0, uses_anonymous_args = 0
+ 155              		@ link register save eliminated.
+ 474:Middlewares/Third_Party/LwIP/src/core/netif.c ****   u8_t num;
+ 156              		.loc 1 474 3 view .LVU28
+ 475:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 157              		.loc 1 475 3 view .LVU29
+ 477:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return NULL;
+ 158              		.loc 1 477 3 view .LVU30
+ 477:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return NULL;
+ 159              		.loc 1 477 6 is_stmt 0 view .LVU31
+ 160 0000 8446     		mov	ip, r0
+ 161 0002 B8B1     		cbz	r0, .L13
+ 481:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 162              		.loc 1 481 3 is_stmt 1 view .LVU32
+ 481:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 163              		.loc 1 481 20 is_stmt 0 view .LVU33
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 16
+
+
+ 164 0004 8278     		ldrb	r2, [r0, #2]	@ zero_extendqisi2
+ 481:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 165              		.loc 1 481 7 view .LVU34
+ 166 0006 303A     		subs	r2, r2, #48
+ 167 0008 D2B2     		uxtb	r2, r2
+ 168              	.LVL11:
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 169              		.loc 1 483 3 is_stmt 1 view .LVU35
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 170              		.loc 1 483 14 is_stmt 0 view .LVU36
+ 171 000a 0B4B     		ldr	r3, .L20
+ 172 000c 1868     		ldr	r0, [r3]
+ 173              	.LVL12:
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 174              		.loc 1 483 3 view .LVU37
+ 175 000e 00E0     		b	.L15
+ 176              	.L16:
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 177              		.loc 1 483 43 is_stmt 1 discriminator 2 view .LVU38
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 178              		.loc 1 483 49 is_stmt 0 discriminator 2 view .LVU39
+ 179 0010 0068     		ldr	r0, [r0]
+ 180              	.LVL13:
+ 181              	.L15:
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 182              		.loc 1 483 28 is_stmt 1 discriminator 1 view .LVU40
+ 483:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (num == netif->num &&
+ 183              		.loc 1 483 3 is_stmt 0 discriminator 1 view .LVU41
+ 184 0012 80B1     		cbz	r0, .L19
+ 484:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[0] == netif->name[0] &&
+ 185              		.loc 1 484 5 is_stmt 1 view .LVU42
+ 484:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[0] == netif->name[0] &&
+ 186              		.loc 1 484 21 is_stmt 0 view .LVU43
+ 187 0014 90F82E30 		ldrb	r3, [r0, #46]	@ zero_extendqisi2
+ 484:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[0] == netif->name[0] &&
+ 188              		.loc 1 484 8 view .LVU44
+ 189 0018 9342     		cmp	r3, r2
+ 190 001a F9D1     		bne	.L16
+ 485:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[1] == netif->name[1]) {
+ 191              		.loc 1 485 12 discriminator 1 view .LVU45
+ 192 001c 9CF80010 		ldrb	r1, [ip]	@ zero_extendqisi2
+ 485:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[1] == netif->name[1]) {
+ 193              		.loc 1 485 30 discriminator 1 view .LVU46
+ 194 0020 90F82C30 		ldrb	r3, [r0, #44]	@ zero_extendqisi2
+ 484:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[0] == netif->name[0] &&
+ 195              		.loc 1 484 27 discriminator 1 view .LVU47
+ 196 0024 9942     		cmp	r1, r3
+ 197 0026 F3D1     		bne	.L16
+ 486:Middlewares/Third_Party/LwIP/src/core/netif.c ****       LWIP_DEBUGF(NETIF_DEBUG, ("netif_find: found %c%c\n", name[0], name[1]));
+ 198              		.loc 1 486 12 view .LVU48
+ 199 0028 9CF80110 		ldrb	r1, [ip, #1]	@ zero_extendqisi2
+ 486:Middlewares/Third_Party/LwIP/src/core/netif.c ****       LWIP_DEBUGF(NETIF_DEBUG, ("netif_find: found %c%c\n", name[0], name[1]));
+ 200              		.loc 1 486 30 view .LVU49
+ 201 002c 90F82D30 		ldrb	r3, [r0, #45]	@ zero_extendqisi2
+ 485:Middlewares/Third_Party/LwIP/src/core/netif.c ****        name[1] == netif->name[1]) {
+ 202              		.loc 1 485 34 view .LVU50
+ 203 0030 9942     		cmp	r1, r3
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 17
+
+
+ 204 0032 EDD1     		bne	.L16
+ 205              	.LVL14:
+ 206              	.L13:
+ 493:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 207              		.loc 1 493 1 view .LVU51
+ 208 0034 7047     		bx	lr
+ 209              	.LVL15:
+ 210              	.L19:
+ 493:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 211              		.loc 1 493 1 view .LVU52
+ 212 0036 7047     		bx	lr
+ 213              	.L21:
+ 214              		.align	2
+ 215              	.L20:
+ 216 0038 00000000 		.word	.LANCHOR0
+ 217              		.cfi_endproc
+ 218              	.LFE165:
+ 220              		.section	.text.netif_set_ipaddr,"ax",%progbits
+ 221              		.align	1
+ 222              		.global	netif_set_ipaddr
+ 223              		.syntax unified
+ 224              		.thumb
+ 225              		.thumb_func
+ 227              	netif_set_ipaddr:
+ 228              	.LVL16:
+ 229              	.LFB166:
+ 508:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_t new_addr;
+ 230              		.loc 1 508 1 is_stmt 1 view -0
+ 231              		.cfi_startproc
+ 232              		@ args = 0, pretend = 0, frame = 8
+ 233              		@ frame_needed = 0, uses_anonymous_args = 0
+ 508:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_t new_addr;
+ 234              		.loc 1 508 1 is_stmt 0 view .LVU54
+ 235 0000 70B5     		push	{r4, r5, r6, lr}
+ 236              	.LCFI3:
+ 237              		.cfi_def_cfa_offset 16
+ 238              		.cfi_offset 4, -16
+ 239              		.cfi_offset 5, -12
+ 240              		.cfi_offset 6, -8
+ 241              		.cfi_offset 14, -4
+ 242 0002 82B0     		sub	sp, sp, #8
+ 243              	.LCFI4:
+ 244              		.cfi_def_cfa_offset 24
+ 245 0004 0446     		mov	r4, r0
+ 509:Middlewares/Third_Party/LwIP/src/core/netif.c ****   *ip_2_ip4(&new_addr) = (ipaddr ? *ipaddr : *IP4_ADDR_ANY4);
+ 246              		.loc 1 509 3 is_stmt 1 view .LVU55
+ 510:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(new_addr, IPADDR_TYPE_V4);
+ 247              		.loc 1 510 3 view .LVU56
+ 510:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(new_addr, IPADDR_TYPE_V4);
+ 248              		.loc 1 510 24 is_stmt 0 view .LVU57
+ 249 0006 0D46     		mov	r5, r1
+ 250 0008 39B1     		cbz	r1, .L23
+ 510:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(new_addr, IPADDR_TYPE_V4);
+ 251              		.loc 1 510 24 discriminator 1 view .LVU58
+ 252 000a 0B68     		ldr	r3, [r1]
+ 253 000c 0193     		str	r3, [sp, #4]
+ 254              	.L24:
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 18
+
+
+ 511:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 255              		.loc 1 511 44 is_stmt 1 view .LVU59
+ 514:Middlewares/Third_Party/LwIP/src/core/netif.c ****     LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_STATE, ("netif_set_ipaddr: netif address being changed\n"));
+ 256              		.loc 1 514 3 view .LVU60
+ 514:Middlewares/Third_Party/LwIP/src/core/netif.c ****     LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_STATE, ("netif_set_ipaddr: netif address being changed\n"));
+ 257              		.loc 1 514 7 is_stmt 0 view .LVU61
+ 258 000e 6368     		ldr	r3, [r4, #4]
+ 514:Middlewares/Third_Party/LwIP/src/core/netif.c ****     LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_STATE, ("netif_set_ipaddr: netif address being changed\n"));
+ 259              		.loc 1 514 6 view .LVU62
+ 260 0010 019A     		ldr	r2, [sp, #4]
+ 261 0012 9A42     		cmp	r2, r3
+ 262 0014 05D1     		bne	.L29
+ 263              	.LVL17:
+ 264              	.L22:
+ 545:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 265              		.loc 1 545 1 view .LVU63
+ 266 0016 02B0     		add	sp, sp, #8
+ 267              	.LCFI5:
+ 268              		.cfi_remember_state
+ 269              		.cfi_def_cfa_offset 16
+ 270              		@ sp needed
+ 271 0018 70BD     		pop	{r4, r5, r6, pc}
+ 272              	.LVL18:
+ 273              	.L23:
+ 274              	.LCFI6:
+ 275              		.cfi_restore_state
+ 510:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(new_addr, IPADDR_TYPE_V4);
+ 276              		.loc 1 510 24 discriminator 2 view .LVU64
+ 277 001a 0B4B     		ldr	r3, .L30
+ 278 001c 1B68     		ldr	r3, [r3]
+ 279 001e 0193     		str	r3, [sp, #4]
+ 280 0020 F5E7     		b	.L24
+ 281              	.L29:
+ 515:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_TCP
+ 282              		.loc 1 515 99 is_stmt 1 view .LVU65
+ 517:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 283              		.loc 1 517 5 view .LVU66
+ 517:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 284              		.loc 1 517 31 is_stmt 0 view .LVU67
+ 285 0022 261D     		adds	r6, r4, #4
+ 517:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 286              		.loc 1 517 5 view .LVU68
+ 287 0024 01A9     		add	r1, sp, #4
+ 288              	.LVL19:
+ 517:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 289              		.loc 1 517 5 view .LVU69
+ 290 0026 3046     		mov	r0, r6
+ 291              	.LVL20:
+ 517:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 292              		.loc 1 517 5 view .LVU70
+ 293 0028 FFF7FEFF 		bl	tcp_netif_ip_addr_changed
+ 294              	.LVL21:
+ 520:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_UDP */
+ 295              		.loc 1 520 5 is_stmt 1 view .LVU71
+ 296 002c 01A9     		add	r1, sp, #4
+ 297 002e 3046     		mov	r0, r6
+ 298 0030 FFF7FEFF 		bl	udp_netif_ip_addr_changed
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 19
+
+
+ 299              	.LVL22:
+ 526:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_remove_route_ip4(0, netif);
+ 300              		.loc 1 526 27 view .LVU72
+ 527:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set new IP address to netif */
+ 301              		.loc 1 527 36 view .LVU73
+ 529:Middlewares/Third_Party/LwIP/src/core/netif.c ****     IP_SET_TYPE_VAL(netif->ip_addr, IPADDR_TYPE_V4);
+ 302              		.loc 1 529 5 view .LVU74
+ 303 0034 35B1     		cbz	r5, .L27
+ 529:Middlewares/Third_Party/LwIP/src/core/netif.c ****     IP_SET_TYPE_VAL(netif->ip_addr, IPADDR_TYPE_V4);
+ 304              		.loc 1 529 5 is_stmt 0 discriminator 1 view .LVU75
+ 305 0036 2B68     		ldr	r3, [r5]
+ 306              	.L26:
+ 529:Middlewares/Third_Party/LwIP/src/core/netif.c ****     IP_SET_TYPE_VAL(netif->ip_addr, IPADDR_TYPE_V4);
+ 307              		.loc 1 529 5 discriminator 4 view .LVU76
+ 308 0038 6360     		str	r3, [r4, #4]
+ 530:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_add_ip4(netif);
+ 309              		.loc 1 530 52 is_stmt 1 discriminator 4 view .LVU77
+ 531:Middlewares/Third_Party/LwIP/src/core/netif.c ****     mib2_add_route_ip4(0, netif);
+ 310              		.loc 1 531 24 discriminator 4 view .LVU78
+ 532:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 311              		.loc 1 532 33 discriminator 4 view .LVU79
+ 534:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 312              		.loc 1 534 5 discriminator 4 view .LVU80
+ 313 003a 0121     		movs	r1, #1
+ 314 003c 2046     		mov	r0, r4
+ 315 003e FFF7FEFF 		bl	netif_issue_reports
+ 316              	.LVL23:
+ 536:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 317              		.loc 1 536 33 discriminator 4 view .LVU81
+ 544:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 318              		.loc 1 544 42 discriminator 4 view .LVU82
+ 545:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 319              		.loc 1 545 1 is_stmt 0 discriminator 4 view .LVU83
+ 320 0042 E8E7     		b	.L22
+ 321              	.L27:
+ 529:Middlewares/Third_Party/LwIP/src/core/netif.c ****     IP_SET_TYPE_VAL(netif->ip_addr, IPADDR_TYPE_V4);
+ 322              		.loc 1 529 5 view .LVU84
+ 323 0044 0023     		movs	r3, #0
+ 324 0046 F7E7     		b	.L26
+ 325              	.L31:
+ 326              		.align	2
+ 327              	.L30:
+ 328 0048 00000000 		.word	ip_addr_any
+ 329              		.cfi_endproc
+ 330              	.LFE166:
+ 332              		.section	.text.netif_set_gw,"ax",%progbits
+ 333              		.align	1
+ 334              		.global	netif_set_gw
+ 335              		.syntax unified
+ 336              		.thumb
+ 337              		.thumb_func
+ 339              	netif_set_gw:
+ 340              	.LVL24:
+ 341              	.LFB167:
+ 558:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_set(ip_2_ip4(&netif->gw), gw);
+ 342              		.loc 1 558 1 is_stmt 1 view -0
+ 343              		.cfi_startproc
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 20
+
+
+ 344              		@ args = 0, pretend = 0, frame = 0
+ 345              		@ frame_needed = 0, uses_anonymous_args = 0
+ 346              		@ link register save eliminated.
+ 559:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->gw, IPADDR_TYPE_V4);
+ 347              		.loc 1 559 3 view .LVU86
+ 348 0000 11B1     		cbz	r1, .L34
+ 559:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->gw, IPADDR_TYPE_V4);
+ 349              		.loc 1 559 3 is_stmt 0 discriminator 1 view .LVU87
+ 350 0002 0B68     		ldr	r3, [r1]
+ 351              	.L33:
+ 559:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->gw, IPADDR_TYPE_V4);
+ 352              		.loc 1 559 3 discriminator 4 view .LVU88
+ 353 0004 C360     		str	r3, [r0, #12]
+ 560:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("netif: GW address of interface %c%c 
+ 354              		.loc 1 560 45 is_stmt 1 discriminator 4 view .LVU89
+ 566:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 355              		.loc 1 566 40 discriminator 4 view .LVU90
+ 567:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 356              		.loc 1 567 1 is_stmt 0 discriminator 4 view .LVU91
+ 357 0006 7047     		bx	lr
+ 358              	.L34:
+ 559:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->gw, IPADDR_TYPE_V4);
+ 359              		.loc 1 559 3 view .LVU92
+ 360 0008 0023     		movs	r3, #0
+ 361 000a FBE7     		b	.L33
+ 362              		.cfi_endproc
+ 363              	.LFE167:
+ 365              		.section	.text.netif_set_netmask,"ax",%progbits
+ 366              		.align	1
+ 367              		.global	netif_set_netmask
+ 368              		.syntax unified
+ 369              		.thumb
+ 370              		.thumb_func
+ 372              	netif_set_netmask:
+ 373              	.LVL25:
+ 374              	.LFB168:
+ 581:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_remove_route_ip4(0, netif);
+ 375              		.loc 1 581 1 is_stmt 1 view -0
+ 376              		.cfi_startproc
+ 377              		@ args = 0, pretend = 0, frame = 0
+ 378              		@ frame_needed = 0, uses_anonymous_args = 0
+ 379              		@ link register save eliminated.
+ 582:Middlewares/Third_Party/LwIP/src/core/netif.c ****   /* set new netmask to netif */
+ 380              		.loc 1 582 34 view .LVU94
+ 584:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->netmask, IPADDR_TYPE_V4);
+ 381              		.loc 1 584 3 view .LVU95
+ 382 0000 11B1     		cbz	r1, .L37
+ 584:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->netmask, IPADDR_TYPE_V4);
+ 383              		.loc 1 584 3 is_stmt 0 discriminator 1 view .LVU96
+ 384 0002 0B68     		ldr	r3, [r1]
+ 385              	.L36:
+ 584:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->netmask, IPADDR_TYPE_V4);
+ 386              		.loc 1 584 3 discriminator 4 view .LVU97
+ 387 0004 8360     		str	r3, [r0, #8]
+ 585:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_add_route_ip4(0, netif);
+ 388              		.loc 1 585 50 is_stmt 1 discriminator 4 view .LVU98
+ 586:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG | LWIP_DBG_TRACE | LWIP_DBG_STATE, ("netif: netmask of interface %c%c set
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 21
+
+
+ 389              		.loc 1 586 31 discriminator 4 view .LVU99
+ 592:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 390              		.loc 1 592 45 discriminator 4 view .LVU100
+ 593:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 391              		.loc 1 593 1 is_stmt 0 discriminator 4 view .LVU101
+ 392 0006 7047     		bx	lr
+ 393              	.L37:
+ 584:Middlewares/Third_Party/LwIP/src/core/netif.c ****   IP_SET_TYPE_VAL(netif->netmask, IPADDR_TYPE_V4);
+ 394              		.loc 1 584 3 view .LVU102
+ 395 0008 0023     		movs	r3, #0
+ 396 000a FBE7     		b	.L36
+ 397              		.cfi_endproc
+ 398              	.LFE168:
+ 400              		.section	.text.netif_set_addr,"ax",%progbits
+ 401              		.align	1
+ 402              		.global	netif_set_addr
+ 403              		.syntax unified
+ 404              		.thumb
+ 405              		.thumb_func
+ 407              	netif_set_addr:
+ 408              	.LVL26:
+ 409              	.LFB163:
+ 354:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (ip4_addr_isany(ipaddr)) {
+ 410              		.loc 1 354 1 is_stmt 1 view -0
+ 411              		.cfi_startproc
+ 412              		@ args = 0, pretend = 0, frame = 0
+ 413              		@ frame_needed = 0, uses_anonymous_args = 0
+ 354:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (ip4_addr_isany(ipaddr)) {
+ 414              		.loc 1 354 1 is_stmt 0 view .LVU104
+ 415 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 416              	.LCFI7:
+ 417              		.cfi_def_cfa_offset 24
+ 418              		.cfi_offset 3, -24
+ 419              		.cfi_offset 4, -20
+ 420              		.cfi_offset 5, -16
+ 421              		.cfi_offset 6, -12
+ 422              		.cfi_offset 7, -8
+ 423              		.cfi_offset 14, -4
+ 424 0002 0446     		mov	r4, r0
+ 425 0004 1646     		mov	r6, r2
+ 426 0006 1D46     		mov	r5, r3
+ 355:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* when removing an address, we have to remove it *before* changing netmask/gw
+ 427              		.loc 1 355 3 is_stmt 1 view .LVU105
+ 355:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* when removing an address, we have to remove it *before* changing netmask/gw
+ 428              		.loc 1 355 6 is_stmt 0 view .LVU106
+ 429 0008 0F46     		mov	r7, r1
+ 430 000a 09B1     		cbz	r1, .L39
+ 355:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* when removing an address, we have to remove it *before* changing netmask/gw
+ 431              		.loc 1 355 7 discriminator 1 view .LVU107
+ 432 000c 0B68     		ldr	r3, [r1]
+ 433              	.LVL27:
+ 355:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* when removing an address, we have to remove it *before* changing netmask/gw
+ 434              		.loc 1 355 7 discriminator 1 view .LVU108
+ 435 000e 63B9     		cbnz	r3, .L40
+ 436              	.L39:
+ 358:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_netmask(netif, netmask);
+ 437              		.loc 1 358 5 is_stmt 1 view .LVU109
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 22
+
+
+ 438 0010 3946     		mov	r1, r7
+ 439              	.LVL28:
+ 358:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_netmask(netif, netmask);
+ 440              		.loc 1 358 5 is_stmt 0 view .LVU110
+ 441 0012 2046     		mov	r0, r4
+ 442              	.LVL29:
+ 358:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_netmask(netif, netmask);
+ 443              		.loc 1 358 5 view .LVU111
+ 444 0014 FFF7FEFF 		bl	netif_set_ipaddr
+ 445              	.LVL30:
+ 359:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_gw(netif, gw);
+ 446              		.loc 1 359 5 is_stmt 1 view .LVU112
+ 447 0018 3146     		mov	r1, r6
+ 448 001a 2046     		mov	r0, r4
+ 449 001c FFF7FEFF 		bl	netif_set_netmask
+ 450              	.LVL31:
+ 360:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else {
+ 451              		.loc 1 360 5 view .LVU113
+ 452 0020 2946     		mov	r1, r5
+ 453 0022 2046     		mov	r0, r4
+ 454 0024 FFF7FEFF 		bl	netif_set_gw
+ 455              	.LVL32:
+ 456              	.L38:
+ 367:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4*/
+ 457              		.loc 1 367 1 is_stmt 0 view .LVU114
+ 458 0028 F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 459              	.LVL33:
+ 460              	.L40:
+ 362:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_gw(netif, gw);
+ 461              		.loc 1 362 5 is_stmt 1 view .LVU115
+ 462 002a 1146     		mov	r1, r2
+ 463              	.LVL34:
+ 362:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_set_gw(netif, gw);
+ 464              		.loc 1 362 5 is_stmt 0 view .LVU116
+ 465 002c FFF7FEFF 		bl	netif_set_netmask
+ 466              	.LVL35:
+ 363:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set ipaddr last to ensure netmask/gw have been set when status callback is called */
+ 467              		.loc 1 363 5 is_stmt 1 view .LVU117
+ 468 0030 2946     		mov	r1, r5
+ 469 0032 2046     		mov	r0, r4
+ 470 0034 FFF7FEFF 		bl	netif_set_gw
+ 471              	.LVL36:
+ 365:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 472              		.loc 1 365 5 view .LVU118
+ 473 0038 3946     		mov	r1, r7
+ 474 003a 2046     		mov	r0, r4
+ 475 003c FFF7FEFF 		bl	netif_set_ipaddr
+ 476              	.LVL37:
+ 367:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4*/
+ 477              		.loc 1 367 1 is_stmt 0 view .LVU119
+ 478 0040 F2E7     		b	.L38
+ 479              		.cfi_endproc
+ 480              	.LFE163:
+ 482              		.section	.rodata.netif_add.str1.4,"aMS",%progbits,1
+ 483              		.align	2
+ 484              	.LC0:
+ 485 0000 4D696464 		.ascii	"Middlewares/Third_Party/LwIP/src/core/netif.c\000"
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 23
+
+
+ 485      6C657761 
+ 485      7265732F 
+ 485      54686972 
+ 485      645F5061 
+ 486 002e 0000     		.align	2
+ 487              	.LC1:
+ 488 0030 4E6F2069 		.ascii	"No init function given\000"
+ 488      6E697420 
+ 488      66756E63 
+ 488      74696F6E 
+ 488      20676976 
+ 489 0047 00       		.align	2
+ 490              	.LC2:
+ 491 0048 41737365 		.ascii	"Assertion \"%s\" failed at line %d in %s\012\000"
+ 491      7274696F 
+ 491      6E202225 
+ 491      73222066 
+ 491      61696C65 
+ 492              		.section	.text.netif_add,"ax",%progbits
+ 493              		.align	1
+ 494              		.global	netif_add
+ 495              		.syntax unified
+ 496              		.thumb
+ 497              		.thumb_func
+ 499              	netif_add:
+ 500              	.LVL38:
+ 501              	.LFB162:
+ 246:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 502              		.loc 1 246 1 is_stmt 1 view -0
+ 503              		.cfi_startproc
+ 504              		@ args = 12, pretend = 0, frame = 0
+ 505              		@ frame_needed = 0, uses_anonymous_args = 0
+ 246:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 506              		.loc 1 246 1 is_stmt 0 view .LVU121
+ 507 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 508              	.LCFI8:
+ 509              		.cfi_def_cfa_offset 24
+ 510              		.cfi_offset 4, -24
+ 511              		.cfi_offset 5, -20
+ 512              		.cfi_offset 6, -16
+ 513              		.cfi_offset 7, -12
+ 514              		.cfi_offset 8, -8
+ 515              		.cfi_offset 14, -4
+ 516 0004 0446     		mov	r4, r0
+ 517 0006 0D46     		mov	r5, r1
+ 518 0008 1646     		mov	r6, r2
+ 519 000a 1F46     		mov	r7, r3
+ 520 000c DDF81C80 		ldr	r8, [sp, #28]
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 521              		.loc 1 251 3 is_stmt 1 view .LVU122
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 522              		.loc 1 251 3 view .LVU123
+ 523 0010 B8F1000F 		cmp	r8, #0
+ 524 0014 22D0     		beq	.L48
+ 525              	.LVL39:
+ 526              	.L44:
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 24
+
+
+ 527              		.loc 1 251 3 discriminator 3 view .LVU124
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 528              		.loc 1 251 3 discriminator 3 view .LVU125
+ 255:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_set_zero_ip4(&netif->netmask);
+ 529              		.loc 1 255 3 discriminator 3 view .LVU126
+ 530 0016 0020     		movs	r0, #0
+ 531 0018 6060     		str	r0, [r4, #4]
+ 256:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip_addr_set_zero_ip4(&netif->gw);
+ 532              		.loc 1 256 3 discriminator 3 view .LVU127
+ 533 001a A060     		str	r0, [r4, #8]
+ 257:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 534              		.loc 1 257 3 discriminator 3 view .LVU128
+ 535 001c E060     		str	r0, [r4, #12]
+ 266:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->flags = 0;
+ 536              		.loc 1 266 60 discriminator 3 view .LVU129
+ 267:Middlewares/Third_Party/LwIP/src/core/netif.c **** #ifdef netif_get_client_data
+ 537              		.loc 1 267 3 discriminator 3 view .LVU130
+ 267:Middlewares/Third_Party/LwIP/src/core/netif.c **** #ifdef netif_get_client_data
+ 538              		.loc 1 267 16 is_stmt 0 discriminator 3 view .LVU131
+ 539 001e 84F82B00 		strb	r0, [r4, #43]
+ 276:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_SEND_ROUTER_SOLICIT */
+ 540              		.loc 1 276 3 is_stmt 1 discriminator 3 view .LVU132
+ 276:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6_SEND_ROUTER_SOLICIT */
+ 541              		.loc 1 276 19 is_stmt 0 discriminator 3 view .LVU133
+ 542 0022 0323     		movs	r3, #3
+ 543 0024 84F82030 		strb	r3, [r4, #32]
+ 296:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->num = netif_num++;
+ 544              		.loc 1 296 3 is_stmt 1 discriminator 3 view .LVU134
+ 296:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->num = netif_num++;
+ 545              		.loc 1 296 16 is_stmt 0 discriminator 3 view .LVU135
+ 546 0028 069B     		ldr	r3, [sp, #24]
+ 547 002a E361     		str	r3, [r4, #28]
+ 297:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->input = input;
+ 548              		.loc 1 297 3 is_stmt 1 discriminator 3 view .LVU136
+ 297:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->input = input;
+ 549              		.loc 1 297 25 is_stmt 0 discriminator 3 view .LVU137
+ 550 002c 104A     		ldr	r2, .L49
+ 551 002e 1378     		ldrb	r3, [r2]	@ zero_extendqisi2
+ 552 0030 591C     		adds	r1, r3, #1
+ 553 0032 1170     		strb	r1, [r2]
+ 297:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif->input = input;
+ 554              		.loc 1 297 14 discriminator 3 view .LVU138
+ 555 0034 84F82E30 		strb	r3, [r4, #46]
+ 298:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 556              		.loc 1 298 3 is_stmt 1 discriminator 3 view .LVU139
+ 298:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 557              		.loc 1 298 16 is_stmt 0 discriminator 3 view .LVU140
+ 558 0038 089B     		ldr	r3, [sp, #32]
+ 559 003a 2361     		str	r3, [r4, #16]
+ 300:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if ENABLE_LOOPBACK && LWIP_LOOPBACK_MAX_PBUFS
+ 560              		.loc 1 300 36 is_stmt 1 discriminator 3 view .LVU141
+ 306:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 561              		.loc 1 306 3 discriminator 3 view .LVU142
+ 562 003c 3B46     		mov	r3, r7
+ 563 003e 3246     		mov	r2, r6
+ 564 0040 2946     		mov	r1, r5
+ 565 0042 2046     		mov	r0, r4
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 25
+
+
+ 566 0044 FFF7FEFF 		bl	netif_set_addr
+ 567              	.LVL40:
+ 310:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return NULL;
+ 568              		.loc 1 310 3 discriminator 3 view .LVU143
+ 310:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return NULL;
+ 569              		.loc 1 310 7 is_stmt 0 discriminator 3 view .LVU144
+ 570 0048 2046     		mov	r0, r4
+ 571 004a C047     		blx	r8
+ 572              	.LVL41:
+ 310:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return NULL;
+ 573              		.loc 1 310 6 discriminator 3 view .LVU145
+ 574 004c 68B9     		cbnz	r0, .L46
+ 315:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_list = netif;
+ 575              		.loc 1 315 3 is_stmt 1 view .LVU146
+ 315:Middlewares/Third_Party/LwIP/src/core/netif.c ****   netif_list = netif;
+ 576              		.loc 1 315 15 is_stmt 0 view .LVU147
+ 577 004e 094B     		ldr	r3, .L49+4
+ 578 0050 1A68     		ldr	r2, [r3]
+ 579 0052 2260     		str	r2, [r4]
+ 316:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_netif_added(netif);
+ 580              		.loc 1 316 3 is_stmt 1 view .LVU148
+ 316:Middlewares/Third_Party/LwIP/src/core/netif.c ****   mib2_netif_added(netif);
+ 581              		.loc 1 316 14 is_stmt 0 view .LVU149
+ 582 0054 1C60     		str	r4, [r3]
+ 317:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 583              		.loc 1 317 26 is_stmt 1 view .LVU150
+ 327:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4
+ 584              		.loc 1 327 37 view .LVU151
+ 329:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_debug_print(NETIF_DEBUG, ipaddr);
+ 585              		.loc 1 329 39 view .LVU152
+ 330:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, (" netmask "));
+ 586              		.loc 1 330 44 view .LVU153
+ 331:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_debug_print(NETIF_DEBUG, netmask);
+ 587              		.loc 1 331 42 view .LVU154
+ 332:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, (" gw "));
+ 588              		.loc 1 332 45 view .LVU155
+ 333:Middlewares/Third_Party/LwIP/src/core/netif.c ****   ip4_addr_debug_print(NETIF_DEBUG, gw);
+ 589              		.loc 1 333 37 view .LVU156
+ 334:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 */
+ 590              		.loc 1 334 40 view .LVU157
+ 336:Middlewares/Third_Party/LwIP/src/core/netif.c ****   return netif;
+ 591              		.loc 1 336 35 view .LVU158
+ 337:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 592              		.loc 1 337 3 view .LVU159
+ 337:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 593              		.loc 1 337 10 is_stmt 0 view .LVU160
+ 594 0056 2046     		mov	r0, r4
+ 595              	.L43:
+ 338:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 596              		.loc 1 338 1 view .LVU161
+ 597 0058 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 598              	.LVL42:
+ 599              	.L48:
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 600              		.loc 1 251 3 is_stmt 1 discriminator 1 view .LVU162
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 601              		.loc 1 251 3 discriminator 1 view .LVU163
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 26
+
+
+ 602 005c 064B     		ldr	r3, .L49+8
+ 603              	.LVL43:
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 604              		.loc 1 251 3 is_stmt 0 discriminator 1 view .LVU164
+ 605 005e FB22     		movs	r2, #251
+ 606              	.LVL44:
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 607              		.loc 1 251 3 discriminator 1 view .LVU165
+ 608 0060 0649     		ldr	r1, .L49+12
+ 609              	.LVL45:
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 610              		.loc 1 251 3 discriminator 1 view .LVU166
+ 611 0062 0748     		ldr	r0, .L49+16
+ 612              	.LVL46:
+ 251:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 613              		.loc 1 251 3 discriminator 1 view .LVU167
+ 614 0064 FFF7FEFF 		bl	printf
+ 615              	.LVL47:
+ 616 0068 D5E7     		b	.L44
+ 617              	.L46:
+ 311:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 618              		.loc 1 311 12 view .LVU168
+ 619 006a 0020     		movs	r0, #0
+ 620 006c F4E7     		b	.L43
+ 621              	.L50:
+ 622 006e 00BF     		.align	2
+ 623              	.L49:
+ 624 0070 00000000 		.word	.LANCHOR1
+ 625 0074 00000000 		.word	.LANCHOR0
+ 626 0078 00000000 		.word	.LC0
+ 627 007c 30000000 		.word	.LC1
+ 628 0080 48000000 		.word	.LC2
+ 629              		.cfi_endproc
+ 630              	.LFE162:
+ 632              		.section	.text.netif_set_default,"ax",%progbits
+ 633              		.align	1
+ 634              		.global	netif_set_default
+ 635              		.syntax unified
+ 636              		.thumb
+ 637              		.thumb_func
+ 639              	netif_set_default:
+ 640              	.LVL48:
+ 641              	.LFB169:
+ 605:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif == NULL) {
+ 642              		.loc 1 605 1 is_stmt 1 view -0
+ 643              		.cfi_startproc
+ 644              		@ args = 0, pretend = 0, frame = 0
+ 645              		@ frame_needed = 0, uses_anonymous_args = 0
+ 646              		@ link register save eliminated.
+ 606:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* remove default route */
+ 647              		.loc 1 606 3 view .LVU170
+ 611:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 648              		.loc 1 611 33 view .LVU171
+ 613:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, ("netif: setting default interface %c%c\n",
+ 649              		.loc 1 613 3 view .LVU172
+ 613:Middlewares/Third_Party/LwIP/src/core/netif.c ****   LWIP_DEBUGF(NETIF_DEBUG, ("netif: setting default interface %c%c\n",
+ 650              		.loc 1 613 17 is_stmt 0 view .LVU173
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 27
+
+
+ 651 0000 014B     		ldr	r3, .L52
+ 652 0002 1860     		str	r0, [r3]
+ 615:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 653              		.loc 1 615 74 is_stmt 1 view .LVU174
+ 616:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 654              		.loc 1 616 1 is_stmt 0 view .LVU175
+ 655 0004 7047     		bx	lr
+ 656              	.L53:
+ 657 0006 00BF     		.align	2
+ 658              	.L52:
+ 659 0008 00000000 		.word	.LANCHOR2
+ 660              		.cfi_endproc
+ 661              	.LFE169:
+ 663              		.section	.text.netif_set_up,"ax",%progbits
+ 664              		.align	1
+ 665              		.global	netif_set_up
+ 666              		.syntax unified
+ 667              		.thumb
+ 668              		.thumb_func
+ 670              	netif_set_up:
+ 671              	.LVL49:
+ 672              	.LFB170:
+ 625:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (!(netif->flags & NETIF_FLAG_UP)) {
+ 673              		.loc 1 625 1 is_stmt 1 view -0
+ 674              		.cfi_startproc
+ 675              		@ args = 0, pretend = 0, frame = 0
+ 676              		@ frame_needed = 0, uses_anonymous_args = 0
+ 625:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (!(netif->flags & NETIF_FLAG_UP)) {
+ 677              		.loc 1 625 1 is_stmt 0 view .LVU177
+ 678 0000 08B5     		push	{r3, lr}
+ 679              	.LCFI9:
+ 680              		.cfi_def_cfa_offset 8
+ 681              		.cfi_offset 3, -8
+ 682              		.cfi_offset 14, -4
+ 626:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->flags |= NETIF_FLAG_UP;
+ 683              		.loc 1 626 3 is_stmt 1 view .LVU178
+ 626:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->flags |= NETIF_FLAG_UP;
+ 684              		.loc 1 626 14 is_stmt 0 view .LVU179
+ 685 0002 90F82B30 		ldrb	r3, [r0, #43]	@ zero_extendqisi2
+ 626:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->flags |= NETIF_FLAG_UP;
+ 686              		.loc 1 626 6 view .LVU180
+ 687 0006 13F0010F 		tst	r3, #1
+ 688 000a 06D1     		bne	.L54
+ 627:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 689              		.loc 1 627 5 is_stmt 1 view .LVU181
+ 627:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 690              		.loc 1 627 18 is_stmt 0 view .LVU182
+ 691 000c 43F00103 		orr	r3, r3, #1
+ 692 0010 80F82B30 		strb	r3, [r0, #43]
+ 629:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 693              		.loc 1 629 39 is_stmt 1 view .LVU183
+ 631:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 694              		.loc 1 631 33 view .LVU184
+ 633:Middlewares/Third_Party/LwIP/src/core/netif.c ****       netif_issue_reports(netif, NETIF_REPORT_TYPE_IPV4|NETIF_REPORT_TYPE_IPV6);
+ 695              		.loc 1 633 5 view .LVU185
+ 633:Middlewares/Third_Party/LwIP/src/core/netif.c ****       netif_issue_reports(netif, NETIF_REPORT_TYPE_IPV4|NETIF_REPORT_TYPE_IPV6);
+ 696              		.loc 1 633 8 is_stmt 0 view .LVU186
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 28
+
+
+ 697 0014 13F0040F 		tst	r3, #4
+ 698 0018 00D1     		bne	.L57
+ 699              	.LVL50:
+ 700              	.L54:
+ 637:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 701              		.loc 1 637 1 view .LVU187
+ 702 001a 08BD     		pop	{r3, pc}
+ 703              	.LVL51:
+ 704              	.L57:
+ 634:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 705              		.loc 1 634 7 is_stmt 1 view .LVU188
+ 706 001c 0321     		movs	r1, #3
+ 707 001e FFF7FEFF 		bl	netif_issue_reports
+ 708              	.LVL52:
+ 637:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 709              		.loc 1 637 1 is_stmt 0 view .LVU189
+ 710 0022 FAE7     		b	.L54
+ 711              		.cfi_endproc
+ 712              	.LFE170:
+ 714              		.section	.text.netif_set_down,"ax",%progbits
+ 715              		.align	1
+ 716              		.global	netif_set_down
+ 717              		.syntax unified
+ 718              		.thumb
+ 719              		.thumb_func
+ 721              	netif_set_down:
+ 722              	.LVL53:
+ 723              	.LFB172:
+ 676:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 677:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 678:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 679:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Bring an interface down, disabling any traffic processing.
+ 680:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 681:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 682:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_down(struct netif *netif)
+ 683:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 724              		.loc 1 683 1 is_stmt 1 view -0
+ 725              		.cfi_startproc
+ 726              		@ args = 0, pretend = 0, frame = 0
+ 727              		@ frame_needed = 0, uses_anonymous_args = 0
+ 728              		.loc 1 683 1 is_stmt 0 view .LVU191
+ 729 0000 08B5     		push	{r3, lr}
+ 730              	.LCFI10:
+ 731              		.cfi_def_cfa_offset 8
+ 732              		.cfi_offset 3, -8
+ 733              		.cfi_offset 14, -4
+ 684:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif->flags & NETIF_FLAG_UP) {
+ 734              		.loc 1 684 3 is_stmt 1 view .LVU192
+ 735              		.loc 1 684 12 is_stmt 0 view .LVU193
+ 736 0002 90F82B30 		ldrb	r3, [r0, #43]	@ zero_extendqisi2
+ 737              		.loc 1 684 6 view .LVU194
+ 738 0006 13F0010F 		tst	r3, #1
+ 739 000a 06D0     		beq	.L58
+ 685:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->flags &= ~NETIF_FLAG_UP;
+ 740              		.loc 1 685 5 is_stmt 1 view .LVU195
+ 741              		.loc 1 685 18 is_stmt 0 view .LVU196
+ 742 000c 03F0FE03 		and	r3, r3, #254
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 29
+
+
+ 743 0010 80F82B30 		strb	r3, [r0, #43]
+ 686:Middlewares/Third_Party/LwIP/src/core/netif.c ****     MIB2_COPY_SYSUPTIME_TO(&netif->ts);
+ 744              		.loc 1 686 39 is_stmt 1 view .LVU197
+ 687:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 688:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV4 && LWIP_ARP
+ 689:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (netif->flags & NETIF_FLAG_ETHARP) {
+ 745              		.loc 1 689 5 view .LVU198
+ 746              		.loc 1 689 8 is_stmt 0 view .LVU199
+ 747 0014 13F0080F 		tst	r3, #8
+ 748 0018 00D1     		bne	.L61
+ 749              	.LVL54:
+ 750              	.L58:
+ 690:Middlewares/Third_Party/LwIP/src/core/netif.c ****       etharp_cleanup_netif(netif);
+ 691:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 692:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV4 && LWIP_ARP */
+ 693:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 694:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 695:Middlewares/Third_Party/LwIP/src/core/netif.c ****     nd6_cleanup_netif(netif);
+ 696:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_IPV6 */
+ 697:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 698:Middlewares/Third_Party/LwIP/src/core/netif.c ****     NETIF_STATUS_CALLBACK(netif);
+ 699:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 700:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 751              		.loc 1 700 1 view .LVU200
+ 752 001a 08BD     		pop	{r3, pc}
+ 753              	.LVL55:
+ 754              	.L61:
+ 690:Middlewares/Third_Party/LwIP/src/core/netif.c ****       etharp_cleanup_netif(netif);
+ 755              		.loc 1 690 7 is_stmt 1 view .LVU201
+ 756 001c FFF7FEFF 		bl	etharp_cleanup_netif
+ 757              	.LVL56:
+ 698:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 758              		.loc 1 698 33 view .LVU202
+ 759              		.loc 1 700 1 is_stmt 0 view .LVU203
+ 760 0020 FBE7     		b	.L58
+ 761              		.cfi_endproc
+ 762              	.LFE172:
+ 764              		.section	.text.netif_remove,"ax",%progbits
+ 765              		.align	1
+ 766              		.global	netif_remove
+ 767              		.syntax unified
+ 768              		.thumb
+ 769              		.thumb_func
+ 771              	netif_remove:
+ 772              	.LVL57:
+ 773              	.LFB164:
+ 378:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ 774              		.loc 1 378 1 is_stmt 1 view -0
+ 775              		.cfi_startproc
+ 776              		@ args = 0, pretend = 0, frame = 0
+ 777              		@ frame_needed = 0, uses_anonymous_args = 0
+ 383:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return;
+ 778              		.loc 1 383 3 view .LVU205
+ 383:Middlewares/Third_Party/LwIP/src/core/netif.c ****     return;
+ 779              		.loc 1 383 6 is_stmt 0 view .LVU206
+ 780 0000 78B3     		cbz	r0, .L72
+ 378:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_IPV6
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 30
+
+
+ 781              		.loc 1 378 1 view .LVU207
+ 782 0002 38B5     		push	{r3, r4, r5, lr}
+ 783              	.LCFI11:
+ 784              		.cfi_def_cfa_offset 16
+ 785              		.cfi_offset 3, -16
+ 786              		.cfi_offset 4, -12
+ 787              		.cfi_offset 5, -8
+ 788              		.cfi_offset 14, -4
+ 789 0004 0446     		mov	r4, r0
+ 388:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_TCP
+ 790              		.loc 1 388 3 is_stmt 1 view .LVU208
+ 388:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_TCP
+ 791              		.loc 1 388 8 is_stmt 0 view .LVU209
+ 792 0006 4368     		ldr	r3, [r0, #4]
+ 388:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_TCP
+ 793              		.loc 1 388 6 view .LVU210
+ 794 0008 93B9     		cbnz	r3, .L75
+ 795              	.LVL58:
+ 796              	.L64:
+ 427:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set netif down before removing (call callback function) */
+ 797              		.loc 1 427 3 is_stmt 1 view .LVU211
+ 427:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set netif down before removing (call callback function) */
+ 798              		.loc 1 427 7 is_stmt 0 view .LVU212
+ 799 000a 94F82B30 		ldrb	r3, [r4, #43]	@ zero_extendqisi2
+ 427:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* set netif down before removing (call callback function) */
+ 800              		.loc 1 427 6 view .LVU213
+ 801 000e 13F0010F 		tst	r3, #1
+ 802 0012 17D1     		bne	.L76
+ 803              	.L65:
+ 432:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 804              		.loc 1 432 25 is_stmt 1 view .LVU214
+ 435:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* reset default netif */
+ 805              		.loc 1 435 3 view .LVU215
+ 435:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* reset default netif */
+ 806              		.loc 1 435 21 is_stmt 0 view .LVU216
+ 807 0014 134B     		ldr	r3, .L80
+ 808 0016 1B68     		ldr	r3, [r3]
+ 435:Middlewares/Third_Party/LwIP/src/core/netif.c ****     /* reset default netif */
+ 809              		.loc 1 435 6 view .LVU217
+ 810 0018 A342     		cmp	r3, r4
+ 811 001a 17D0     		beq	.L77
+ 812              	.L66:
+ 440:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_list = netif->next;
+ 813              		.loc 1 440 3 is_stmt 1 view .LVU218
+ 440:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_list = netif->next;
+ 814              		.loc 1 440 18 is_stmt 0 view .LVU219
+ 815 001c 124B     		ldr	r3, .L80+4
+ 816 001e 1B68     		ldr	r3, [r3]
+ 440:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif_list = netif->next;
+ 817              		.loc 1 440 6 view .LVU220
+ 818 0020 A342     		cmp	r3, r4
+ 819 0022 17D0     		beq	.L78
+ 820              	.L67:
+ 821              	.LVL59:
+ 822              	.LBB2:
+ 445:Middlewares/Third_Party/LwIP/src/core/netif.c ****       if (tmp_netif->next == netif) {
+ 823              		.loc 1 445 34 is_stmt 1 discriminator 1 view .LVU221
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 31
+
+
+ 445:Middlewares/Third_Party/LwIP/src/core/netif.c ****       if (tmp_netif->next == netif) {
+ 824              		.loc 1 445 5 is_stmt 0 discriminator 1 view .LVU222
+ 825 0024 E3B1     		cbz	r3, .L62
+ 446:Middlewares/Third_Party/LwIP/src/core/netif.c ****         tmp_netif->next = netif->next;
+ 826              		.loc 1 446 7 is_stmt 1 view .LVU223
+ 446:Middlewares/Third_Party/LwIP/src/core/netif.c ****         tmp_netif->next = netif->next;
+ 827              		.loc 1 446 20 is_stmt 0 view .LVU224
+ 828 0026 1A68     		ldr	r2, [r3]
+ 446:Middlewares/Third_Party/LwIP/src/core/netif.c ****         tmp_netif->next = netif->next;
+ 829              		.loc 1 446 10 view .LVU225
+ 830 0028 A242     		cmp	r2, r4
+ 831 002a 17D0     		beq	.L79
+ 445:Middlewares/Third_Party/LwIP/src/core/netif.c ****       if (tmp_netif->next == netif) {
+ 832              		.loc 1 445 63 view .LVU226
+ 833 002c 1346     		mov	r3, r2
+ 834              	.LVL60:
+ 445:Middlewares/Third_Party/LwIP/src/core/netif.c ****       if (tmp_netif->next == netif) {
+ 835              		.loc 1 445 63 view .LVU227
+ 836 002e F9E7     		b	.L67
+ 837              	.LVL61:
+ 838              	.L75:
+ 445:Middlewares/Third_Party/LwIP/src/core/netif.c ****       if (tmp_netif->next == netif) {
+ 839              		.loc 1 445 63 view .LVU228
+ 840              	.LBE2:
+ 390:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 841              		.loc 1 390 5 is_stmt 1 view .LVU229
+ 390:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 842              		.loc 1 390 31 is_stmt 0 view .LVU230
+ 843 0030 051D     		adds	r5, r0, #4
+ 390:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 844              		.loc 1 390 5 view .LVU231
+ 845 0032 0021     		movs	r1, #0
+ 846 0034 2846     		mov	r0, r5
+ 847              	.LVL62:
+ 390:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_TCP */
+ 848              		.loc 1 390 5 view .LVU232
+ 849 0036 FFF7FEFF 		bl	tcp_netif_ip_addr_changed
+ 850              	.LVL63:
+ 393:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_UDP */
+ 851              		.loc 1 393 5 is_stmt 1 view .LVU233
+ 852 003a 0021     		movs	r1, #0
+ 853 003c 2846     		mov	r0, r5
+ 854 003e FFF7FEFF 		bl	udp_netif_ip_addr_changed
+ 855              	.LVL64:
+ 856 0042 E2E7     		b	.L64
+ 857              	.L76:
+ 429:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 858              		.loc 1 429 5 view .LVU234
+ 859 0044 2046     		mov	r0, r4
+ 860 0046 FFF7FEFF 		bl	netif_set_down
+ 861              	.LVL65:
+ 862 004a E3E7     		b	.L65
+ 863              	.L77:
+ 437:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 864              		.loc 1 437 5 view .LVU235
+ 865 004c 0020     		movs	r0, #0
+ 866 004e FFF7FEFF 		bl	netif_set_default
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 32
+
+
+ 867              	.LVL66:
+ 868 0052 E3E7     		b	.L66
+ 869              	.L78:
+ 441:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else {
+ 870              		.loc 1 441 5 view .LVU236
+ 441:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else {
+ 871              		.loc 1 441 23 is_stmt 0 view .LVU237
+ 872 0054 2268     		ldr	r2, [r4]
+ 441:Middlewares/Third_Party/LwIP/src/core/netif.c ****   } else {
+ 873              		.loc 1 441 16 view .LVU238
+ 874 0056 044B     		ldr	r3, .L80+4
+ 875 0058 1A60     		str	r2, [r3]
+ 876 005a 01E0     		b	.L62
+ 877              	.LVL67:
+ 878              	.L79:
+ 879              	.LBB3:
+ 447:Middlewares/Third_Party/LwIP/src/core/netif.c ****         break;
+ 880              		.loc 1 447 9 is_stmt 1 view .LVU239
+ 447:Middlewares/Third_Party/LwIP/src/core/netif.c ****         break;
+ 881              		.loc 1 447 32 is_stmt 0 view .LVU240
+ 882 005c 2268     		ldr	r2, [r4]
+ 447:Middlewares/Third_Party/LwIP/src/core/netif.c ****         break;
+ 883              		.loc 1 447 25 view .LVU241
+ 884 005e 1A60     		str	r2, [r3]
+ 448:Middlewares/Third_Party/LwIP/src/core/netif.c ****       }
+ 885              		.loc 1 448 9 is_stmt 1 view .LVU242
+ 886              	.LVL68:
+ 887              	.L62:
+ 448:Middlewares/Third_Party/LwIP/src/core/netif.c ****       }
+ 888              		.loc 1 448 9 is_stmt 0 view .LVU243
+ 889              	.LBE3:
+ 462:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 890              		.loc 1 462 1 view .LVU244
+ 891 0060 38BD     		pop	{r3, r4, r5, pc}
+ 892              	.LVL69:
+ 893              	.L72:
+ 894              	.LCFI12:
+ 895              		.cfi_def_cfa_offset 0
+ 896              		.cfi_restore 3
+ 897              		.cfi_restore 4
+ 898              		.cfi_restore 5
+ 899              		.cfi_restore 14
+ 462:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 900              		.loc 1 462 1 view .LVU245
+ 901 0062 7047     		bx	lr
+ 902              	.L81:
+ 903              		.align	2
+ 904              	.L80:
+ 905 0064 00000000 		.word	.LANCHOR2
+ 906 0068 00000000 		.word	.LANCHOR0
+ 907              		.cfi_endproc
+ 908              	.LFE164:
+ 910              		.section	.text.netif_set_link_up,"ax",%progbits
+ 911              		.align	1
+ 912              		.global	netif_set_link_up
+ 913              		.syntax unified
+ 914              		.thumb
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 33
+
+
+ 915              		.thumb_func
+ 917              	netif_set_link_up:
+ 918              	.LVL70:
+ 919              	.LFB173:
+ 701:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 702:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_STATUS_CALLBACK
+ 703:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 704:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 705:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Set callback to be called when interface is brought up/down or address is changed while up
+ 706:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 707:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 708:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_status_callback(struct netif *netif, netif_status_callback_fn status_callback)
+ 709:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 710:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif) {
+ 711:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->status_callback = status_callback;
+ 712:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 713:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 714:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_STATUS_CALLBACK */
+ 715:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 716:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_NETIF_REMOVE_CALLBACK
+ 717:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 718:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 719:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Set callback to be called when the interface has been removed
+ 720:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 721:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 722:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_remove_callback(struct netif *netif, netif_status_callback_fn remove_callback)
+ 723:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 724:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif) {
+ 725:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->remove_callback = remove_callback;
+ 726:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 727:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 728:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_NETIF_REMOVE_CALLBACK */
+ 729:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 730:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 731:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 732:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Called by a driver when its link goes up
+ 733:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 734:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 735:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_link_up(struct netif *netif)
+ 736:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 920              		.loc 1 736 1 is_stmt 1 view -0
+ 921              		.cfi_startproc
+ 922              		@ args = 0, pretend = 0, frame = 0
+ 923              		@ frame_needed = 0, uses_anonymous_args = 0
+ 924              		.loc 1 736 1 is_stmt 0 view .LVU247
+ 925 0000 08B5     		push	{r3, lr}
+ 926              	.LCFI13:
+ 927              		.cfi_def_cfa_offset 8
+ 928              		.cfi_offset 3, -8
+ 929              		.cfi_offset 14, -4
+ 737:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (!(netif->flags & NETIF_FLAG_LINK_UP)) {
+ 930              		.loc 1 737 3 is_stmt 1 view .LVU248
+ 931              		.loc 1 737 14 is_stmt 0 view .LVU249
+ 932 0002 90F82B30 		ldrb	r3, [r0, #43]	@ zero_extendqisi2
+ 933              		.loc 1 737 6 view .LVU250
+ 934 0006 13F0040F 		tst	r3, #4
+ 935 000a 06D1     		bne	.L82
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 34
+
+
+ 738:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->flags |= NETIF_FLAG_LINK_UP;
+ 936              		.loc 1 738 5 is_stmt 1 view .LVU251
+ 937              		.loc 1 738 18 is_stmt 0 view .LVU252
+ 938 000c 43F00403 		orr	r3, r3, #4
+ 939 0010 80F82B30 		strb	r3, [r0, #43]
+ 739:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 740:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_DHCP
+ 741:Middlewares/Third_Party/LwIP/src/core/netif.c ****     dhcp_network_changed(netif);
+ 742:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_DHCP */
+ 743:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 744:Middlewares/Third_Party/LwIP/src/core/netif.c **** #if LWIP_AUTOIP
+ 745:Middlewares/Third_Party/LwIP/src/core/netif.c ****     autoip_network_changed(netif);
+ 746:Middlewares/Third_Party/LwIP/src/core/netif.c **** #endif /* LWIP_AUTOIP */
+ 747:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 748:Middlewares/Third_Party/LwIP/src/core/netif.c ****     if (netif->flags & NETIF_FLAG_UP) {
+ 940              		.loc 1 748 5 is_stmt 1 view .LVU253
+ 941              		.loc 1 748 8 is_stmt 0 view .LVU254
+ 942 0014 13F0010F 		tst	r3, #1
+ 943 0018 00D1     		bne	.L85
+ 944              	.LVL71:
+ 945              	.L82:
+ 749:Middlewares/Third_Party/LwIP/src/core/netif.c ****       netif_issue_reports(netif, NETIF_REPORT_TYPE_IPV4|NETIF_REPORT_TYPE_IPV6);
+ 750:Middlewares/Third_Party/LwIP/src/core/netif.c ****     }
+ 751:Middlewares/Third_Party/LwIP/src/core/netif.c ****     NETIF_LINK_CALLBACK(netif);
+ 752:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 753:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 946              		.loc 1 753 1 view .LVU255
+ 947 001a 08BD     		pop	{r3, pc}
+ 948              	.LVL72:
+ 949              	.L85:
+ 749:Middlewares/Third_Party/LwIP/src/core/netif.c ****       netif_issue_reports(netif, NETIF_REPORT_TYPE_IPV4|NETIF_REPORT_TYPE_IPV6);
+ 950              		.loc 1 749 7 is_stmt 1 view .LVU256
+ 951 001c 0321     		movs	r1, #3
+ 952 001e FFF7FEFF 		bl	netif_issue_reports
+ 953              	.LVL73:
+ 751:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 954              		.loc 1 751 31 view .LVU257
+ 955              		.loc 1 753 1 is_stmt 0 view .LVU258
+ 956 0022 FAE7     		b	.L82
+ 957              		.cfi_endproc
+ 958              	.LFE173:
+ 960              		.section	.text.netif_set_link_down,"ax",%progbits
+ 961              		.align	1
+ 962              		.global	netif_set_link_down
+ 963              		.syntax unified
+ 964              		.thumb
+ 965              		.thumb_func
+ 967              	netif_set_link_down:
+ 968              	.LVL74:
+ 969              	.LFB174:
+ 754:Middlewares/Third_Party/LwIP/src/core/netif.c **** 
+ 755:Middlewares/Third_Party/LwIP/src/core/netif.c **** /**
+ 756:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * @ingroup netif
+ 757:Middlewares/Third_Party/LwIP/src/core/netif.c ****  * Called by a driver when its link goes down
+ 758:Middlewares/Third_Party/LwIP/src/core/netif.c ****  */
+ 759:Middlewares/Third_Party/LwIP/src/core/netif.c **** void
+ 760:Middlewares/Third_Party/LwIP/src/core/netif.c **** netif_set_link_down(struct netif *netif )
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 35
+
+
+ 761:Middlewares/Third_Party/LwIP/src/core/netif.c **** {
+ 970              		.loc 1 761 1 is_stmt 1 view -0
+ 971              		.cfi_startproc
+ 972              		@ args = 0, pretend = 0, frame = 0
+ 973              		@ frame_needed = 0, uses_anonymous_args = 0
+ 974              		@ link register save eliminated.
+ 762:Middlewares/Third_Party/LwIP/src/core/netif.c ****   if (netif->flags & NETIF_FLAG_LINK_UP) {
+ 975              		.loc 1 762 3 view .LVU260
+ 976              		.loc 1 762 12 is_stmt 0 view .LVU261
+ 977 0000 90F82B30 		ldrb	r3, [r0, #43]	@ zero_extendqisi2
+ 978              		.loc 1 762 6 view .LVU262
+ 979 0004 13F0040F 		tst	r3, #4
+ 980 0008 03D0     		beq	.L86
+ 763:Middlewares/Third_Party/LwIP/src/core/netif.c ****     netif->flags &= ~NETIF_FLAG_LINK_UP;
+ 981              		.loc 1 763 5 is_stmt 1 view .LVU263
+ 982              		.loc 1 763 18 is_stmt 0 view .LVU264
+ 983 000a 23F00403 		bic	r3, r3, #4
+ 984 000e 80F82B30 		strb	r3, [r0, #43]
+ 764:Middlewares/Third_Party/LwIP/src/core/netif.c ****     NETIF_LINK_CALLBACK(netif);
+ 985              		.loc 1 764 31 is_stmt 1 view .LVU265
+ 986              	.L86:
+ 765:Middlewares/Third_Party/LwIP/src/core/netif.c ****   }
+ 766:Middlewares/Third_Party/LwIP/src/core/netif.c **** }
+ 987              		.loc 1 766 1 is_stmt 0 view .LVU266
+ 988 0012 7047     		bx	lr
+ 989              		.cfi_endproc
+ 990              	.LFE174:
+ 992              		.global	netif_default
+ 993              		.global	netif_list
+ 994              		.section	.bss.netif_default,"aw",%nobits
+ 995              		.align	2
+ 996              		.set	.LANCHOR2,. + 0
+ 999              	netif_default:
+ 1000 0000 00000000 		.space	4
+ 1001              		.section	.bss.netif_list,"aw",%nobits
+ 1002              		.align	2
+ 1003              		.set	.LANCHOR0,. + 0
+ 1006              	netif_list:
+ 1007 0000 00000000 		.space	4
+ 1008              		.section	.bss.netif_num,"aw",%nobits
+ 1009              		.set	.LANCHOR1,. + 0
+ 1012              	netif_num:
+ 1013 0000 00       		.space	1
+ 1014              		.text
+ 1015              	.Letext0:
+ 1016              		.file 2 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 1017              		.file 3 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\inc
+ 1018              		.file 4 "Middlewares/Third_Party/LwIP/src/include/lwip/arch.h"
+ 1019              		.file 5 "Middlewares/Third_Party/LwIP/src/include/lwip/ip4_addr.h"
+ 1020              		.file 6 "Middlewares/Third_Party/LwIP/src/include/lwip/ip_addr.h"
+ 1021              		.file 7 "Middlewares/Third_Party/LwIP/src/include/lwip/err.h"
+ 1022              		.file 8 "Middlewares/Third_Party/LwIP/src/include/lwip/pbuf.h"
+ 1023              		.file 9 "Middlewares/Third_Party/LwIP/src/include/lwip/memp.h"
+ 1024              		.file 10 "Middlewares/Third_Party/LwIP/src/include/lwip/netif.h"
+ 1025              		.file 11 "Middlewares/Third_Party/LwIP/src/include/lwip/etharp.h"
+ 1026              		.file 12 "Middlewares/Third_Party/LwIP/src/include/lwip/priv/tcp_priv.h"
+ 1027              		.file 13 "Middlewares/Third_Party/LwIP/src/include/lwip/udp.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 36
+
+
+ 1028              		.file 14 "d:\\tools\\arm_development_toolchains\\gcc-arm-none-eabi-10.3-2021.10\\arm-none-eabi\\in
+ 1029              		.file 15 "Middlewares/Third_Party/LwIP/src/include/netif/ethernet.h"
+ 1030              		.file 16 "Middlewares/Third_Party/LwIP/src/include/lwip/ip4.h"
+ARM GAS  C:\Users\User\AppData\Local\Temp\cc16dl28.s 			page 37
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 netif.c
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:20     .text.netif_issue_reports:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:25     .text.netif_issue_reports:00000000 netif_issue_reports
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:79     .text.netif_init:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:85     .text.netif_init:00000000 netif_init
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:98     .text.netif_input:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:104    .text.netif_input:00000000 netif_input
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:142    .text.netif_find:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:148    .text.netif_find:00000000 netif_find
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:216    .text.netif_find:00000038 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:221    .text.netif_set_ipaddr:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:227    .text.netif_set_ipaddr:00000000 netif_set_ipaddr
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:328    .text.netif_set_ipaddr:00000048 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:333    .text.netif_set_gw:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:339    .text.netif_set_gw:00000000 netif_set_gw
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:366    .text.netif_set_netmask:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:372    .text.netif_set_netmask:00000000 netif_set_netmask
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:401    .text.netif_set_addr:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:407    .text.netif_set_addr:00000000 netif_set_addr
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:483    .rodata.netif_add.str1.4:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:493    .text.netif_add:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:499    .text.netif_add:00000000 netif_add
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:624    .text.netif_add:00000070 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:633    .text.netif_set_default:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:639    .text.netif_set_default:00000000 netif_set_default
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:659    .text.netif_set_default:00000008 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:664    .text.netif_set_up:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:670    .text.netif_set_up:00000000 netif_set_up
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:715    .text.netif_set_down:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:721    .text.netif_set_down:00000000 netif_set_down
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:765    .text.netif_remove:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:771    .text.netif_remove:00000000 netif_remove
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:905    .text.netif_remove:00000064 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:911    .text.netif_set_link_up:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:917    .text.netif_set_link_up:00000000 netif_set_link_up
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:961    .text.netif_set_link_down:00000000 $t
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:967    .text.netif_set_link_down:00000000 netif_set_link_down
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:999    .bss.netif_default:00000000 netif_default
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:1006   .bss.netif_list:00000000 netif_list
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:995    .bss.netif_default:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:1002   .bss.netif_list:00000000 $d
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:1012   .bss.netif_num:00000000 netif_num
+C:\Users\User\AppData\Local\Temp\cc16dl28.s:1013   .bss.netif_num:00000000 $d
+
+UNDEFINED SYMBOLS
+etharp_request
+ethernet_input
+ip4_input
+tcp_netif_ip_addr_changed
+udp_netif_ip_addr_changed
+ip_addr_any
+printf
+etharp_cleanup_netif
